@@ -1,0 +1,28 @@
+✔ only the configured pilot inbox is emailed, including when older notices are already queued
+✔ moving a paid visit preserves its payment, updates three roles, and replaces its reminders
+✔ email opt-in uses a stable provider key on retry, tracks delivery and sends only the current reminder
+✔ a doctor publishes split shifts, an admin closes a date, and both patient entry points follow the same calendar
+✔ closures protect confirmed appointments and wallet holds, even after cancellation or expiry
+✔ only authorized staff can change a calendar and simultaneous saves cannot overwrite each other
+✔ clinic roster reruns retain managed hours, and rolling publication honors days off without replacing slot identities
+✔ one durable appointment and fee are identical across all three authorized views
+✔ patient and doctor reads and writes are scoped to their identity and workspace
+✔ simultaneous attempts reserve once, cancellation reopens the slot, doctor blocks are respected
+✔ a directory booking uses the chosen clinician, service and fee in each dashboard
+✔ directory upgrades retain existing bookings and doctor-blocked hours
+✔ a configured OneMoney attempt reconciles signed, matching notifications into the same booking in all three workspaces
+✔ a verified late payment goes to admin review while another patient keeps the released slot
+✔ an EcoCash-only USD cart prevents OneMoney bookings and retries before contacting Paynow
+✔ a lost initiation stays pending after an inconclusive trace and can settle from a later signed callback
+✔ configuration is explicitly test-only and partial settings fail closed
+✔ Express Checkout sends a unique signed trace, merchant email and provider test phone for each wallet
+✔ a direct decline is distinct from an ambiguous initiation
+✔ polls use an empty POST and verify signed status, reference, amount and provider reference
+✔ a lost initiation can be traced, and an inconclusive trace never becomes a successful payment
+✔ the same-origin activation form establishes a secure session and sign-out revokes it
+✔ clinic invitations are private, expire, and can be used once; sign-in, lockout, reset and logout use separate sessions
+✔ independently signed-in pilot roles share the moved visit, payment and due reminder within their clinic
+✔ both wallets share one booking, use the server fee, and settle in all three views
+✔ a declined wallet can retry the same appointment only once per failed attempt
+✔ a cancelled wallet outcome is distinct from a cancelled appointment and foreign records are inaccessible
+✔ wallet simulation requires a local demo and validates checkout before reserving a slot

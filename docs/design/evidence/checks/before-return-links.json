@@ -1,0 +1,186 @@
+{
+  "commit": "b70eba860fc2815f5435e34a7c717c35bdf2a9fc",
+  "set": "before",
+  "synthetic": true,
+  "started": "2026-11-29T21:14:19.592Z",
+  "screens": {
+    "24-cancelled-link": {
+      "role": "patient",
+      "description": "Reopen original confirmation link after pay-at-clinic cancellation",
+      "route": "/appointments",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 9,
+          "under44": 4
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 9,
+          "under44": 4
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 9,
+          "under44": 4,
+          "image": "24-cancelled-link-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 9,
+          "under44": 4,
+          "image": "24-cancelled-link-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 9,
+          "under44": 4
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 9,
+          "under44": 4
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 9,
+          "under44": 4,
+          "image": "24-cancelled-link-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 9,
+          "under44": 4
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 23,
+          "incomplete": [],
+          "violations": []
+        },
+        "1440": {
+          "passes": 23,
+          "incomplete": [],
+          "violations": []
+        }
+      }
+    },
+    "25-register-bookmark": {
+      "role": "clinic admin",
+      "description": "Open an obsolete clinic register bookmark",
+      "route": "/admin/appointments",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 9,
+          "under44": 4
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 9,
+          "under44": 4
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 9,
+          "under44": 4,
+          "image": "25-register-bookmark-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 9,
+          "under44": 5,
+          "image": "25-register-bookmark-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 9,
+          "under44": 5
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 9,
+          "under44": 5
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 9,
+          "under44": 5,
+          "image": "25-register-bookmark-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 9,
+          "under44": 5
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 30,
+          "incomplete": [],
+          "violations": []
+        },
+        "1440": {
+          "passes": 30,
+          "incomplete": [],
+          "violations": []
+        }
+      }
+    }
+  },
+  "flows": [
+    {
+      "test": "Keyboard first tab and skip link",
+      "result": "pass",
+      "first": "Skip to content"
+    },
+    {
+      "test": "Activate separate patient, clinician and clinic administrator accounts",
+      "result": "pass"
+    },
+    {
+      "test": "Cancel dialog Escape and focus restoration",
+      "result": "inspect"
+    },
+    {
+      "test": "Patient UI booking with matching doctor and reception details",
+      "result": "pass",
+      "appointments": 1
+    },
+    {
+      "test": "Guest redirect, wrong-role landing and protected demo routes",
+      "result": "pass"
+    }
+  ],
+  "performance": [],
+  "browsers": [],
+  "warnings": [],
+  "browser": "158.0.8127.37",
+  "cancelledLink": {
+    "databaseVisit": "cancelled",
+    "databasePayment": "void",
+    "focusedBanner": "Cancelled\n\nBooking reference [fictional reference]. Pay at clinic test payment · Voided."
+  },
+  "staleRegisterLink": {
+    "requestedReferenceAvailable": false,
+    "selectedDifferentVisit": true
+  },
+  "finished": "2026-11-29T21:15:02.261Z"
+}

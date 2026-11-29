@@ -1,0 +1,19 @@
+{
+  "counts": {
+    "info": 0,
+    "low": 0,
+    "moderate": 3,
+    "high": 4,
+    "critical": 0,
+    "total": 7
+  },
+  "packages": [
+    "@vercel/cli-config",
+    "@vercel/oidc",
+    "@vercel/queue",
+    "baseline-browser-mapping",
+    "minimatch",
+    "source-map-js",
+    "zod"
+  ]
+}

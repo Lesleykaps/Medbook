@@ -1,0 +1,31 @@
+{
+  "baseline": "b70eba860fc2815f5435e34a7c717c35bdf2a9fc",
+  "environment": "Isolated local PostgreSQL, Windows, 29 November 2026",
+  "command": "npm test",
+  "runs": [
+    {
+      "name": "suite",
+      "passed": 28,
+      "failed": 0,
+      "durationMs": 9981.3007
+    },
+    {
+      "name": "repeat-1",
+      "passed": 28,
+      "failed": 0,
+      "durationMs": 8089.6462
+    },
+    {
+      "name": "repeat-2",
+      "passed": 28,
+      "failed": 0,
+      "durationMs": 7669.3646
+    },
+    {
+      "name": "repeat-3",
+      "passed": 28,
+      "failed": 0,
+      "durationMs": 7303.764
+    }
+  ]
+}

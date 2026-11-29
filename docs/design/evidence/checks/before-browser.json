@@ -1,0 +1,1768 @@
+{
+  "commit": "b70eba860fc2815f5435e34a7c717c35bdf2a9fc",
+  "set": "before",
+  "synthetic": true,
+  "started": "2026-11-29T20:51:57.281Z",
+  "screens": {
+    "01-home": {
+      "role": "guest",
+      "description": "Public homepage and search",
+      "route": "/",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 17,
+          "under44": 4
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 17,
+          "under44": 4
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 17,
+          "under44": 4,
+          "image": "01-home-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 17,
+          "under44": 5,
+          "image": "01-home-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 17,
+          "under44": 5
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 17,
+          "under44": 5
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 17,
+          "under44": 5,
+          "image": "01-home-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 17,
+          "under44": 5
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 25,
+          "incomplete": [
+            "color-contrast"
+          ],
+          "violations": []
+        },
+        "1440": {
+          "passes": 25,
+          "incomplete": [
+            "color-contrast"
+          ],
+          "violations": []
+        }
+      }
+    },
+    "02-sign-in": {
+      "role": "guest",
+      "description": "Clinic sign-in reached from search",
+      "route": "/access",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 5,
+          "under44": 2
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 5,
+          "under44": 2
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 5,
+          "under44": 2,
+          "image": "02-sign-in-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 5,
+          "under44": 2,
+          "image": "02-sign-in-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 5,
+          "under44": 2
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 5,
+          "under44": 2
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 5,
+          "under44": 2,
+          "image": "02-sign-in-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 5,
+          "under44": 2
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 24,
+          "incomplete": [],
+          "violations": []
+        },
+        "1440": {
+          "passes": 24,
+          "incomplete": [],
+          "violations": []
+        }
+      }
+    },
+    "03-activation": {
+      "role": "guest",
+      "description": "Blank invitation activation",
+      "route": "/access/activate",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 5,
+          "under44": 2
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 5,
+          "under44": 2
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 5,
+          "under44": 2,
+          "image": "03-activation-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 5,
+          "under44": 2,
+          "image": "03-activation-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 5,
+          "under44": 2
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 5,
+          "under44": 2
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 5,
+          "under44": 2,
+          "image": "03-activation-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 5,
+          "under44": 2
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 24,
+          "incomplete": [],
+          "violations": []
+        },
+        "1440": {
+          "passes": 24,
+          "incomplete": [],
+          "violations": []
+        }
+      }
+    },
+    "04-not-found": {
+      "role": "guest",
+      "description": "Unmatched path",
+      "route": "/not-a-medbook-page",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 2,
+          "under44": 2
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 2,
+          "under44": 2
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 2,
+          "under44": 2,
+          "image": "04-not-found-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 2,
+          "under44": 2,
+          "image": "04-not-found-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 2,
+          "under44": 2
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 2,
+          "under44": 2
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 2,
+          "under44": 2,
+          "image": "04-not-found-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 2,
+          "under44": 2
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 19,
+          "incomplete": [],
+          "violations": []
+        },
+        "1440": {
+          "passes": 19,
+          "incomplete": [],
+          "violations": []
+        }
+      }
+    },
+    "05-patient-home": {
+      "role": "patient",
+      "description": "Clinic directory landing",
+      "route": "/",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 17,
+          "under44": 8
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 17,
+          "under44": 8
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 17,
+          "under44": 8,
+          "image": "05-patient-home-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 17,
+          "under44": 10,
+          "image": "05-patient-home-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 17,
+          "under44": 10
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 17,
+          "under44": 10
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 17,
+          "under44": 9,
+          "image": "05-patient-home-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 17,
+          "under44": 9
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 25,
+          "incomplete": [
+            "color-contrast"
+          ],
+          "violations": []
+        },
+        "1440": {
+          "passes": 25,
+          "incomplete": [
+            "color-contrast"
+          ],
+          "violations": []
+        }
+      }
+    },
+    "06-empty-visits": {
+      "role": "patient",
+      "description": "No bookings",
+      "route": "/appointments",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 8,
+          "under44": 3
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 8,
+          "under44": 3
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 8,
+          "under44": 3,
+          "image": "06-empty-visits-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 8,
+          "under44": 3,
+          "image": "06-empty-visits-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 8,
+          "under44": 3
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 8,
+          "under44": 3
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 8,
+          "under44": 3,
+          "image": "06-empty-visits-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 8,
+          "under44": 3
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 21,
+          "incomplete": [],
+          "violations": []
+        },
+        "1440": {
+          "passes": 21,
+          "incomplete": [],
+          "violations": []
+        }
+      }
+    },
+    "07-directory": {
+      "role": "patient",
+      "description": "Scoped doctor search",
+      "route": "/doctors",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 19,
+          "under44": 5
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 19,
+          "under44": 5
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 19,
+          "under44": 6,
+          "image": "07-directory-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 19,
+          "under44": 10,
+          "image": "07-directory-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 19,
+          "under44": 10
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 19,
+          "under44": 10
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 19,
+          "under44": 9,
+          "image": "07-directory-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 19,
+          "under44": 9
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 24,
+          "incomplete": [],
+          "violations": []
+        },
+        "1440": {
+          "passes": 24,
+          "incomplete": [],
+          "violations": []
+        }
+      }
+    },
+    "08-empty-search": {
+      "role": "patient",
+      "description": "No matching providers",
+      "route": "/doctors",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 17,
+          "under44": 5
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 17,
+          "under44": 5
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 17,
+          "under44": 5,
+          "image": "08-empty-search-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 17,
+          "under44": 9,
+          "image": "08-empty-search-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 17,
+          "under44": 9
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 17,
+          "under44": 9
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 17,
+          "under44": 9,
+          "image": "08-empty-search-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 17,
+          "under44": 9
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 24,
+          "incomplete": [],
+          "violations": []
+        },
+        "1440": {
+          "passes": 24,
+          "incomplete": [],
+          "violations": []
+        }
+      }
+    },
+    "09-profile": {
+      "role": "patient",
+      "description": "Clinician profile and embedded booking form",
+      "route": "/doctors/pilot-clinician",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 24,
+          "under44": 19
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 24,
+          "under44": 19
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 24,
+          "under44": 19,
+          "image": "09-profile-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 24,
+          "under44": 19,
+          "image": "09-profile-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 24,
+          "under44": 19
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 24,
+          "under44": 19
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 24,
+          "under44": 19,
+          "image": "09-profile-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 24,
+          "under44": 19
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 26,
+          "incomplete": [],
+          "violations": []
+        },
+        "1440": {
+          "passes": 26,
+          "incomplete": [],
+          "violations": []
+        }
+      }
+    },
+    "10-booking-review": {
+      "role": "patient",
+      "description": "Selected time and pay-at-clinic summary",
+      "route": "/doctors/pilot-clinician",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 24,
+          "under44": 19
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 24,
+          "under44": 19
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 24,
+          "under44": 19,
+          "image": "10-booking-review-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 24,
+          "under44": 19,
+          "image": "10-booking-review-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 24,
+          "under44": 19
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 24,
+          "under44": 19
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 24,
+          "under44": 19,
+          "image": "10-booking-review-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 24,
+          "under44": 19
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 26,
+          "incomplete": [],
+          "violations": []
+        },
+        "1440": {
+          "passes": 26,
+          "incomplete": [],
+          "violations": []
+        }
+      }
+    },
+    "11-confirmation": {
+      "role": "patient",
+      "description": "Confirmed appointment and payment due",
+      "route": "/appointments",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 10,
+          "under44": 5
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 10,
+          "under44": 5
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 10,
+          "under44": 5,
+          "image": "11-confirmation-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 10,
+          "under44": 5,
+          "image": "11-confirmation-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 10,
+          "under44": 5
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 10,
+          "under44": 5
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 10,
+          "under44": 5,
+          "image": "11-confirmation-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 10,
+          "under44": 5
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 23,
+          "incomplete": [],
+          "violations": []
+        },
+        "1440": {
+          "passes": 23,
+          "incomplete": [],
+          "violations": []
+        }
+      }
+    },
+    "12-patient-visits": {
+      "role": "patient",
+      "description": "Appointment list",
+      "route": "/appointments",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 10,
+          "under44": 5
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 10,
+          "under44": 5
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 10,
+          "under44": 5,
+          "image": "12-patient-visits-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 10,
+          "under44": 5,
+          "image": "12-patient-visits-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 10,
+          "under44": 5
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 10,
+          "under44": 5
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 10,
+          "under44": 5,
+          "image": "12-patient-visits-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 10,
+          "under44": 5
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 23,
+          "incomplete": [],
+          "violations": []
+        },
+        "1440": {
+          "passes": 23,
+          "incomplete": [],
+          "violations": []
+        }
+      }
+    },
+    "13-cancel-dialog": {
+      "role": "patient",
+      "description": "Cancellation decision",
+      "route": "/appointments",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 12,
+          "under44": 5
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 12,
+          "under44": 5
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 12,
+          "under44": 5,
+          "image": "13-cancel-dialog-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 12,
+          "under44": 5,
+          "image": "13-cancel-dialog-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 12,
+          "under44": 5
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 12,
+          "under44": 5
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 12,
+          "under44": 5,
+          "image": "13-cancel-dialog-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 12,
+          "under44": 5
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 21,
+          "incomplete": [
+            "aria-hidden-focus",
+            "color-contrast"
+          ],
+          "violations": []
+        },
+        "1440": {
+          "passes": 21,
+          "incomplete": [
+            "aria-hidden-focus",
+            "color-contrast"
+          ],
+          "violations": []
+        }
+      }
+    },
+    "14-practitioner-schedule": {
+      "role": "doctor",
+      "description": "Same appointment, focused staff detail",
+      "route": "/doctor/schedule",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 21,
+          "under44": 12
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 21,
+          "under44": 12
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 21,
+          "under44": 12,
+          "image": "14-practitioner-schedule-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 21,
+          "under44": 12,
+          "image": "14-practitioner-schedule-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 21,
+          "under44": 12
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 21,
+          "under44": 12
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 21,
+          "under44": 12,
+          "image": "14-practitioner-schedule-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 21,
+          "under44": 12
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 29,
+          "incomplete": [],
+          "violations": []
+        },
+        "1440": {
+          "passes": 29,
+          "incomplete": [],
+          "violations": []
+        }
+      }
+    },
+    "15-reception-register": {
+      "role": "clinic admin",
+      "description": "Same appointment, focused staff detail",
+      "route": "/admin/appointments",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 9,
+          "under44": 4
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 9,
+          "under44": 4
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 9,
+          "under44": 4,
+          "image": "15-reception-register-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 9,
+          "under44": 5,
+          "image": "15-reception-register-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 9,
+          "under44": 5
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 9,
+          "under44": 5
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 9,
+          "under44": 5,
+          "image": "15-reception-register-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 9,
+          "under44": 5
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 30,
+          "incomplete": [],
+          "violations": []
+        },
+        "1440": {
+          "passes": 30,
+          "incomplete": [],
+          "violations": []
+        }
+      }
+    },
+    "16-doctor-hours": {
+      "role": "doctor",
+      "description": "Weekly rules and days off",
+      "route": "/doctor/availability",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 45,
+          "under44": 41
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 45,
+          "under44": 41
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 45,
+          "under44": 41,
+          "image": "16-doctor-hours-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 45,
+          "under44": 42,
+          "image": "16-doctor-hours-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 45,
+          "under44": 42
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 45,
+          "under44": 42
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 45,
+          "under44": 42,
+          "image": "16-doctor-hours-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 45,
+          "under44": 42
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 25,
+          "incomplete": [],
+          "violations": []
+        },
+        "1440": {
+          "passes": 25,
+          "incomplete": [],
+          "violations": []
+        }
+      }
+    },
+    "17-clinic-hours": {
+      "role": "clinic admin",
+      "description": "Scoped clinician schedule selection",
+      "route": "/admin/availability",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 45,
+          "under44": 41
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 45,
+          "under44": 41
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 45,
+          "under44": 41,
+          "image": "17-clinic-hours-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 45,
+          "under44": 42,
+          "image": "17-clinic-hours-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 45,
+          "under44": 42
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 45,
+          "under44": 42
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 45,
+          "under44": 42,
+          "image": "17-clinic-hours-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 45,
+          "under44": 42
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 25,
+          "incomplete": [],
+          "violations": []
+        },
+        "1440": {
+          "passes": 25,
+          "incomplete": [],
+          "violations": []
+        }
+      }
+    },
+    "18-cancelled": {
+      "role": "patient",
+      "description": "Persisted cancellation and void payment",
+      "route": "/appointments",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 9,
+          "under44": 4
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 9,
+          "under44": 4
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 9,
+          "under44": 4,
+          "image": "18-cancelled-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 9,
+          "under44": 4,
+          "image": "18-cancelled-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 9,
+          "under44": 4
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 9,
+          "under44": 4
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 9,
+          "under44": 4,
+          "image": "18-cancelled-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 9,
+          "under44": 4
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 23,
+          "incomplete": [],
+          "violations": []
+        },
+        "1440": {
+          "passes": 23,
+          "incomplete": [],
+          "violations": []
+        }
+      }
+    },
+    "19-demo-switch": {
+      "role": "loopback demo",
+      "description": "Demo workspace switcher",
+      "route": "/workspace",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 3,
+          "under44": 2
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 3,
+          "under44": 2
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 3,
+          "under44": 2,
+          "image": "19-demo-switch-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 3,
+          "under44": 2,
+          "image": "19-demo-switch-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 3,
+          "under44": 2
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 3,
+          "under44": 2
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 3,
+          "under44": 2,
+          "image": "19-demo-switch-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 3,
+          "under44": 2
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 21,
+          "incomplete": [],
+          "violations": []
+        },
+        "1440": {
+          "passes": 21,
+          "incomplete": [],
+          "violations": []
+        }
+      }
+    },
+    "20-demo-earnings": {
+      "role": "loopback demo doctor",
+      "description": "Illustrative secondary surface",
+      "route": "/doctor/earnings",
+      "viewports": {
+        "320": {
+          "bodyWidth": 369,
+          "viewport": 320,
+          "controls": 11,
+          "under44": 7
+        },
+        "360": {
+          "bodyWidth": 369,
+          "viewport": 360,
+          "controls": 11,
+          "under44": 7
+        },
+        "390": {
+          "bodyWidth": 394,
+          "viewport": 390,
+          "controls": 11,
+          "under44": 7,
+          "image": "20-demo-earnings-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 11,
+          "under44": 6,
+          "image": "20-demo-earnings-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 11,
+          "under44": 6
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 11,
+          "under44": 6
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 11,
+          "under44": 6,
+          "image": "20-demo-earnings-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 11,
+          "under44": 6
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 23,
+          "incomplete": [
+            "color-contrast"
+          ],
+          "violations": []
+        },
+        "1440": {
+          "passes": 23,
+          "incomplete": [
+            "color-contrast"
+          ],
+          "violations": []
+        }
+      }
+    },
+    "21-demo-settings": {
+      "role": "loopback demo doctor",
+      "description": "Illustrative secondary surface",
+      "route": "/doctor/settings",
+      "viewports": {
+        "320": {
+          "bodyWidth": 369,
+          "viewport": 320,
+          "controls": 26,
+          "under44": 8
+        },
+        "360": {
+          "bodyWidth": 369,
+          "viewport": 360,
+          "controls": 26,
+          "under44": 8
+        },
+        "390": {
+          "bodyWidth": 394,
+          "viewport": 390,
+          "controls": 26,
+          "under44": 8,
+          "image": "21-demo-settings-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 26,
+          "under44": 7,
+          "image": "21-demo-settings-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 26,
+          "under44": 7
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 26,
+          "under44": 7
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 26,
+          "under44": 7,
+          "image": "21-demo-settings-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 26,
+          "under44": 7
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 25,
+          "incomplete": [
+            "color-contrast"
+          ],
+          "violations": []
+        },
+        "1440": {
+          "passes": 25,
+          "incomplete": [],
+          "violations": []
+        }
+      }
+    },
+    "22-demo-roster": {
+      "role": "loopback demo admin",
+      "description": "Illustrative secondary surface",
+      "route": "/admin/doctors",
+      "viewports": {
+        "320": {
+          "bodyWidth": 405,
+          "viewport": 320,
+          "controls": 35,
+          "under44": 18
+        },
+        "360": {
+          "bodyWidth": 405,
+          "viewport": 360,
+          "controls": 35,
+          "under44": 18
+        },
+        "390": {
+          "bodyWidth": 430,
+          "viewport": 390,
+          "controls": 35,
+          "under44": 18,
+          "image": "22-demo-roster-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 35,
+          "under44": 18,
+          "image": "22-demo-roster-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 35,
+          "under44": 18
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 35,
+          "under44": 18
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 35,
+          "under44": 18,
+          "image": "22-demo-roster-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 35,
+          "under44": 18
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 26,
+          "incomplete": [],
+          "violations": []
+        },
+        "1440": {
+          "passes": 26,
+          "incomplete": [],
+          "violations": []
+        }
+      }
+    },
+    "23-demo-analytics": {
+      "role": "loopback demo admin",
+      "description": "Illustrative secondary surface",
+      "route": "/admin/analytics",
+      "viewports": {
+        "320": {
+          "bodyWidth": 405,
+          "viewport": 320,
+          "controls": 8,
+          "under44": 3
+        },
+        "360": {
+          "bodyWidth": 405,
+          "viewport": 360,
+          "controls": 8,
+          "under44": 3
+        },
+        "390": {
+          "bodyWidth": 430,
+          "viewport": 390,
+          "controls": 8,
+          "under44": 3,
+          "image": "23-demo-analytics-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 8,
+          "under44": 3,
+          "image": "23-demo-analytics-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 8,
+          "under44": 3
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 8,
+          "under44": 3
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 8,
+          "under44": 3,
+          "image": "23-demo-analytics-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 8,
+          "under44": 3
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 28,
+          "incomplete": [
+            "color-contrast"
+          ],
+          "violations": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 14,
+              "example": [
+                "tr:nth-child(1) > td:nth-child(3)"
+              ],
+              "help": "https://dequeuniversity.com/rules/axe/4.11/color-contrast?application=axeAPI"
+            }
+          ]
+        },
+        "1440": {
+          "passes": 27,
+          "incomplete": [
+            "color-contrast"
+          ],
+          "violations": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 20,
+              "example": [
+                "tr:nth-child(1) > td:nth-child(3)"
+              ],
+              "help": "https://dequeuniversity.com/rules/axe/4.11/color-contrast?application=axeAPI"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "flows": [
+    {
+      "test": "Keyboard first tab and skip link",
+      "result": "pass",
+      "first": "Skip to content"
+    },
+    {
+      "test": "Activate separate patient, clinician and clinic administrator accounts",
+      "result": "pass"
+    },
+    {
+      "test": "Cancel dialog Escape and focus restoration",
+      "result": "pass"
+    },
+    {
+      "test": "Patient UI booking with matching doctor and reception details",
+      "result": "pass",
+      "appointments": 1
+    },
+    {
+      "test": "Guest redirect, wrong-role landing and protected demo routes",
+      "result": "pass"
+    },
+    {
+      "test": "Patient cancels the visit; persisted clinic balance is void",
+      "result": "pass"
+    },
+    {
+      "test": "Signed-out revisit",
+      "result": "pass",
+      "cache": "private, no-cache, no-store, max-age=0, must-revalidate"
+    }
+  ],
+  "performance": [
+    {
+      "route": "/",
+      "lcp": 2188,
+      "cls": 0.02217503481638095,
+      "htmlTTFB": 157.69999998807907,
+      "encodedJs": 232592,
+      "gzipJs": 232296
+    },
+    {
+      "route": "/",
+      "lcp": 2136,
+      "cls": 0.02217503481638095,
+      "htmlTTFB": 157.80000001192093,
+      "encodedJs": 232592,
+      "gzipJs": 232296
+    },
+    {
+      "route": "/",
+      "lcp": 2156,
+      "cls": 0.02217503481638095,
+      "htmlTTFB": 155.9000000357628,
+      "encodedJs": 232592,
+      "gzipJs": 232296
+    },
+    {
+      "route": "/access",
+      "lcp": 912,
+      "cls": 0.00005353998890756825,
+      "htmlTTFB": 157.79999995231628,
+      "encodedJs": 136799,
+      "gzipJs": 136475
+    },
+    {
+      "route": "/access",
+      "lcp": 952,
+      "cls": 0,
+      "htmlTTFB": 155.69999998807907,
+      "encodedJs": 136799,
+      "gzipJs": 136475
+    },
+    {
+      "route": "/access",
+      "lcp": 968,
+      "cls": 0,
+      "htmlTTFB": 157.69999998807907,
+      "encodedJs": 136799,
+      "gzipJs": 136475
+    }
+  ],
+  "browsers": [
+    {
+      "label": "Firefox",
+      "version": "159.0",
+      "result": "pass",
+      "scope": "homepage, form sign-in, saved patient appointment"
+    },
+    {
+      "label": "WebKit",
+      "version": "27.2",
+      "result": "pass",
+      "scope": "homepage, form sign-in, saved patient appointment"
+    },
+    {
+      "label": "Edge",
+      "version": "158.0.4370.45",
+      "result": "pass",
+      "scope": "homepage, form sign-in, saved patient appointment"
+    }
+  ],
+  "warnings": [],
+  "browser": "158.0.8127.37",
+  "finished": "2026-11-29T20:54:04.586Z"
+}

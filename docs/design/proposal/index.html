@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MedBook · Identity proposal</title>
+    <link rel="icon" href="mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="tokens.css" />
+    <style>
+      @font-face {
+        font-family: Inter;
+        src: url(inter.woff2) format("woff2");
+        font-style: normal;
+        font-weight: 400 750;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "Plus Jakarta Sans";
+        src: url(jakarta.woff2) format("woff2");
+        font-style: normal;
+        font-weight: 400 750;
+        font-display: swap;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: var(--text-primary);
+        background: var(--canvas);
+        font: 16px/1.55 var(--body);
+      }
+      main,
+      header,
+      footer {
+        max-width: 1192px;
+        margin: auto;
+        padding: 0 clamp(16px, 4vw, 56px);
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        min-height: 76px;
+        border-bottom: 1px solid var(--border);
+      }
+      header span {
+        font-size: 0.84rem;
+        color: var(--text-secondary);
+      }
+      a {
+        color: var(--link);
+      }
+      :focus-visible {
+        outline: var(--focus-width) solid var(--focus);
+        outline-offset: var(--focus-offset);
+      }
+      .identity {
+        display: inline-flex;
+        align-items: center;
+        color: var(--brand-900);
+        gap: 8px;
+        font: 650 1.65rem var(--body);
+        letter-spacing: -0.055em;
+      }
+      .identity img {
+        width: 32px;
+        height: 32px;
+      }
+      .intro {
+        display: grid;
+        grid-template-columns: 1.45fr 1fr;
+        align-items: stretch;
+        padding: 48px 0;
+        border-bottom: 1px solid var(--border);
+        gap: 32px;
+      }
+      .intro h1 {
+        font: 675 clamp(2.15rem, 5.3vw, 3.5rem) / 1.14 var(--heading);
+        letter-spacing: -0.035em;
+        max-width: 16ch;
+        margin: 0.2em 0;
+      }
+      .intro p {
+        color: var(--text-secondary);
+        max-width: 53ch;
+      }
+      .plate {
+        border-radius: var(--radius-editorial);
+        background: var(--brand-900);
+        color: var(--surface);
+        display: grid;
+        place-content: center;
+        gap: 12px;
+        text-align: center;
+        min-height: 192px;
+      }
+      .plate svg {
+        margin: auto;
+        width: 82px;
+        height: 82px;
+      }
+      .plate span {
+        font: 650 2.35rem/1 var(--body);
+        letter-spacing: -0.06em;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 32px;
+        padding: 32px 0;
+        border-bottom: 1px solid var(--border);
+      }
+      h2 {
+        font: 650 1.4rem/1.3 var(--heading);
+        letter-spacing: -0.025em;
+        margin: 0;
+      }
+      .row p {
+        margin: 0;
+        color: var(--text-secondary);
+      }
+      .palette {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+      }
+      .color {
+        display: grid;
+        gap: 4px;
+        font-size: 0.84rem;
+      }
+      .color i {
+        height: 48px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--swatch);
+      }
+      .pair {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .chip {
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+        padding: 4px 12px;
+        border-radius: 100px;
+        font-size: 0.875rem;
+        font-weight: 600;
+      }
+      .chip b {
+        font-family: system-ui;
+      }
+      .confirmed {
+        color: var(--success);
+        background: var(--success-bg);
+      }
+      .pending {
+        color: var(--warning);
+        background: var(--warning-bg);
+      }
+      .cancelled {
+        color: var(--danger);
+        background: var(--danger-bg);
+      }
+      .sample {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--surface);
+        padding: 20px;
+      }
+      .sample strong {
+        font: 620 1.15rem var(--heading);
+      }
+      .sample p {
+        margin: 6px 0 12px;
+      }
+      .sample small {
+        color: var(--text-secondary);
+        font-variant-numeric: tabular-nums;
+      }
+      details {
+        padding: 12px 0;
+        border-top: 1px solid var(--border);
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+        min-height: 44px;
+        align-content: center;
+        color: var(--brand-800);
+      }
+      details p {
+        padding-bottom: 8px;
+      }
+      footer {
+        padding-top: 24px;
+        padding-bottom: 40px;
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+      }
+      .skip {
+        position: absolute;
+        left: -200vw;
+      }
+      .skip:focus {
+        position: static;
+      }
+      @media (max-width: 700px) {
+        .intro,
+        .row {
+          grid-template-columns: 1fr;
+          gap: 16px;
+        }
+        .intro {
+          padding: 32px 0;
+        }
+        .palette {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .plate {
+          min-height: 160px;
+        }
+        .row {
+          padding: 24px 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to design proposal</a>
+    <header>
+      <div class="identity"><img src="mark.svg" alt="" />MedBook</div>
+      <span>Identity proposal · November 2026</span>
+    </header>
+    <main id="content">
+      <section class="intro">
+        <div>
+          <h1>Find the right healthcare provider for you.</h1>
+          <p>
+            Proposed patient headline. The public experience puts specialty,
+            location and the next step within reach. The clinic workspace uses
+            the same identity with a denser schedule.
+          </p>
+        </div>
+        <div class="plate">
+          <svg viewBox="0 0 40 38" aria-hidden="true">
+            <g
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3.1"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M29 32H10a5 5 0 0 1-5-5V12a5 5 0 0 1 5-5h16a5 5 0 0 1 5 5v4M5 15h18M12 4v6M24 4v6"
+              />
+              <path d="M30 20v9m-4.5-4.5h9" />
+            </g></svg
+          ><span>MedBook</span>
+        </div>
+      </section>
+      <section class="row">
+        <h2>Core palette</h2>
+        <div class="palette">
+          <div class="color">
+            <i style="--swatch: var(--brand-900)"></i><strong>Deep teal</strong
+            ><span>#103B3D</span>
+          </div>
+          <div class="color">
+            <i style="--swatch: var(--brand-700)"></i
+            ><strong>Action teal</strong><span>#0F766E</span>
+          </div>
+          <div class="color">
+            <i style="--swatch: var(--brand-50)"></i><strong>Selected</strong
+            ><span>#EAF7F4</span>
+          </div>
+          <div class="color">
+            <i style="--swatch: var(--canvas)"></i><strong>Canvas</strong
+            ><span>#F7F9F8</span>
+          </div>
+        </div>
+      </section>
+      <section class="row">
+        <h2>Practice typography</h2>
+        <div class="sample">
+          <strong>Today’s schedule</strong>
+          <p>No appointments for the selected date.</p>
+          <small>Calendar text sample · Harare time (CAT)</small>
+        </div>
+      </section>
+      <section class="row">
+        <h2>Appointment labels</h2>
+        <div class="pair">
+          <span class="chip confirmed"
+            ><b aria-hidden="true">✓</b>Confirmed</span
+          ><span class="chip pending"
+            ><b aria-hidden="true">◷</b>Awaiting approval</span
+          ><span class="chip cancelled"
+            ><b aria-hidden="true">×</b>Cancelled</span
+          >
+        </div>
+      </section>
+      <section class="row">
+        <h2>Identity decisions</h2>
+        <div>
+          <details>
+            <summary>Mark, naming and imagery</summary>
+            <p>
+              The open calendar has a small plus at its free corner. Use MedBook
+              for patients, MedBook Pro for practices and MedBook Admin for
+              platform governance. Provider photos require consent and identity
+              checks. Missing photos use initials.
+            </p>
+          </details>
+          <details>
+            <summary>Type and accessible states</summary>
+            <p>
+              Plus Jakarta Sans is the public heading face. Inter serves body
+              text and the schedule. Every status has a visible name. Form focus
+              uses a three-pixel ring, and dark surfaces need a light ring.
+            </p>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer>
+      For owner review. This local design sheet contains sample interface copy.
+    </footer>
+  </body>
+</html>
