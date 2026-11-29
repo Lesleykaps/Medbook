@@ -19,7 +19,7 @@ The launcher runs local PostgreSQL on a private loopback port and keeps its data
 
 | Entry | Purpose |
 | --- | --- |
-| `/` | Discover doctors and search by name, speciality, clinic or location |
+| `/` | Public homepage. Visitors can start a doctor search and sign in to see results from their clinic. |
 | `/doctors` | Filter the live directory and compare prices and next available times |
 | `/doctors/[slug]` | Read the doctor’s profile, select a slot and choose a payment method |
 | `/appointments` | View or cancel the signed-in patient’s visits |

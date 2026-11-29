@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, MapPin } from "lucide-react";
-import { requireRole } from "@/lib/booking/session";
+import { checkRole, sessionActor } from "@/lib/booking/session";
 import { directoryFor } from "@/lib/booking/store";
 import { PatientFrame } from "@/components/booking/patient-frame";
 import {
@@ -13,8 +13,9 @@ import {
 export const metadata = { title: "MedBook Zimbabwe | Find a doctor" };
 
 export default async function HomePage() {
-  const actor = await requireRole("patient");
-  const profiles = await directoryFor(actor);
+  const actor = await sessionActor();
+  if (actor) checkRole(actor, "patient");
+  const profiles = actor ? await directoryFor(actor) : null;
   return (
     <PatientFrame actor={actor} section="Home">
       <section className="care-home-hero" aria-labelledby="care-home-title">
@@ -45,7 +46,7 @@ export default async function HomePage() {
         <SearchForm profiles={profiles} />
       </div>
       <Specialities profiles={profiles} />
-      {profiles.length > 0 && (
+      {profiles && profiles.length > 0 && (
         <section className="care-feature-section">
           <div className="care-wrap">
             <div className="care-section-head">

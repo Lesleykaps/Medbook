@@ -344,6 +344,16 @@
 .care-submit:hover {
   background: #004f49;
 }
+.care-sign-in {
+  justify-self: end;
+  min-height: 44px;
+}
+.care-search-hint {
+  margin: 0;
+  color: var(--care-muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
 .care-specialty-section {
   display: grid;
   grid-template-columns: minmax(195px, 0.68fr) minmax(0, 2fr);

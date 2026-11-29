@@ -27,11 +27,11 @@ export function SearchForm({
   profiles,
   fields,
 }: {
-  profiles: DoctorProfile[];
+  profiles: DoctorProfile[] | null;
   fields?: ReturnType<typeof searchFields>;
 }) {
-  const cities = [...new Set(profiles.map((p) => p.city))].sort();
-  const specialities = [...new Set(profiles.map((p) => p.discipline))]
+  const cities = profiles && [...new Set(profiles.map((p) => p.city))].sort();
+  const specialities = [...new Set(profiles?.map((p) => p.discipline))]
     .sort()
     .map((label) => ({ id: specialityKey(label), label }));
   return (
@@ -181,8 +181,10 @@ const icons: Record<string, typeof Stethoscope> = {
   Cardiology: HeartPulse,
 };
 
-export function Specialities({ profiles }: { profiles: DoctorProfile[] }) {
-  const categories = [...new Set(profiles.map((p) => p.discipline))];
+export function Specialities({ profiles }: { profiles: DoctorProfile[] | null }) {
+  const categories = profiles
+    ? [...new Set(profiles.map((p) => p.discipline))]
+    : Object.keys(icons);
   return (
     <section
       className="care-wrap care-specialty-section"

@@ -79,7 +79,7 @@ export function DirectorySearch({
   specialities,
   fields,
 }: {
-  cities: string[];
+  cities: string[] | null;
   specialities: Option[];
   fields?: Fields;
 }) {
@@ -105,16 +105,22 @@ export function DirectorySearch({
           />
         </span>
       </label>
-      <Choice
-        name="city"
-        label="City"
-        value={fields?.city ?? ""}
-        location
-        options={[
-          { id: "__all", label: "All locations" },
-          ...cities.map((city) => ({ id: city, label: city })),
-        ]}
-      />
+      {cities ? (
+        <Choice
+          name="city"
+          label="City"
+          value={fields?.city ?? ""}
+          location
+          options={[
+            { id: "__all", label: "All locations" },
+            ...cities.map((city) => ({ id: city, label: city })),
+          ]}
+        />
+      ) : (
+        <p className="care-search-hint">
+          Sign in to see your clinic’s doctors and available times.
+        </p>
+      )}
       {fields && (
         <>
           <Choice

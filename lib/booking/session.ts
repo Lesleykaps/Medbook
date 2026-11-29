@@ -1,7 +1,7 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { actorFor } from "./store";
-import { roleHome, type Role } from "./types";
+import { roleHome, type Actor, type Role } from "./types";
 
 export const cookieName = "medbook_session";
 export function loopbackHost(host: string | null) {
@@ -25,25 +25,34 @@ export function patientDestination(value: string | null) {
   }
   return "/";
 }
-export async function currentActor(returnTo = "/") {
+export async function sessionActor() {
   const token = (await cookies()).get(cookieName)?.value;
   const actor = await actorFor(token);
-  const local = localPreview((await headers()).get("host"));
-  if (!actor || (actor.demo && !local))
+  if (actor?.demo && !localPreview((await headers()).get("host"))) return null;
+  return actor;
+}
+export async function currentActor(returnTo = "/") {
+  const actor = await sessionActor();
+  if (!actor) {
+    const local = localPreview((await headers()).get("host"));
     redirect(
       (local ? "/preview/start" : "/access") +
         "?next=" +
         encodeURIComponent(patientDestination(returnTo)),
     );
+  }
   return actor;
 }
-export async function requireRole(role: Role, returnTo = "/") {
-  const actor = await currentActor(returnTo);
+export function checkRole(actor: Actor, role: Role, returnTo = "/") {
   if (!actor.demo && actor.role !== role) redirect(roleHome[actor.role]);
   if (actor.role !== role)
     redirect(
       "/workspace?view=" + role + "&next=" + encodeURIComponent(returnTo),
     );
+}
+export async function requireRole(role: Role, returnTo = "/") {
+  const actor = await currentActor(returnTo);
+  checkRole(actor, role, returnTo);
   return actor;
 }
 export async function requireDemoStaff(role: "admin" | "doctor") {

@@ -16,7 +16,7 @@ export function PatientFrame({
   section,
   children,
 }: {
-  actor: Actor;
+  actor: Actor | null;
   section: string;
   children: ReactNode;
 }) {
@@ -39,7 +39,11 @@ export function PatientFrame({
               </Link>
             ))}
           </nav>
-          {actor.demo ? (
+          {!actor ? (
+            <Link href="/access" className="care-submit care-sign-in">
+              Sign in
+            </Link>
+          ) : actor.demo ? (
             <PatientMenu name={actor.name} />
           ) : (
             <SignedInAccount name={actor.name} />
