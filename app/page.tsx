@@ -23,8 +23,8 @@ export default async function HomePage() {
           src="/clinic-editorial.webp"
           alt="A clinician listening to a patient during a consultation"
           fill
-          sizes="100vw"
           priority
+          unoptimized
           className="care-hero-photo"
         />
         <div className="care-wrap care-hero-body">

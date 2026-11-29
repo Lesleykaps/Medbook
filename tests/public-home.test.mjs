@@ -24,7 +24,11 @@ test("a visitor can open the homepage and must sign in for clinic routes", async
   assert.equal(home.headers.get("set-cookie"), null);
   const html = await home.text();
   assert.match(html, /id="care-home-title"/);
+  assert.match(html, /<img\b[^>]*src="\/clinic-editorial\.webp"/);
   assert.match(html, /href="\/access"[^>]*>Sign in<\/a>/);
+  const photo = await fetch(origin + "/clinic-editorial.webp");
+  assert.equal(photo.status, 200);
+  assert.match(photo.headers.get("content-type"), /^image\/webp/);
 
   for (const [route, destination] of [
     ["/doctors?q=family", "/doctors?q=family"],
