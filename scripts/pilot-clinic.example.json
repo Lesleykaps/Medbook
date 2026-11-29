@@ -1,0 +1,22 @@
+{
+  "workspace": "493e16a4-1304-4b19-b605-365dd019492a",
+  "clinic": "MedBook Rehearsal Clinic",
+  "city": "Harare",
+  "doctor": {
+    "slug": "pilot-clinician",
+    "title": "General practitioner",
+    "discipline": "General practice",
+    "biography": "This fictional clinician is available for practice bookings during the MedBook pilot.",
+    "qualifications": "Rehearsal profile",
+    "languages": ["English"],
+    "visit": "Pilot consultation",
+    "feeCents": 3500,
+    "weekdays": [1, 2, 3, 4, 5],
+    "times": ["09:00", "09:30", "10:00", "10:30", "14:00", "14:30"]
+  },
+  "members": [
+    { "id": "patient", "role": "patient", "name": "Pilot Patient", "email": "patient@medbook.example" },
+    { "id": "clinician", "role": "doctor", "name": "Pilot Clinician", "email": "doctor@medbook.example" },
+    { "id": "coordinator", "role": "admin", "name": "Pilot Clinic Admin", "email": "admin@medbook.example" }
+  ]
+}

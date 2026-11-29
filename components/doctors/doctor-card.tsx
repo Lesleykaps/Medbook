@@ -140,10 +140,10 @@ export function DoctorCard({ doctor }: { doctor: Doctor }) {
           </div>
 
           <Link
-            href={`/doctors/${doctor.slug}?book=1`}
+            href={doctor.id === "d1" ? "/" : `/doctors/${doctor.slug}?book=1`}
             className="h-10 px-4 rounded-lg bg-accent text-black font-semibold text-sm inline-flex items-center justify-center gap-2 hover:bg-accent-hover transition shadow-[0_0_0_1px_rgba(45,212,191,0.4),0_8px_24px_-8px_rgba(45,212,191,0.6)] active:scale-[0.98]"
           >
-            Book Appointment
+            {doctor.id === "d1" ? "Book Appointment" : "View availability"}
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
           <Link

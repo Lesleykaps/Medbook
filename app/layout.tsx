@@ -1,24 +1,16 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, Inter } from "next/font/google";
+import "@fontsource-variable/dm-sans";
+import "@fontsource/spectral/latin-400.css";
+import "@fontsource/spectral/latin-400-italic.css";
+import "@fontsource/spectral/latin-500.css";
 import "./globals.css";
-
-const display = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  variable: "--font-display",
-  display: "swap",
-});
-
-const sans = Inter({
-  subsets: ["latin"],
-  variable: "--font-sans",
-  display: "swap",
-});
+import "./booking.css";
+import "./discovery.css";
 
 export const metadata: Metadata = {
-  title: "MedBook Zimbabwe — Book trusted doctors in seconds",
+  title: "MedBook | Care workspace",
   description:
-    "MedBook Zimbabwe makes it effortless to find verified doctors, view real-time availability and book appointments with EcoCash, OneMoney or cash.",
-  metadataBase: new URL("https://medbook.zw"),
+    "Find a doctor in Zimbabwe, compare consultation fees and book a clinic visit.",
 };
 
 export default function RootLayout({
@@ -27,10 +19,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable} dark`}>
-      <body className="font-sans bg-bg text-foreground antialiased">
-        {children}
-      </body>
+    <html lang="en">
+      <body className="antialiased">{children}</body>
     </html>
   );
 }

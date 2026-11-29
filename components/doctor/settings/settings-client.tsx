@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import {
   User,
@@ -8,10 +7,7 @@ import {
   MapPin,
   Bell,
   Save,
-  Loader2,
-  Camera,
   CheckCircle2,
-  Trash2,
   Phone,
   Globe,
 } from "lucide-react";
@@ -39,7 +35,6 @@ type Form = {
 export function SettingsClient() {
   const d = getDoctorById("d1")!;
   const { show } = useToast();
-  const [saving, setSaving] = useState(false);
 
   const {
     register,
@@ -68,12 +63,9 @@ export function SettingsClient() {
     },
   });
 
-  const onSubmit = async (values: Form) => {
-    setSaving(true);
-    await new Promise((r) => setTimeout(r, 1000));
-    setSaving(false);
+  const onSubmit = (values: Form) => {
     reset(values);
-    show("Settings saved successfully");
+    show("Changes applied to this sample profile.");
   };
 
   return (
@@ -83,11 +75,11 @@ export function SettingsClient() {
     >
       <div className="flex items-end justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="font-display text-2xl md:text-3xl font-bold tracking-tight">
+          <h1 className="font-sans text-2xl md:text-3xl font-bold tracking-tight">
             Settings
           </h1>
-          <p className="text-sm text-white/60 mt-1">
-            Manage your profile, consultation, location and notifications.
+          <p className="text-sm text-slate-600 mt-1">
+            Profile, consultations and contact preferences.
           </p>
         </div>
       </div>
@@ -96,52 +88,37 @@ export function SettingsClient() {
       <Section
         icon={<User className="w-4 h-4" />}
         title="Personal"
-        subtitle="How patients see you across MedBook."
+        subtitle="Name, qualifications and biography."
       >
-        <div className="grid md:grid-cols-[140px_1fr] gap-6 items-start">
-          {/* Photo placeholder */}
-          <div className="space-y-2">
-            <div className="relative w-[120px] h-[120px] rounded-2xl bg-gradient-to-br from-teal-400/60 to-cyan-500/40 grid place-items-center font-display font-bold text-3xl text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.15)]">
-              {d.avatar}
-              <button
-                type="button"
-                aria-label="Change photo"
-                className="absolute -bottom-2 -right-2 grid place-items-center w-9 h-9 rounded-full bg-accent text-black border-2 border-[#09090B] hover:bg-accent-hover transition"
-              >
-                <Camera className="w-4 h-4" />
-              </button>
-            </div>
-            <button
-              type="button"
-              className="w-full text-xs text-white/50 hover:text-red-400 inline-flex items-center justify-center gap-1.5 transition"
-            >
-              <Trash2 className="w-3 h-3" />
-              Remove photo
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Field label="Full name">
-              <Input {...register("name", { required: true })} />
-            </Field>
-            <Field label="Speciality">
-              <Input {...register("speciality", { required: true })} />
-            </Field>
-            <Field label="Qualifications" full>
-              <Input
-                {...register("qualifications")}
-                placeholder="MBChB, FCOG (SA)"
-              />
-            </Field>
-            <Field label="Professional bio" full>
-              <textarea
-                {...register("bio")}
-                rows={4}
-                placeholder="Tell patients about your background and approach…"
-                className="w-full rounded-[8px] bg-[#1A1A1D] border border-white/[0.06] px-3.5 py-3 text-sm placeholder:text-white/40 focus:outline-none focus:border-accent/50 focus:ring-2 focus:ring-accent/20 transition resize-none"
-              />
-            </Field>
-          </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Field label="Full name">
+            <Input
+              aria-label="Full name"
+              {...register("name", { required: true })}
+            />
+          </Field>
+          <Field label="Speciality">
+            <Input
+              aria-label="Speciality"
+              {...register("speciality", { required: true })}
+            />
+          </Field>
+          <Field label="Qualifications" full>
+            <Input
+              aria-label="Qualifications"
+              {...register("qualifications")}
+              placeholder="MBChB, FCOG (SA)"
+            />
+          </Field>
+          <Field label="Professional bio" full>
+            <textarea
+              aria-label="Professional bio"
+              {...register("bio")}
+              rows={4}
+              placeholder="Tell patients about your background and approach…"
+              className="w-full rounded bg-white border border-stone-200 px-3.5 py-3 text-sm placeholder:text-slate-600 focus:outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/20 transition resize-none"
+            />
+          </Field>
         </div>
       </Section>
 
@@ -155,11 +132,13 @@ export function SettingsClient() {
           <Field label="Fee range (USD)">
             <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
               <NumberInput
+                aria-label="Minimum consultation fee in USD"
                 {...register("feeMin", { valueAsNumber: true, min: 0 })}
                 prefix="$"
               />
-              <span className="text-white/40 text-sm">–</span>
+              <span className="text-slate-600 text-sm">–</span>
               <NumberInput
+                aria-label="Maximum consultation fee in USD"
                 {...register("feeMax", { valueAsNumber: true, min: 0 })}
                 prefix="$"
               />
@@ -178,11 +157,12 @@ export function SettingsClient() {
                       <button
                         key={m}
                         type="button"
+                        aria-pressed={active}
                         onClick={() => field.onChange(m)}
-                        className={`h-11 rounded-[8px] border text-sm font-semibold transition ${
+                        className={`h-11 rounded border text-sm font-semibold transition ${
                           active
-                            ? "bg-accent/10 border-accent/50 text-accent shadow-[0_0_0_3px_rgba(45,212,191,0.10)]"
-                            : "bg-[#1A1A1D] border-white/[0.06] text-white/70 hover:border-white/15"
+                            ? "bg-teal-50 border-teal-700 text-teal-800"
+                            : "bg-white border-stone-200 text-slate-600 hover:border-slate-300"
                         }`}
                       >
                         {m} min
@@ -195,7 +175,7 @@ export function SettingsClient() {
           </Field>
 
           <Field label="Types offered" full>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Controller
                 control={control}
                 name="inPerson"
@@ -235,17 +215,22 @@ export function SettingsClient() {
       >
         <div className="space-y-4">
           <Field label="Address">
-            <Input {...register("address")} placeholder="Clinic address" />
+            <Input
+              aria-label="Address"
+              {...register("address")}
+              placeholder="Clinic address"
+            />
           </Field>
           <Field label="Directions">
             <textarea
+              aria-label="Directions"
               {...register("directions")}
               rows={3}
-              className="w-full rounded-[8px] bg-[#1A1A1D] border border-white/[0.06] px-3.5 py-3 text-sm placeholder:text-white/40 focus:outline-none focus:border-accent/50 focus:ring-2 focus:ring-accent/20 transition resize-none"
+              className="w-full rounded bg-white border border-stone-200 px-3.5 py-3 text-sm placeholder:text-slate-600 focus:outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/20 transition resize-none"
             />
           </Field>
           <Field label="Parking information">
-            <Input {...register("parking")} />
+            <Input aria-label="Parking information" {...register("parking")} />
           </Field>
         </div>
       </Section>
@@ -256,7 +241,7 @@ export function SettingsClient() {
         title="Notifications"
         subtitle="Choose how MedBook contacts you about new bookings and reminders."
       >
-        <ul className="divide-y divide-white/[0.04]">
+        <ul className="divide-y divide-stone-200">
           <Controller
             control={control}
             name="notifyWhatsapp"
@@ -301,37 +286,26 @@ export function SettingsClient() {
 
       {/* Save bar */}
       <div className="sticky bottom-4 z-20">
-        <div className="bg-[#111113]/90 backdrop-blur-xl border border-white/[0.08] rounded-2xl p-3 flex items-center justify-between gap-3 shadow-2xl">
-          <p className="text-sm text-white/60 pl-2">
-            {isDirty
-              ? "You have unsaved changes."
-              : "All changes are saved."}
+        <div className="bg-white backdrop-blur-xl border border-stone-200 rounded-md p-3 flex flex-wrap items-center justify-between gap-3 shadow-md">
+          <p className="text-sm text-slate-600 pl-2">
+            {isDirty ? "You have unapplied edits." : "No unapplied edits."}
           </p>
           <div className="flex items-center gap-2">
             <button
               type="button"
-              disabled={!isDirty || saving}
+              disabled={!isDirty}
               onClick={() => reset()}
-              className="h-10 px-4 rounded-lg bg-input border border-white/[0.06] text-sm text-white/70 hover:border-white/20 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="h-10 px-4 rounded-lg bg-stone-50 border border-stone-200 text-sm text-slate-600 hover:border-slate-400 disabled:opacity-40 disabled:cursor-not-allowed"
             >
               Discard
             </button>
             <button
               type="submit"
-              disabled={!isDirty || saving}
-              className="h-10 px-5 rounded-lg bg-accent text-black font-semibold text-sm inline-flex items-center gap-2 hover:bg-accent-hover transition disabled:opacity-50 disabled:cursor-not-allowed shadow-[0_0_0_1px_rgba(45,212,191,0.4),0_8px_24px_-8px_rgba(45,212,191,0.6)]"
+              disabled={!isDirty}
+              className="h-10 px-5 rounded-lg bg-teal-800 text-white font-semibold text-sm inline-flex items-center gap-2 hover:bg-teal-900 transition disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {saving ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  Saving…
-                </>
-              ) : (
-                <>
-                  <Save className="w-4 h-4" />
-                  Save Changes
-                </>
-              )}
+              <Save className="w-4 h-4" />
+              Apply changes
             </button>
           </div>
         </div>
@@ -354,14 +328,14 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section className="bg-[#111113] border border-white/[0.06] rounded-[14px] p-5 md:p-6">
-      <header className="flex items-start gap-3 mb-5 pb-5 border-b border-white/[0.06]">
-        <span className="grid place-items-center w-9 h-9 rounded-lg bg-accent/10 border border-accent/30 text-accent shrink-0">
+    <section className="bg-white border border-stone-200 rounded-md p-5 md:p-6">
+      <header className="flex items-start gap-3 mb-5 pb-5 border-b border-stone-200">
+        <span className="grid place-items-center w-9 h-9 rounded-lg bg-teal-50 border border-teal-200 text-teal-800 shrink-0">
           {icon}
         </span>
         <div>
-          <h2 className="font-display font-semibold text-base">{title}</h2>
-          <p className="text-xs text-white/50 mt-0.5">{subtitle}</p>
+          <h2 className="font-sans font-semibold text-base">{title}</h2>
+          <p className="text-xs text-slate-600 mt-0.5">{subtitle}</p>
         </div>
       </header>
       {children}
@@ -379,19 +353,19 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <div className={full ? "md:col-span-2" : ""}>
-      <label className="block text-xs uppercase tracking-wider text-white/50 font-semibold mb-1.5">
+    <fieldset className={full ? "min-w-0 md:col-span-2" : "min-w-0"}>
+      <legend className="block text-xs uppercase tracking-wider text-slate-600 font-semibold mb-1.5">
         {label}
-      </label>
+      </legend>
       {children}
-    </div>
+    </fieldset>
   );
 }
 
 const Input = (props: React.InputHTMLAttributes<HTMLInputElement>) => (
   <input
     {...props}
-    className="w-full h-11 px-3.5 rounded-[8px] bg-[#1A1A1D] border border-white/[0.06] text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-accent/50 focus:ring-2 focus:ring-accent/20 transition"
+    className="w-full h-11 px-3.5 rounded bg-white border border-stone-200 text-sm text-slate-900 placeholder:text-slate-600 focus:outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/20 transition"
   />
 );
 
@@ -401,16 +375,18 @@ const NumberInput = ({
 }: React.InputHTMLAttributes<HTMLInputElement> & { prefix?: string }) => (
   <div className="relative">
     {prefix && (
-      <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-white/50 pointer-events-none">
+      <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-slate-600 pointer-events-none">
         {prefix}
       </span>
     )}
     <input
+      min="0"
+      step="0.01"
       type="number"
       {...props}
       className={`w-full h-11 ${
         prefix ? "pl-7" : "pl-3.5"
-      } pr-3.5 rounded-[8px] bg-[#1A1A1D] border border-white/[0.06] text-sm text-white focus:outline-none focus:border-accent/50 focus:ring-2 focus:ring-accent/20 transition tabular-nums`}
+      } pr-3.5 rounded bg-white border border-stone-200 text-sm text-slate-900 focus:outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/20 transition tabular-nums`}
     />
   </div>
 );
@@ -431,27 +407,28 @@ function TypeChip({
   return (
     <button
       type="button"
+      aria-pressed={checked}
       onClick={() => onChange(!checked)}
-      className={`flex items-center gap-3 p-3.5 rounded-[8px] border text-left transition ${
+      className={`flex items-center gap-3 p-3.5 rounded border text-left transition ${
         checked
-          ? "bg-accent/[0.06] border-accent/50 shadow-[0_0_0_3px_rgba(45,212,191,0.10)]"
-          : "bg-[#1A1A1D] border-white/[0.06] hover:border-white/15"
+          ? "bg-teal-50 border-teal-700"
+          : "bg-white border-stone-200 hover:border-slate-300"
       }`}
     >
       <span
         className={`grid place-items-center w-9 h-9 rounded-lg shrink-0 ${
           checked
-            ? "bg-accent/15 text-accent"
-            : "bg-card text-white/70 border border-white/[0.06]"
+            ? "bg-teal-100 text-teal-800"
+            : "bg-stone-100 text-slate-600 border border-stone-200"
         }`}
       >
         {icon}
       </span>
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-medium text-white">{label}</p>
-        <p className="text-[11px] text-white/50 truncate">{desc}</p>
+        <p className="text-sm font-medium text-slate-900">{label}</p>
+        <p className="text-[11px] text-slate-600 truncate">{desc}</p>
       </div>
-      {checked && <CheckCircle2 className="w-4 h-4 text-accent shrink-0" />}
+      {checked && <CheckCircle2 className="w-4 h-4 text-teal-800 shrink-0" />}
     </button>
   );
 }
@@ -471,22 +448,21 @@ function ToggleRow({
 }) {
   return (
     <li className="flex items-center gap-4 py-4">
-      <span className="grid place-items-center w-9 h-9 rounded-lg bg-input border border-white/[0.06] text-white/70 shrink-0">
+      <span className="grid place-items-center w-9 h-9 rounded-lg bg-stone-50 border border-stone-200 text-slate-600 shrink-0">
         {icon}
       </span>
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-medium text-white">{title}</p>
-        <p className="text-xs text-white/50 mt-0.5">{desc}</p>
+        <p className="text-sm font-medium text-slate-900">{title}</p>
+        <p className="text-xs text-slate-600 mt-0.5">{desc}</p>
       </div>
       <button
         type="button"
         role="switch"
+        aria-label={title}
         aria-checked={checked}
         onClick={() => onChange(!checked)}
         className={`relative w-11 h-6 rounded-full border transition shrink-0 ${
-          checked
-            ? "bg-accent border-accent"
-            : "bg-[#1A1A1D] border-white/15"
+          checked ? "bg-teal-800 border-teal-800" : "bg-white border-slate-300"
         }`}
       >
         <span

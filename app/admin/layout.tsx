@@ -1,13 +1,7 @@
-import { AdminShell } from "@/components/admin/admin-shell";
+import { requireRole } from "@/lib/booking/session";
+import { StaffLayout } from "@/components/booking/staff-layout";
 
-export const metadata = {
-  title: "Admin — MedBook Zimbabwe",
-};
-
-export default function AdminLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  return <AdminShell>{children}</AdminShell>;
+export default async function Layout({ children }: { children: React.ReactNode }) {
+  const actor = await requireRole("admin");
+  return <StaffLayout actor={actor}>{children}</StaffLayout>;
 }

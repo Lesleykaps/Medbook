@@ -1,44 +1,70 @@
-import { Suspense } from "react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Navbar } from "@/components/layout/navbar";
-import { Footer } from "@/components/layout/footer";
-import { getDoctorBySlug, doctors } from "@/lib/data";
-import { ProfileHeader } from "@/components/doctors/profile/profile-header";
-import { ProfileTabs } from "@/components/doctors/profile/profile-tabs";
+import { ArrowLeft, MapPin } from "lucide-react";
+import { Portrait } from "@/components/booking/discovery";
+import { PatientBooking } from "@/components/booking/patient";
+import { PatientFrame } from "@/components/booking/patient-frame";
+import { requireRole } from "@/lib/booking/session";
+import { directoryFor, emailModeFor, slotsFor } from "@/lib/booking/store";
+import { walletAvailabilityFor } from "@/lib/payments/service";
+import "../../patient-flow.css";
 
-export function generateStaticParams() {
-  return doctors.map((d) => ({ slug: d.slug }));
-}
+export const metadata = {
+  title: "Doctor profile & booking | MedBook Zimbabwe",
+};
 
-export function generateMetadata({ params }: { params: { slug: string } }) {
-  const d = getDoctorBySlug(params.slug);
-  if (!d) return { title: "Doctor not found — MedBook" };
-  return {
-    title: `${d.name} — ${d.speciality} | MedBook Zimbabwe`,
-    description: d.bio,
-  };
-}
-
-export default function DoctorProfilePage({
+export default async function DoctorPage({
   params,
 }: {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }) {
-  const doctor = getDoctorBySlug(params.slug);
-  if (!doctor) notFound();
+  const { slug } = await params;
+  const actor = await requireRole(
+    "patient",
+    "/doctors/" + encodeURIComponent(slug),
+  );
+  const [profile] = await directoryFor(actor, slug);
+  if (!profile) notFound();
+  const slots = await slotsFor(actor, profile.doctor_id, profile.visit_type_id);
 
   return (
-    <>
-      <Navbar />
-      <main className="pt-24 pb-20 min-h-screen">
-        <div className="max-w-6xl mx-auto px-6 space-y-6">
-          <ProfileHeader doctor={doctor} />
-          <Suspense fallback={<div className="h-32" />}>
-            <ProfileTabs doctor={doctor} />
-          </Suspense>
-        </div>
-      </main>
-      <Footer />
-    </>
+    <PatientFrame actor={actor} section="Find a doctor">
+      <div className="pf-page">
+        <Link className="pf-back" href="/doctors">
+          <ArrowLeft size={16} aria-hidden="true" /> Doctor directory
+        </Link>
+        <header className="pf-profile">
+          <div className="pf-portrait">
+            <Portrait p={profile} large />
+          </div>
+          <div className="pf-profile-name">
+            <p className="pf-speciality">{profile.speciality}</p>
+            <h1>{profile.doctor}</h1>
+            <p className="pf-location">
+              <MapPin size={16} aria-hidden="true" />
+              {profile.clinic}, {profile.city}
+            </p>
+          </div>
+          <p className="pf-bio">{profile.biography}</p>
+          <dl className="pf-credentials">
+            <div>
+              <dt>Qualifications</dt>
+              <dd>{profile.qualifications}</dd>
+            </div>
+            <div>
+              <dt>Languages</dt>
+              <dd>{profile.languages.join(", ")}</dd>
+            </div>
+          </dl>
+        </header>
+        <PatientBooking
+          actor={actor}
+          service={profile}
+          slots={slots}
+          wallets={walletAvailabilityFor(actor)}
+          emailMode={emailModeFor(actor)}
+        />
+      </div>
+    </PatientFrame>
   );
 }

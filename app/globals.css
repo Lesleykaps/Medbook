@@ -4,14 +4,14 @@
 
 @layer base {
   :root {
-    color-scheme: dark;
+    color-scheme: light;
   }
   html,
   body {
-    background-color: #09090b;
-    color: #f4f4f5;
+    background-color: #fbfaf7;
+    color: #172d3d;
+    font-family: var(--font-sans, Arial, sans-serif);
     -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
   }
   /* Mobile input ergonomics: prevent iOS zoom-on-focus and enforce 48px tap height */
   @media (max-width: 767px) {
@@ -23,8 +23,8 @@
     }
   }
   ::selection {
-    background-color: rgba(45, 212, 191, 0.3);
-    color: #f4f4f5;
+    background-color: #cce3d8;
+    color: #172d3d;
   }
   /* custom scrollbar */
   ::-webkit-scrollbar {
@@ -32,18 +32,30 @@
     height: 10px;
   }
   ::-webkit-scrollbar-track {
-    background: #09090b;
+    background: #f3f3ed;
   }
   ::-webkit-scrollbar-thumb {
-    background: #1f1f23;
+    background: #9eada7;
     border-radius: 999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #2dd4bf66;
+    background: #5d7c74;
   }
 }
 
 @layer components {
+  .wallet-refresh button {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    min-height: 38px;
+    color: #006963;
+    font-size: .82rem;
+    font-weight: 650;
+    text-underline-offset: 3px;
+  }
+  .wallet-refresh button:hover { text-decoration: underline; }
+  .wallet-refresh small { display: block; color: #52636b; }
   .glass-card {
     @apply bg-card border border-border/80 rounded-2xl shadow-card;
   }

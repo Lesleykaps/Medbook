@@ -83,10 +83,10 @@ export function ProfileHeader({ doctor }: { doctor: Doctor }) {
             </span>
           </div>
           <Link
-            href="#availability"
+            href={`/doctors/${doctor.slug}?book=1`}
             className="h-11 px-5 rounded-xl bg-accent text-black font-semibold text-sm inline-flex items-center justify-center gap-2 hover:bg-accent-hover transition shadow-[0_0_0_1px_rgba(45,212,191,0.4),0_12px_32px_-8px_rgba(45,212,191,0.7)] active:scale-[0.98]"
           >
-            Book Appointment
+            View availability
             <ArrowRight className="w-4 h-4" />
           </Link>
           <a

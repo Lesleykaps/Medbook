@@ -1,7 +1,9 @@
 import { DoctorsClient } from "@/components/admin/doctors/doctors-client";
+import { requireDemoStaff } from "@/lib/booking/session";
 
 export const metadata = { title: "Doctors — MedBook Admin" };
 
-export default function AdminDoctorsPage() {
+export default async function AdminDoctorsPage() {
+  await requireDemoStaff("admin");
   return <DoctorsClient />;
 }

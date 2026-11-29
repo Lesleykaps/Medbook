@@ -1,27 +1,67 @@
-import { Navbar } from "@/components/layout/navbar";
-import { Footer } from "@/components/layout/footer";
-import { Hero } from "@/components/home/hero";
-import { TrustStats } from "@/components/home/trust-stats";
-import { HowItWorks } from "@/components/home/how-it-works";
-import { FeaturedDoctors } from "@/components/home/featured-doctors";
-import { SpecialitiesGrid } from "@/components/home/specialities-grid";
-import { Testimonials } from "@/components/home/testimonials";
-import { CTA } from "@/components/home/cta";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight, MapPin } from "lucide-react";
+import { requireRole } from "@/lib/booking/session";
+import { directoryFor } from "@/lib/booking/store";
+import { PatientFrame } from "@/components/booking/patient-frame";
+import {
+  DoctorFeature,
+  SearchForm,
+  Specialities,
+} from "@/components/booking/discovery";
 
-export default function HomePage() {
+export const metadata = { title: "MedBook Zimbabwe | Find a doctor" };
+
+export default async function HomePage() {
+  const actor = await requireRole("patient");
+  const profiles = await directoryFor(actor);
   return (
-    <>
-      <Navbar />
-      <main className="relative">
-        <Hero />
-        <TrustStats />
-        <HowItWorks />
-        <FeaturedDoctors />
-        <SpecialitiesGrid />
-        <Testimonials />
-        <CTA />
-      </main>
-      <Footer />
-    </>
+    <PatientFrame actor={actor} section="Home">
+      <section className="care-home-hero" aria-labelledby="care-home-title">
+        <Image
+          src="/clinic-editorial.webp"
+          alt="A clinician listening to a patient during a consultation"
+          fill
+          sizes="100vw"
+          priority
+          className="care-hero-photo"
+        />
+        <div className="care-wrap care-hero-body">
+          <p className="care-region">
+            <MapPin size={15} aria-hidden="true" /> Zimbabwe
+          </p>
+          <h1 id="care-home-title">
+            Find your doctor
+            <br />
+            <em>closer to home.</em>
+          </h1>
+          <p className="care-hero-lede">
+            Explore local doctors, choose a time to visit,
+            <br className="care-desktop-break" /> and review your payment options.
+          </p>
+        </div>
+      </section>
+      <div className="care-wrap care-home-search-wrap">
+        <SearchForm profiles={profiles} />
+      </div>
+      <Specialities profiles={profiles} />
+      {profiles.length > 0 && (
+        <section className="care-feature-section">
+          <div className="care-wrap">
+            <div className="care-section-head">
+              <h2>Meet the doctors</h2>
+              <Link href="/doctors" className="care-textlink">
+                All doctors <ArrowRight size={17} />
+              </Link>
+            </div>
+            <div className="care-feature-grid">
+              {profiles.slice(0, 3).map((p) => (
+                <DoctorFeature key={p.slug} p={p} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+    </PatientFrame>
   );
 }

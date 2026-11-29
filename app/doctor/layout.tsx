@@ -1,13 +1,7 @@
-import { DashboardShell } from "@/components/doctor/dashboard-shell";
+import { requireRole } from "@/lib/booking/session";
+import { StaffLayout } from "@/components/booking/staff-layout";
 
-export const metadata = {
-  title: "Doctor Dashboard — MedBook Zimbabwe",
-};
-
-export default function DoctorLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  return <DashboardShell>{children}</DashboardShell>;
+export default async function Layout({ children }: { children: React.ReactNode }) {
+  const actor = await requireRole("doctor");
+  return <StaffLayout actor={actor}>{children}</StaffLayout>;
 }

@@ -1,0 +1,9 @@
+.env*
+.git/
+.medbook
+.medbook/**
+.next/
+.vercel/
+node_modules/
+*.log
+*.tsbuildinfo

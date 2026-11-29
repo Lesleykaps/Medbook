@@ -1,6 +1,6 @@
 "use client";
 
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import {
@@ -72,7 +72,7 @@ export function BookingStepDetails({
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     formState: { errors },
   } = useForm<DetailsValues>({
     resolver: zodResolver(detailsSchema),
@@ -88,7 +88,7 @@ export function BookingStepDetails({
     },
   });
 
-  const emergency = watch("emergency");
+  const emergency = useWatch({ control, name: "emergency" });
   const dateLabel = date.toLocaleDateString("en-US", {
     weekday: "long",
     month: "long",
