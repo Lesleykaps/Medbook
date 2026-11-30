@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en-ZW">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Before and after | MedBook UX-1</title>
+    <link rel="icon" href="../../../public/brand/mark.svg" />
+    <link rel="stylesheet" href="../../../app/tokens.css" />
+    <style>
+      @font-face {
+        font-family: Inter;
+        src: url("../../../public/fonts/inter.woff2");
+        font-weight: 100 900;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "Plus Jakarta Sans";
+        src: url("../../../public/fonts/jakarta.woff2");
+        font-weight: 200 800;
+        font-display: swap;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--canvas);
+        color: var(--text-primary);
+        font: 1rem/1.55 var(--body);
+      }
+      main {
+        width: min(100% - 32px, 1550px);
+        margin: auto;
+        padding: 26px 0 48px;
+      }
+      header {
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 20px;
+      }
+      .brand {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        color: var(--brand-900);
+        font-weight: 700;
+      }
+      .brand img {
+        width: 30px;
+        height: 29px;
+      }
+      h1 {
+        margin: 18px 0 4px;
+        font: 650 clamp(1.7rem, 3vw, 2.5rem) / 1.2 var(--heading);
+        letter-spacing: -0.035em;
+      }
+      header p {
+        margin: 0;
+        color: var(--text-secondary);
+      }
+      .controls {
+        display: flex;
+        align-items: end;
+        gap: 12px 24px;
+        flex-wrap: wrap;
+        margin: 22px 0;
+      }
+      label {
+        display: grid;
+        gap: 4px;
+        font-weight: 550;
+      }
+      select {
+        background: var(--surface);
+        color: var(--text-primary);
+        font: inherit;
+        border: 1px solid var(--control-border);
+        height: 44px;
+        border-radius: 8px;
+        padding-inline: 8px;
+        max-width: 100%;
+      }
+      .comparison {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        align-items: start;
+      }
+      figure {
+        margin: 0;
+        padding: 12px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        min-width: 0;
+      }
+      figcaption {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 8px;
+      }
+      figcaption a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        font-size: 0.9rem;
+      }
+      figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+        max-width: var(--image-width, 100%);
+        margin-inline: auto;
+        border: 1px solid var(--border);
+      }
+      a {
+        color: var(--link);
+        text-underline-offset: 3px;
+      }
+      a:focus-visible,
+      select:focus-visible {
+        outline: 3px solid var(--focus);
+        outline-offset: 3px;
+      }
+      [hidden] {
+        display: none;
+      }
+      footer {
+        margin-top: 24px;
+      }
+      @media (max-width: 700px) {
+        .comparison {
+          grid-template-columns: 1fr;
+        }
+        .controls label {
+          min-width: 0;
+        }
+        .controls select {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand">
+          <img src="../../../public/brand/mark.svg" alt="" /> MedBook
+        </div>
+        <h1>Before and after</h1>
+        <p>
+          Compare the pilot baseline with the local UX-1 build. All appointments
+          and accounts shown are fictional.
+        </p>
+      </header>
+      <div class="controls">
+        <label
+          >Screen<select id="screen">
+            <optgroup label="Public access">
+              <option value="01-home">Homepage</option>
+              <option value="02-sign-in">Clinic sign-in</option>
+              <option value="03-activation">Activate an invitation</option>
+              <option value="04-not-found">Page unavailable</option>
+            </optgroup>
+            <optgroup label="Patient">
+              <option value="05-patient-home">Signed-in homepage</option>
+              <option value="06-empty-visits">No appointments</option>
+              <option value="07-directory">Doctor search</option>
+              <option value="08-empty-search">No matching doctors</option>
+              <option value="09-profile">Doctor profile</option>
+              <option value="10-booking-review">Booking review</option>
+              <option value="11-confirmation">Booking confirmed</option>
+              <option value="12-patient-visits">My appointments</option>
+              <option value="13-cancel-dialog">
+                Cancel appointment dialog
+              </option>
+              <option value="18-cancelled">Cancelled appointment</option>
+              <option value="24-cancelled-link">
+                Saved link after cancellation
+              </option>
+            </optgroup>
+            <optgroup label="Clinic operations">
+              <option value="14-practitioner-schedule">
+                Practitioner schedule
+              </option>
+              <option value="15-reception-register">Clinic register</option>
+              <option value="16-doctor-hours">Practitioner availability</option>
+              <option value="17-clinic-hours">
+                Clinic-managed availability
+              </option>
+              <option value="25-register-bookmark">
+                Expired register bookmark
+              </option>
+            </optgroup>
+            <optgroup label="Local preview">
+              <option value="19-demo-switch">Role switcher</option>
+              <option value="20-demo-earnings">Sample earnings</option>
+              <option value="21-demo-settings">Sample settings</option>
+              <option value="22-demo-roster">Sample practitioner roster</option>
+              <option value="23-demo-analytics">Sample clinic analytics</option>
+              <option value="26-foundations-error">
+                Foundation field validation
+              </option>
+              <option value="27-foundations-saved">
+                Foundation form success
+              </option>
+            </optgroup>
+          </select></label
+        >
+        <label
+          >Capture width<select id="width">
+            <option value="desktop">Desktop · 1440 px</option>
+            <option value="tablet">Tablet · 768 px</option>
+            <option value="mobile">Mobile · 390 px</option>
+          </select></label
+        >
+      </div>
+      <div class="comparison" id="comparison">
+        <figure>
+          <figcaption>
+            <strong>Pilot baseline</strong
+            ><a id="old-link" href="before/01-home-desktop.png"
+              >Open baseline at full size</a
+            >
+          </figcaption>
+          <img
+            id="old"
+            src="before/01-home-desktop.png"
+            alt="Homepage in the pilot baseline"
+          />
+          <p id="introduced" hidden>
+            This component gallery was introduced in UX-1.
+          </p>
+        </figure>
+        <figure>
+          <figcaption>
+            <strong>UX-1 foundations</strong
+            ><a id="new-link" href="after/01-home-desktop.png"
+              >Open UX-1 at full size</a
+            >
+          </figcaption>
+          <img
+            id="current"
+            src="after/01-home-desktop.png"
+            alt="Homepage with UX-1 foundations"
+          />
+        </figure>
+      </div>
+      <noscript
+        ><p>
+          Other captures are in the before and after folders beside this file.
+        </p></noscript
+      >
+      <footer>
+        <a href="../ux1-foundations.md">Test results and scope</a>
+      </footer>
+    </main>
+    <script>
+      const screenSelect = document.getElementById("screen");
+      const widthSelect = document.getElementById("width");
+      const widths = { mobile: 390, tablet: 768, desktop: 1440 };
+      function restore() {
+        const state = new URLSearchParams(location.hash.slice(1));
+        const screen = state.get("screen");
+        const size = state.get("width");
+        screenSelect.value = Array.from(screenSelect.options).some(
+          (option) => option.value === screen,
+        )
+          ? screen
+          : "01-home";
+        widthSelect.value = Object.hasOwn(widths, size) ? size : "desktop";
+        render();
+      }
+      function render() {
+        const screen = screenSelect.value,
+          size = widthSelect.value;
+        const label = screenSelect.selectedOptions[0].textContent;
+        const name = screen + "-" + size + ".png";
+        const hasBaseline =
+          !screen.startsWith("26-") && !screen.startsWith("27-");
+        const old = document.getElementById("old"),
+          oldLink = document.getElementById("old-link");
+        old.hidden = oldLink.hidden = !hasBaseline;
+        document.getElementById("introduced").hidden = hasBaseline;
+        if (hasBaseline) {
+          old.src = oldLink.href = "before/" + name;
+          old.alt =
+            label + " in the pilot baseline at " + widths[size] + " pixels";
+        }
+        const current = document.getElementById("current");
+        current.src = document.getElementById("new-link").href =
+          "after/" + name;
+        current.alt =
+          label + " with UX-1 foundations at " + widths[size] + " pixels";
+        document
+          .getElementById("comparison")
+          .style.setProperty("--image-width", widths[size] + "px");
+      }
+      function select() {
+        location.hash = new URLSearchParams({
+          screen: screenSelect.value,
+          width: widthSelect.value,
+        }).toString();
+      }
+      screenSelect.addEventListener("change", select);
+      widthSelect.addEventListener("change", select);
+      window.addEventListener("hashchange", restore);
+      restore();
+    </script>
+  </body>
+</html>

@@ -1,5 +1,7 @@
 # MedBook implementation roadmap
 
+The owner approved the identity for local UX-1. Package 1D now has an implemented local candidate and screenshot comparisons. The tenant, provider verification, publication and release gates retain their original owners. [UX-1 acceptance report](design/ux1-foundations.md)
+
 **Start with tenant permissions, publishable provider identity and booking correctness.** Introduce the approved UI foundations alongside this work. Open guest discovery only once the product can tell a published provider from a private clinic roster entry and can remove expired credentials. A patient, practitioner and receptionist should then be able to act on one appointment without gaining each other’s permissions.
 
 This roadmap uses the PRD v2 phase numbers. Earlier pilot “Phase 3” wallet and “Phase 4” reminder work are baseline capabilities. These package numbers refer to the new marketplace/SaaS program. The sizing unit is a reversible release slice with named evidence. Calendar dates, clinic commitments, provider pricing and paid infrastructure have not been assumed.

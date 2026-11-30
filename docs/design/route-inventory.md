@@ -1,5 +1,7 @@
 # Route, layout and workflow inventory
 
+This is the pre-implementation route inventory. UX-1 adds the loopback-only component gallery and public metadata assets, and migrates the existing patient and staff layouts. The addendum identifies their guards and dependencies. [UX-1 route changes](ux1-foundations.md#routes-and-access)
+
 Baseline b70eba8, 29 November 2026. Each entry is an existing App Router route or fallback. File references lead to its actual implementation. Screen numbers refer to the [screenshot atlas](visual-qa.md). “HTTP” and arrows are nonvisual contracts. All redesign statuses are **baseline documented, implementation pending** unless explicitly deferred below. Authenticated routes always require server authorization.
 
 | Current entry / source | Shell and role | Observed behavior | Component → data/action dependency | Disposition and acceptance | Screen |

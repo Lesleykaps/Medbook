@@ -1,0 +1,214 @@
+{
+  "commit": "6a4412c26a8c69b4cf902a50eb05dc48a4eee51d",
+  "set": "after",
+  "synthetic": true,
+  "started": "2026-11-30T05:51:15.431Z",
+  "screens": {
+    "24-cancelled-link": {
+      "role": "patient",
+      "description": "Reopen original confirmation link after pay-at-clinic cancellation",
+      "route": "/appointments",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 9,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 9,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 9,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "24-cancelled-link-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 9,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "24-cancelled-link-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 9,
+          "smallTouchControls": [
+            "summary"
+          ],
+          "under44": 1
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 9,
+          "smallTouchControls": [
+            "summary"
+          ],
+          "under44": 1
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 9,
+          "smallTouchControls": [
+            "summary"
+          ],
+          "under44": 1,
+          "image": "24-cancelled-link-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 9,
+          "smallTouchControls": [
+            "summary"
+          ],
+          "under44": 1
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 24,
+          "incomplete": [],
+          "violations": []
+        },
+        "1440": {
+          "passes": 24,
+          "incomplete": [],
+          "violations": []
+        }
+      }
+    },
+    "25-register-bookmark": {
+      "role": "clinic admin",
+      "description": "Open an obsolete clinic register bookmark",
+      "route": "/admin/appointments",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 6,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 6,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 6,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "25-register-bookmark-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 6,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "25-register-bookmark-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 8,
+          "smallTouchControls": [],
+          "under44": 2
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 8,
+          "smallTouchControls": [],
+          "under44": 2
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 8,
+          "smallTouchControls": [],
+          "under44": 2,
+          "image": "25-register-bookmark-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 8,
+          "smallTouchControls": [],
+          "under44": 2
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 29,
+          "incomplete": [],
+          "violations": []
+        },
+        "1440": {
+          "passes": 30,
+          "incomplete": [],
+          "violations": []
+        }
+      }
+    }
+  },
+  "flows": [
+    {
+      "test": "Keyboard first tab and skip link",
+      "result": "pass",
+      "first": "Skip to content"
+    },
+    {
+      "test": "Activate separate patient, clinician and clinic administrator accounts",
+      "result": "pass"
+    },
+    {
+      "test": "Cancel dialog Escape and focus restoration",
+      "result": "pass"
+    },
+    {
+      "test": "Patient UI booking with matching doctor and reception details",
+      "result": "pass",
+      "appointments": 1
+    },
+    {
+      "test": "Guest redirect, wrong-role landing and protected demo routes",
+      "result": "pass"
+    },
+    {
+      "test": "Obsolete staff links recover without selecting a different patient; a valid row shows the matching visit",
+      "result": "pass"
+    }
+  ],
+  "performance": [],
+  "browsers": [],
+  "warnings": [],
+  "browser": "158.0.8127.37",
+  "cancelledLink": {
+    "databaseVisit": "cancelled",
+    "databasePayment": "void",
+    "focusedBanner": "Cancelled\nBooking reference [fictional reference]. No payment is due at the clinic."
+  },
+  "staleRegisterLink": {
+    "requestedReferenceAvailable": false,
+    "selectedDifferentVisit": false
+  },
+  "finished": "2026-11-30T05:52:04.035Z"
+}

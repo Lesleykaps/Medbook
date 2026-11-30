@@ -1,5 +1,7 @@
 # MedBook identity and design system
 
+The owner approved the calendar mark, teal palette, Plus Jakarta Sans, Inter and MedBook Pro identity for local UX-1 on 30 November 2026. The proposal below records the original review. [Runtime tokens](../../app/tokens.css) · [Approved assets](../../public/brand) · [Screen comparisons](evidence/compare.html)
+
 **Owner review · UX-0.** Proposed direction **Calm Clinical Modernism**. Open the [local identity sheet](proposal/index.html) for the calendar mark, typography, colors and appointment labels. Its components use [semantic tokens](proposal/tokens.css). Approval covers identity and scope. Production use, health claims, provider photography and release have their own evidence requirements.
 
 ## Identity and voice

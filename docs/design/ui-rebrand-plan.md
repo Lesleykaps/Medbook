@@ -1,5 +1,7 @@
 # Experience architecture and rebrand migration
 
+UX-1 has a local implementation of the shared identity, layouts, controls and recovery states. The sections below remain the plan for the later screen-specific packages. [UX-1 implementation and rollback](ux1-foundations.md)
+
 **Design proposal, UX-0.** The current homepage, signed-in directory, patient visits, clinician agenda and clinic administrator register share limited brand elements. The flows have different density and authorization needs. Keep one semantic vocabulary while giving each role a distinct start page, primary action and data boundary. Review the [identity direction](proposal/index.html), [route map](route-inventory.md), [component inventory](component-inventory.md) and [visual baseline](visual-qa.md) before replacing runtime assets.
 
 ## Screen and journey design

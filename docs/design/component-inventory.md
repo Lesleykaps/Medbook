@@ -1,5 +1,7 @@
 # Existing component inventory
 
+This inventory describes the baseline release. The runtime map in the UX-1 report covers the new primitives and changed shell ownership. [UX-1 runtime components](ux1-foundations.md#runtime-components)
+
 Baseline commit `b70eba8`. The graph follows repository-local runtime imports from all App Router pages, handlers, layouts and the 404. A module can be bundled for one export while other exports remain unused. Parent layouts are listed as entry points in their own right. An unrouted module is a source finding, not a claim that visitors see the screen.
 
 Unrouted **47** · Loopback route **5** · Runtime import **16**. Total **68** files under `components/`, including fixture modules.

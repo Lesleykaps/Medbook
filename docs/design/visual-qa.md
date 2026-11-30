@@ -1,5 +1,7 @@
 # Visual, accessibility and performance baseline
 
+Review the same fictional journeys at the same capture widths in the local UX-1 build. The original measurements below remain the comparison baseline. [Interactive before-and-after gallery](evidence/compare.html) · [UX-1 results and limitations](ux1-foundations.md)
+
 **25 captured states, 75 full-page screenshots, 8 layout widths and 50 axe runs.** These are before images of b70eba8. The [brand proposal](proposal/index.html) is a separate design sheet. Matched after captures will be meaningful once each owner-approved package changes the application. No “after” product screen is represented as implemented.
 
 ### Contact sheets

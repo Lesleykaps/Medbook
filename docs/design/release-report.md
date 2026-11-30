@@ -1,5 +1,7 @@
 # Release evidence and acceptance decision
 
+The owner approved the UX-1 identity for local implementation. The release decision in this document applies to the audited pilot baseline. The new report records which UX-1 checks passed and which clinic and release gates still require work. [Local UX-1 report](ux1-foundations.md)
+
 **Audit baseline only · 29 November 2026 · commit b70eba8.** Continue fictional local rehearsals. **No-go for real-patient marketplace launch, paid SaaS rollout or production deployment.** Unmet gates include verified listings, tenant/branch privileges and MFA, repeat-safe booking, real reception, clinic approval of policies/recovery, and audited subscription/admin operations.
 
 ## Executed checks

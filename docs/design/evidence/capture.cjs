@@ -436,6 +436,8 @@ async function main() {
     );
     await patient.keyboard.press("Escape");
     await patient.getByRole("alertdialog").waitFor({ state: "hidden" });
+    // The dialog restores its initiating control on the next animation frame.
+    await patient.locator(".pf-cancel-link:focus").waitFor({ timeout: 3000 });
     record.flows.push({
       test: "Cancel dialog Escape and focus restoration",
       result: (await patient

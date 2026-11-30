@@ -1,5 +1,7 @@
 # Component catalog and interaction contracts
 
+UX-1 implements the base actions, field, status, notice, skip, loading and shell primitives. The local gallery exercises validation, save, reset, navigation and connectivity. The tables below retain proposed contracts for subsequent packages. [Runtime component map](ux1-foundations.md#runtime-components)
+
 The [existing component inventory](component-inventory.md) follows runtime imports from all 27 App Router entry files. It records every source module under components, its exports, visible control types, callers and proposed disposition. Of 68 modules, 16 are imported by normal runtime entry points, five exclusively by loopback routes, and 47 have no route import path. Reachability is at file level. An exported function can still be unused within a reachable module. Shell or provider authorization is always checked separately.
 
 ## Shared contracts for UX-1 through UX-5

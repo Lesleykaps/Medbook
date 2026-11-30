@@ -1,0 +1,2690 @@
+{
+  "commit": "6a4412c26a8c69b4cf902a50eb05dc48a4eee51d",
+  "set": "after",
+  "synthetic": true,
+  "started": "2026-11-30T05:46:45.169Z",
+  "screens": {
+    "01-home": {
+      "role": "guest",
+      "description": "Public homepage and search",
+      "route": "/",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 10,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 10,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 10,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "01-home-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 10,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "01-home-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 10,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 10,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 10,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "01-home-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 10,
+          "smallTouchControls": [],
+          "under44": 0
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 25,
+          "incomplete": [],
+          "violations": []
+        },
+        "1440": {
+          "passes": 25,
+          "incomplete": [],
+          "violations": []
+        }
+      }
+    },
+    "02-sign-in": {
+      "role": "guest",
+      "description": "Clinic sign-in reached from search",
+      "route": "/access",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 6,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 6,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 6,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "02-sign-in-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 6,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "02-sign-in-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 6,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 6,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 6,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "02-sign-in-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 6,
+          "smallTouchControls": [],
+          "under44": 0
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 25,
+          "incomplete": [],
+          "violations": []
+        },
+        "1440": {
+          "passes": 25,
+          "incomplete": [],
+          "violations": []
+        }
+      }
+    },
+    "03-activation": {
+      "role": "guest",
+      "description": "Blank invitation activation",
+      "route": "/access/activate",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 6,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 6,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 6,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "03-activation-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 6,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "03-activation-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 6,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 6,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 6,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "03-activation-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 6,
+          "smallTouchControls": [],
+          "under44": 0
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 25,
+          "incomplete": [],
+          "violations": []
+        },
+        "1440": {
+          "passes": 25,
+          "incomplete": [],
+          "violations": []
+        }
+      }
+    },
+    "04-not-found": {
+      "role": "guest",
+      "description": "Unmatched path",
+      "route": "/not-a-medbook-page",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 3,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 3,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 3,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "04-not-found-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 3,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "04-not-found-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 3,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 3,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 3,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "04-not-found-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 3,
+          "smallTouchControls": [],
+          "under44": 0
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 19,
+          "incomplete": [],
+          "violations": []
+        },
+        "1440": {
+          "passes": 19,
+          "incomplete": [],
+          "violations": []
+        }
+      }
+    },
+    "05-patient-home": {
+      "role": "patient",
+      "description": "Clinic directory landing",
+      "route": "/",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 16,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 16,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 16,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "05-patient-home-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 16,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "05-patient-home-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 16,
+          "smallTouchControls": [
+            "a.care-textlink",
+            "a.care-textlink",
+            "a",
+            "a"
+          ],
+          "under44": 4
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 16,
+          "smallTouchControls": [
+            "a.care-textlink",
+            "a.care-textlink",
+            "a",
+            "a"
+          ],
+          "under44": 4
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 16,
+          "smallTouchControls": [
+            "a.care-textlink",
+            "a.care-textlink",
+            "a",
+            "a"
+          ],
+          "under44": 4,
+          "image": "05-patient-home-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 16,
+          "smallTouchControls": [
+            "a.care-textlink",
+            "a.care-textlink",
+            "a",
+            "a"
+          ],
+          "under44": 4
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 26,
+          "incomplete": [],
+          "violations": []
+        },
+        "1440": {
+          "passes": 26,
+          "incomplete": [],
+          "violations": []
+        }
+      }
+    },
+    "06-empty-visits": {
+      "role": "patient",
+      "description": "No bookings",
+      "route": "/appointments",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 8,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 8,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 8,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "06-empty-visits-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 8,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "06-empty-visits-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 8,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 8,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 8,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "06-empty-visits-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 8,
+          "smallTouchControls": [],
+          "under44": 0
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 22,
+          "incomplete": [],
+          "violations": []
+        },
+        "1440": {
+          "passes": 22,
+          "incomplete": [],
+          "violations": []
+        }
+      }
+    },
+    "07-directory": {
+      "role": "patient",
+      "description": "Scoped doctor search",
+      "route": "/doctors",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 16,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 16,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 16,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "07-directory-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 16,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "07-directory-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 16,
+          "smallTouchControls": [
+            "a.ui-link",
+            "a",
+            "a.care-view"
+          ],
+          "under44": 3
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 16,
+          "smallTouchControls": [
+            "a.ui-link",
+            "a",
+            "a.care-view"
+          ],
+          "under44": 3
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 16,
+          "smallTouchControls": [
+            "a.ui-link",
+            "a",
+            "a.care-view"
+          ],
+          "under44": 3,
+          "image": "07-directory-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 16,
+          "smallTouchControls": [
+            "a.ui-link",
+            "a",
+            "a.care-view"
+          ],
+          "under44": 3
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 26,
+          "incomplete": [],
+          "violations": []
+        },
+        "1440": {
+          "passes": 26,
+          "incomplete": [],
+          "violations": []
+        }
+      }
+    },
+    "08-empty-search": {
+      "role": "patient",
+      "description": "No matching providers",
+      "route": "/doctors",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 14,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 14,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 14,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "08-empty-search-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 14,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "08-empty-search-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 14,
+          "smallTouchControls": [
+            "a.ui-link",
+            "a.care-textlink"
+          ],
+          "under44": 2
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 14,
+          "smallTouchControls": [
+            "a.ui-link",
+            "a.care-textlink"
+          ],
+          "under44": 2
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 14,
+          "smallTouchControls": [
+            "a.ui-link",
+            "a.care-textlink"
+          ],
+          "under44": 2,
+          "image": "08-empty-search-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 14,
+          "smallTouchControls": [
+            "a.ui-link",
+            "a.care-textlink"
+          ],
+          "under44": 2
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 26,
+          "incomplete": [],
+          "violations": []
+        },
+        "1440": {
+          "passes": 26,
+          "incomplete": [],
+          "violations": []
+        }
+      }
+    },
+    "09-profile": {
+      "role": "patient",
+      "description": "Clinician profile and embedded booking form",
+      "route": "/doctors/pilot-clinician",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 24,
+          "smallTouchControls": [],
+          "under44": 2
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 24,
+          "smallTouchControls": [],
+          "under44": 2
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 24,
+          "smallTouchControls": [],
+          "under44": 2,
+          "image": "09-profile-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 24,
+          "smallTouchControls": [],
+          "under44": 2,
+          "image": "09-profile-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 24,
+          "smallTouchControls": [
+            "a.pf-back",
+            "button",
+            "button",
+            "input"
+          ],
+          "under44": 5
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 24,
+          "smallTouchControls": [
+            "a.pf-back",
+            "button",
+            "button",
+            "input"
+          ],
+          "under44": 5
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 24,
+          "smallTouchControls": [
+            "a.pf-back",
+            "button",
+            "button",
+            "input"
+          ],
+          "under44": 5,
+          "image": "09-profile-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 24,
+          "smallTouchControls": [
+            "a.pf-back",
+            "button",
+            "button",
+            "input"
+          ],
+          "under44": 5
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 27,
+          "incomplete": [],
+          "violations": []
+        },
+        "1440": {
+          "passes": 27,
+          "incomplete": [],
+          "violations": []
+        }
+      }
+    },
+    "10-booking-review": {
+      "role": "patient",
+      "description": "Selected time and pay-at-clinic summary",
+      "route": "/doctors/pilot-clinician",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 24,
+          "smallTouchControls": [],
+          "under44": 2
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 24,
+          "smallTouchControls": [],
+          "under44": 2
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 24,
+          "smallTouchControls": [],
+          "under44": 2,
+          "image": "10-booking-review-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 24,
+          "smallTouchControls": [],
+          "under44": 2,
+          "image": "10-booking-review-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 24,
+          "smallTouchControls": [
+            "a.pf-back",
+            "button",
+            "button",
+            "input"
+          ],
+          "under44": 5
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 24,
+          "smallTouchControls": [
+            "a.pf-back",
+            "button",
+            "button",
+            "input"
+          ],
+          "under44": 5
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 24,
+          "smallTouchControls": [
+            "a.pf-back",
+            "button",
+            "button",
+            "input"
+          ],
+          "under44": 5,
+          "image": "10-booking-review-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 24,
+          "smallTouchControls": [
+            "a.pf-back",
+            "button",
+            "button",
+            "input"
+          ],
+          "under44": 5
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 27,
+          "incomplete": [],
+          "violations": []
+        },
+        "1440": {
+          "passes": 27,
+          "incomplete": [],
+          "violations": []
+        }
+      }
+    },
+    "11-confirmation": {
+      "role": "patient",
+      "description": "Confirmed appointment and payment due",
+      "route": "/appointments",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 10,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 10,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 10,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "11-confirmation-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 10,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "11-confirmation-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 10,
+          "smallTouchControls": [
+            "summary",
+            "button.pf-cancel-link"
+          ],
+          "under44": 2
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 10,
+          "smallTouchControls": [
+            "summary",
+            "button.pf-cancel-link"
+          ],
+          "under44": 2
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 10,
+          "smallTouchControls": [
+            "summary",
+            "button.pf-cancel-link"
+          ],
+          "under44": 2,
+          "image": "11-confirmation-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 10,
+          "smallTouchControls": [
+            "summary",
+            "button.pf-cancel-link"
+          ],
+          "under44": 2
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 24,
+          "incomplete": [],
+          "violations": []
+        },
+        "1440": {
+          "passes": 24,
+          "incomplete": [],
+          "violations": []
+        }
+      }
+    },
+    "12-patient-visits": {
+      "role": "patient",
+      "description": "Appointment list",
+      "route": "/appointments",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 10,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 10,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 10,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "12-patient-visits-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 10,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "12-patient-visits-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 10,
+          "smallTouchControls": [
+            "summary",
+            "button.pf-cancel-link"
+          ],
+          "under44": 2
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 10,
+          "smallTouchControls": [
+            "summary",
+            "button.pf-cancel-link"
+          ],
+          "under44": 2
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 10,
+          "smallTouchControls": [
+            "summary",
+            "button.pf-cancel-link"
+          ],
+          "under44": 2,
+          "image": "12-patient-visits-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 10,
+          "smallTouchControls": [
+            "summary",
+            "button.pf-cancel-link"
+          ],
+          "under44": 2
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 24,
+          "incomplete": [],
+          "violations": []
+        },
+        "1440": {
+          "passes": 24,
+          "incomplete": [],
+          "violations": []
+        }
+      }
+    },
+    "13-cancel-dialog": {
+      "role": "patient",
+      "description": "Cancellation decision",
+      "route": "/appointments",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 12,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 12,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 12,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "13-cancel-dialog-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 12,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "13-cancel-dialog-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 12,
+          "smallTouchControls": [
+            "summary",
+            "button.pf-cancel-link"
+          ],
+          "under44": 2
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 12,
+          "smallTouchControls": [
+            "summary",
+            "button.pf-cancel-link"
+          ],
+          "under44": 2
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 12,
+          "smallTouchControls": [
+            "summary",
+            "button.pf-cancel-link"
+          ],
+          "under44": 2,
+          "image": "13-cancel-dialog-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 12,
+          "smallTouchControls": [
+            "summary",
+            "button.pf-cancel-link"
+          ],
+          "under44": 2
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 21,
+          "incomplete": [
+            "aria-hidden-focus",
+            "color-contrast"
+          ],
+          "violations": []
+        },
+        "1440": {
+          "passes": 21,
+          "incomplete": [
+            "aria-hidden-focus",
+            "color-contrast"
+          ],
+          "violations": []
+        }
+      }
+    },
+    "14-practitioner-schedule": {
+      "role": "doctor",
+      "description": "Same appointment, focused staff detail",
+      "route": "/doctor/schedule",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 19,
+          "smallTouchControls": [],
+          "under44": 1
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 19,
+          "smallTouchControls": [],
+          "under44": 1
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 19,
+          "smallTouchControls": [],
+          "under44": 1,
+          "image": "14-practitioner-schedule-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 19,
+          "smallTouchControls": [],
+          "under44": 1,
+          "image": "14-practitioner-schedule-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 21,
+          "smallTouchControls": [
+            "button.staff-date-arrow",
+            "button.staff-date-arrow",
+            "button.staff-slot-action",
+            "button.staff-slot-action",
+            "button.staff-slot-action",
+            "button.staff-slot-action",
+            "button.staff-slot-action",
+            "button",
+            "summary"
+          ],
+          "under44": 10
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 21,
+          "smallTouchControls": [
+            "button.staff-date-arrow",
+            "button.staff-date-arrow",
+            "button.staff-slot-action",
+            "button.staff-slot-action",
+            "button.staff-slot-action",
+            "button.staff-slot-action",
+            "button.staff-slot-action",
+            "button",
+            "summary"
+          ],
+          "under44": 10
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 21,
+          "smallTouchControls": [
+            "button.staff-date-arrow",
+            "button.staff-date-arrow",
+            "button.staff-slot-action",
+            "button.staff-slot-action",
+            "button.staff-slot-action",
+            "button.staff-slot-action",
+            "button.staff-slot-action",
+            "button",
+            "summary"
+          ],
+          "under44": 10,
+          "image": "14-practitioner-schedule-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 21,
+          "smallTouchControls": [
+            "button.staff-date-arrow",
+            "button.staff-date-arrow",
+            "button.staff-slot-action",
+            "button.staff-slot-action",
+            "button.staff-slot-action",
+            "button.staff-slot-action",
+            "button.staff-slot-action",
+            "button",
+            "summary"
+          ],
+          "under44": 10
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 29,
+          "incomplete": [],
+          "violations": []
+        },
+        "1440": {
+          "passes": 30,
+          "incomplete": [],
+          "violations": []
+        }
+      }
+    },
+    "15-reception-register": {
+      "role": "clinic admin",
+      "description": "Same appointment, focused staff detail",
+      "route": "/admin/appointments",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 7,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 7,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 7,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "15-reception-register-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 7,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "15-reception-register-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 9,
+          "smallTouchControls": [
+            "summary"
+          ],
+          "under44": 3
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 9,
+          "smallTouchControls": [
+            "summary"
+          ],
+          "under44": 3
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 9,
+          "smallTouchControls": [
+            "summary"
+          ],
+          "under44": 3,
+          "image": "15-reception-register-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 9,
+          "smallTouchControls": [
+            "summary"
+          ],
+          "under44": 3
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 30,
+          "incomplete": [],
+          "violations": []
+        },
+        "1440": {
+          "passes": 31,
+          "incomplete": [],
+          "violations": []
+        }
+      }
+    },
+    "16-doctor-hours": {
+      "role": "doctor",
+      "description": "Weekly rules and days off",
+      "route": "/doctor/availability",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 43,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 43,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 43,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "16-doctor-hours-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 43,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "16-doctor-hours-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 45,
+          "smallTouchControls": [
+            "select",
+            "select",
+            "button.availability-remove",
+            "select",
+            "select",
+            "button.availability-remove",
+            "button.availability-add",
+            "select",
+            "select",
+            "button.availability-remove",
+            "select",
+            "select",
+            "button.availability-remove",
+            "button.availability-add",
+            "select",
+            "select",
+            "button.availability-remove",
+            "select",
+            "select",
+            "button.availability-remove",
+            "button.availability-add",
+            "select",
+            "select",
+            "button.availability-remove",
+            "select",
+            "select",
+            "button.availability-remove",
+            "button.availability-add",
+            "select",
+            "select",
+            "button.availability-remove",
+            "select",
+            "select",
+            "button.availability-remove",
+            "button.availability-add",
+            "button.availability-add",
+            "button.availability-add",
+            "input",
+            "button.staff-secondary",
+            "button.staff-primary"
+          ],
+          "under44": 40
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 45,
+          "smallTouchControls": [
+            "select",
+            "select",
+            "button.availability-remove",
+            "select",
+            "select",
+            "button.availability-remove",
+            "button.availability-add",
+            "select",
+            "select",
+            "button.availability-remove",
+            "select",
+            "select",
+            "button.availability-remove",
+            "button.availability-add",
+            "select",
+            "select",
+            "button.availability-remove",
+            "select",
+            "select",
+            "button.availability-remove",
+            "button.availability-add",
+            "select",
+            "select",
+            "button.availability-remove",
+            "select",
+            "select",
+            "button.availability-remove",
+            "button.availability-add",
+            "select",
+            "select",
+            "button.availability-remove",
+            "select",
+            "select",
+            "button.availability-remove",
+            "button.availability-add",
+            "button.availability-add",
+            "button.availability-add",
+            "input",
+            "button.staff-secondary",
+            "button.staff-primary"
+          ],
+          "under44": 40
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 45,
+          "smallTouchControls": [
+            "select",
+            "select",
+            "button.availability-remove",
+            "select",
+            "select",
+            "button.availability-remove",
+            "button.availability-add",
+            "select",
+            "select",
+            "button.availability-remove",
+            "select",
+            "select",
+            "button.availability-remove",
+            "button.availability-add",
+            "select",
+            "select",
+            "button.availability-remove",
+            "select",
+            "select",
+            "button.availability-remove",
+            "button.availability-add",
+            "select",
+            "select",
+            "button.availability-remove",
+            "select",
+            "select",
+            "button.availability-remove",
+            "button.availability-add",
+            "select",
+            "select",
+            "button.availability-remove",
+            "select",
+            "select",
+            "button.availability-remove",
+            "button.availability-add",
+            "button.availability-add",
+            "button.availability-add",
+            "input",
+            "button.staff-secondary",
+            "button.staff-primary"
+          ],
+          "under44": 40,
+          "image": "16-doctor-hours-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 45,
+          "smallTouchControls": [
+            "select",
+            "select",
+            "button.availability-remove",
+            "select",
+            "select",
+            "button.availability-remove",
+            "button.availability-add",
+            "select",
+            "select",
+            "button.availability-remove",
+            "select",
+            "select",
+            "button.availability-remove",
+            "button.availability-add",
+            "select",
+            "select",
+            "button.availability-remove",
+            "select",
+            "select",
+            "button.availability-remove",
+            "button.availability-add",
+            "select",
+            "select",
+            "button.availability-remove",
+            "select",
+            "select",
+            "button.availability-remove",
+            "button.availability-add",
+            "select",
+            "select",
+            "button.availability-remove",
+            "select",
+            "select",
+            "button.availability-remove",
+            "button.availability-add",
+            "button.availability-add",
+            "button.availability-add",
+            "input",
+            "button.staff-secondary",
+            "button.staff-primary"
+          ],
+          "under44": 40
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 25,
+          "incomplete": [],
+          "violations": []
+        },
+        "1440": {
+          "passes": 26,
+          "incomplete": [],
+          "violations": []
+        }
+      }
+    },
+    "17-clinic-hours": {
+      "role": "clinic admin",
+      "description": "Scoped clinician schedule selection",
+      "route": "/admin/availability",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 43,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 43,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 43,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "17-clinic-hours-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 43,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "17-clinic-hours-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 45,
+          "smallTouchControls": [
+            "select",
+            "select",
+            "button.availability-remove",
+            "select",
+            "select",
+            "button.availability-remove",
+            "button.availability-add",
+            "select",
+            "select",
+            "button.availability-remove",
+            "select",
+            "select",
+            "button.availability-remove",
+            "button.availability-add",
+            "select",
+            "select",
+            "button.availability-remove",
+            "select",
+            "select",
+            "button.availability-remove",
+            "button.availability-add",
+            "select",
+            "select",
+            "button.availability-remove",
+            "select",
+            "select",
+            "button.availability-remove",
+            "button.availability-add",
+            "select",
+            "select",
+            "button.availability-remove",
+            "select",
+            "select",
+            "button.availability-remove",
+            "button.availability-add",
+            "button.availability-add",
+            "button.availability-add",
+            "input",
+            "button.staff-secondary",
+            "button.staff-primary"
+          ],
+          "under44": 40
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 45,
+          "smallTouchControls": [
+            "select",
+            "select",
+            "button.availability-remove",
+            "select",
+            "select",
+            "button.availability-remove",
+            "button.availability-add",
+            "select",
+            "select",
+            "button.availability-remove",
+            "select",
+            "select",
+            "button.availability-remove",
+            "button.availability-add",
+            "select",
+            "select",
+            "button.availability-remove",
+            "select",
+            "select",
+            "button.availability-remove",
+            "button.availability-add",
+            "select",
+            "select",
+            "button.availability-remove",
+            "select",
+            "select",
+            "button.availability-remove",
+            "button.availability-add",
+            "select",
+            "select",
+            "button.availability-remove",
+            "select",
+            "select",
+            "button.availability-remove",
+            "button.availability-add",
+            "button.availability-add",
+            "button.availability-add",
+            "input",
+            "button.staff-secondary",
+            "button.staff-primary"
+          ],
+          "under44": 40
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 45,
+          "smallTouchControls": [
+            "select",
+            "select",
+            "button.availability-remove",
+            "select",
+            "select",
+            "button.availability-remove",
+            "button.availability-add",
+            "select",
+            "select",
+            "button.availability-remove",
+            "select",
+            "select",
+            "button.availability-remove",
+            "button.availability-add",
+            "select",
+            "select",
+            "button.availability-remove",
+            "select",
+            "select",
+            "button.availability-remove",
+            "button.availability-add",
+            "select",
+            "select",
+            "button.availability-remove",
+            "select",
+            "select",
+            "button.availability-remove",
+            "button.availability-add",
+            "select",
+            "select",
+            "button.availability-remove",
+            "select",
+            "select",
+            "button.availability-remove",
+            "button.availability-add",
+            "button.availability-add",
+            "button.availability-add",
+            "input",
+            "button.staff-secondary",
+            "button.staff-primary"
+          ],
+          "under44": 40,
+          "image": "17-clinic-hours-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 45,
+          "smallTouchControls": [
+            "select",
+            "select",
+            "button.availability-remove",
+            "select",
+            "select",
+            "button.availability-remove",
+            "button.availability-add",
+            "select",
+            "select",
+            "button.availability-remove",
+            "select",
+            "select",
+            "button.availability-remove",
+            "button.availability-add",
+            "select",
+            "select",
+            "button.availability-remove",
+            "select",
+            "select",
+            "button.availability-remove",
+            "button.availability-add",
+            "select",
+            "select",
+            "button.availability-remove",
+            "select",
+            "select",
+            "button.availability-remove",
+            "button.availability-add",
+            "select",
+            "select",
+            "button.availability-remove",
+            "select",
+            "select",
+            "button.availability-remove",
+            "button.availability-add",
+            "button.availability-add",
+            "button.availability-add",
+            "input",
+            "button.staff-secondary",
+            "button.staff-primary"
+          ],
+          "under44": 40
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 25,
+          "incomplete": [],
+          "violations": []
+        },
+        "1440": {
+          "passes": 26,
+          "incomplete": [],
+          "violations": []
+        }
+      }
+    },
+    "18-cancelled": {
+      "role": "patient",
+      "description": "Persisted cancellation and void payment",
+      "route": "/appointments",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 9,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 9,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 9,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "18-cancelled-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 9,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "18-cancelled-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 9,
+          "smallTouchControls": [
+            "summary"
+          ],
+          "under44": 1
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 9,
+          "smallTouchControls": [
+            "summary"
+          ],
+          "under44": 1
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 9,
+          "smallTouchControls": [
+            "summary"
+          ],
+          "under44": 1,
+          "image": "18-cancelled-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 9,
+          "smallTouchControls": [
+            "summary"
+          ],
+          "under44": 1
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 24,
+          "incomplete": [],
+          "violations": []
+        },
+        "1440": {
+          "passes": 24,
+          "incomplete": [],
+          "violations": []
+        }
+      }
+    },
+    "26-foundations-error": {
+      "role": "local design preview",
+      "description": "Local gallery with an identified field error",
+      "route": "/preview/foundations",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 5,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 5,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 5,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "26-foundations-error-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 5,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "26-foundations-error-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 7,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 7,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 7,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "26-foundations-error-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 7,
+          "smallTouchControls": [],
+          "under44": 0
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 26,
+          "incomplete": [],
+          "violations": []
+        },
+        "1440": {
+          "passes": 27,
+          "incomplete": [],
+          "violations": []
+        }
+      }
+    },
+    "27-foundations-saved": {
+      "role": "local design preview",
+      "description": "Local gallery after successful submission",
+      "route": "/preview/foundations",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 5,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 5,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 5,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "27-foundations-saved-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 5,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "27-foundations-saved-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 7,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 7,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 7,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "27-foundations-saved-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 7,
+          "smallTouchControls": [],
+          "under44": 0
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 26,
+          "incomplete": [],
+          "violations": []
+        },
+        "1440": {
+          "passes": 27,
+          "incomplete": [],
+          "violations": []
+        }
+      }
+    },
+    "19-demo-switch": {
+      "role": "loopback demo",
+      "description": "Demo workspace switcher",
+      "route": "/workspace",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 4,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 4,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 4,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "19-demo-switch-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 4,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "19-demo-switch-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 4,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 4,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 4,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "19-demo-switch-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 4,
+          "smallTouchControls": [],
+          "under44": 0
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 21,
+          "incomplete": [],
+          "violations": []
+        },
+        "1440": {
+          "passes": 21,
+          "incomplete": [],
+          "violations": []
+        }
+      }
+    },
+    "20-demo-earnings": {
+      "role": "loopback demo doctor",
+      "description": "Illustrative secondary surface",
+      "route": "/doctor/earnings",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 7,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 7,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 7,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "20-demo-earnings-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 7,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "20-demo-earnings-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 11,
+          "smallTouchControls": [
+            "a.h-10",
+            "button.h-7",
+            "button.h-7",
+            "button.h-7"
+          ],
+          "under44": 4
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 11,
+          "smallTouchControls": [
+            "a.h-10",
+            "button.h-7",
+            "button.h-7",
+            "button.h-7"
+          ],
+          "under44": 4
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 11,
+          "smallTouchControls": [
+            "a.h-10",
+            "button.h-7",
+            "button.h-7",
+            "button.h-7"
+          ],
+          "under44": 4,
+          "image": "20-demo-earnings-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 11,
+          "smallTouchControls": [
+            "a.h-10",
+            "button.h-7",
+            "button.h-7",
+            "button.h-7"
+          ],
+          "under44": 4
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 24,
+          "incomplete": [
+            "color-contrast"
+          ],
+          "violations": []
+        },
+        "1440": {
+          "passes": 25,
+          "incomplete": [
+            "color-contrast"
+          ],
+          "violations": []
+        }
+      }
+    },
+    "21-demo-settings": {
+      "role": "loopback demo doctor",
+      "description": "Illustrative secondary surface",
+      "route": "/doctor/settings",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 22,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 22,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 22,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "21-demo-settings-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 22,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "21-demo-settings-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 26,
+          "smallTouchControls": [
+            "button.h-10",
+            "button.h-10"
+          ],
+          "under44": 2
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 26,
+          "smallTouchControls": [
+            "button.h-10",
+            "button.h-10"
+          ],
+          "under44": 2
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 26,
+          "smallTouchControls": [
+            "button.h-10",
+            "button.h-10"
+          ],
+          "under44": 2,
+          "image": "21-demo-settings-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 26,
+          "smallTouchControls": [
+            "button.h-10",
+            "button.h-10"
+          ],
+          "under44": 2
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 26,
+          "incomplete": [],
+          "violations": []
+        },
+        "1440": {
+          "passes": 27,
+          "incomplete": [],
+          "violations": []
+        }
+      }
+    },
+    "22-demo-roster": {
+      "role": "loopback demo admin",
+      "description": "Illustrative secondary surface",
+      "route": "/admin/doctors",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 31,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 31,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 31,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "22-demo-roster-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 31,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "22-demo-roster-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 35,
+          "smallTouchControls": [
+            "button.staff-primary",
+            "button.staff-actions-trigger",
+            "button.staff-actions-trigger",
+            "button.staff-actions-trigger",
+            "button.staff-actions-trigger",
+            "button.staff-actions-trigger",
+            "button.staff-actions-trigger",
+            "button.staff-actions-trigger",
+            "button.staff-actions-trigger",
+            "button.staff-actions-trigger",
+            "button.staff-actions-trigger",
+            "button.staff-actions-trigger",
+            "button.staff-actions-trigger"
+          ],
+          "under44": 16
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 35,
+          "smallTouchControls": [
+            "button.staff-primary",
+            "button.staff-actions-trigger",
+            "button.staff-actions-trigger",
+            "button.staff-actions-trigger",
+            "button.staff-actions-trigger",
+            "button.staff-actions-trigger",
+            "button.staff-actions-trigger",
+            "button.staff-actions-trigger",
+            "button.staff-actions-trigger",
+            "button.staff-actions-trigger",
+            "button.staff-actions-trigger",
+            "button.staff-actions-trigger",
+            "button.staff-actions-trigger"
+          ],
+          "under44": 16
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 35,
+          "smallTouchControls": [
+            "button.staff-primary",
+            "button.staff-actions-trigger",
+            "button.staff-actions-trigger",
+            "button.staff-actions-trigger",
+            "button.staff-actions-trigger",
+            "button.staff-actions-trigger",
+            "button.staff-actions-trigger",
+            "button.staff-actions-trigger",
+            "button.staff-actions-trigger",
+            "button.staff-actions-trigger",
+            "button.staff-actions-trigger",
+            "button.staff-actions-trigger",
+            "button.staff-actions-trigger"
+          ],
+          "under44": 16,
+          "image": "22-demo-roster-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 35,
+          "smallTouchControls": [
+            "button.staff-primary",
+            "button.staff-actions-trigger",
+            "button.staff-actions-trigger",
+            "button.staff-actions-trigger",
+            "button.staff-actions-trigger",
+            "button.staff-actions-trigger",
+            "button.staff-actions-trigger",
+            "button.staff-actions-trigger",
+            "button.staff-actions-trigger",
+            "button.staff-actions-trigger",
+            "button.staff-actions-trigger",
+            "button.staff-actions-trigger",
+            "button.staff-actions-trigger"
+          ],
+          "under44": 16
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 27,
+          "incomplete": [],
+          "violations": []
+        },
+        "1440": {
+          "passes": 28,
+          "incomplete": [],
+          "violations": []
+        }
+      }
+    },
+    "23-demo-analytics": {
+      "role": "loopback demo admin",
+      "description": "Illustrative secondary surface",
+      "route": "/admin/analytics",
+      "viewports": {
+        "320": {
+          "bodyWidth": 320,
+          "viewport": 320,
+          "controls": 4,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "360": {
+          "bodyWidth": 360,
+          "viewport": 360,
+          "controls": 4,
+          "smallTouchControls": [],
+          "under44": 0
+        },
+        "390": {
+          "bodyWidth": 390,
+          "viewport": 390,
+          "controls": 4,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "23-demo-analytics-mobile.png"
+        },
+        "768": {
+          "bodyWidth": 768,
+          "viewport": 768,
+          "controls": 4,
+          "smallTouchControls": [],
+          "under44": 0,
+          "image": "23-demo-analytics-tablet.png"
+        },
+        "1024": {
+          "bodyWidth": 1024,
+          "viewport": 1024,
+          "controls": 8,
+          "smallTouchControls": [],
+          "under44": 1
+        },
+        "1280": {
+          "bodyWidth": 1280,
+          "viewport": 1280,
+          "controls": 8,
+          "smallTouchControls": [],
+          "under44": 1
+        },
+        "1440": {
+          "bodyWidth": 1440,
+          "viewport": 1440,
+          "controls": 8,
+          "smallTouchControls": [],
+          "under44": 1,
+          "image": "23-demo-analytics-desktop.png"
+        },
+        "1920": {
+          "bodyWidth": 1920,
+          "viewport": 1920,
+          "controls": 8,
+          "smallTouchControls": [],
+          "under44": 1
+        }
+      },
+      "axe": {
+        "390": {
+          "passes": 29,
+          "incomplete": [
+            "color-contrast"
+          ],
+          "violations": []
+        },
+        "1440": {
+          "passes": 29,
+          "incomplete": [
+            "color-contrast"
+          ],
+          "violations": []
+        }
+      }
+    }
+  },
+  "flows": [
+    {
+      "test": "Keyboard first tab and skip link",
+      "result": "pass",
+      "first": "Skip to content"
+    },
+    {
+      "test": "Activate separate patient, clinician and clinic administrator accounts",
+      "result": "pass"
+    },
+    {
+      "test": "Native scoped search preserves term and sort, then clears filters",
+      "result": "pass"
+    },
+    {
+      "test": "Cancel dialog Escape and focus restoration",
+      "result": "pass"
+    },
+    {
+      "test": "Patient UI booking with matching doctor and reception details",
+      "result": "pass",
+      "appointments": 1
+    },
+    {
+      "test": "Guest redirect, wrong-role landing and protected demo routes",
+      "result": "pass"
+    },
+    {
+      "test": "Patient cancels the visit; persisted clinic balance is void",
+      "result": "pass"
+    },
+    {
+      "test": "Signed-out revisit",
+      "result": "pass",
+      "cache": "private, no-cache, no-store, max-age=0, must-revalidate"
+    },
+    {
+      "test": "Gallery validation, reset, mobile dialog keyboard focus, anchor activation, browser offline/online, 200% CSS zoom proxy and both staff shell configurations",
+      "result": "pass",
+      "zoom": {
+        "content": 1280,
+        "viewport": 1280
+      }
+    },
+    {
+      "test": "Settings switch announces its state and toggles from the keyboard",
+      "result": "pass"
+    }
+  ],
+  "performance": [
+    {
+      "route": "/",
+      "lcp": 2176,
+      "cls": 0.026130897731782007,
+      "htmlTTFB": 161.69999998807907,
+      "encodedJs": 175266,
+      "gzipJs": 174970
+    },
+    {
+      "route": "/",
+      "lcp": 1864,
+      "cls": 0.05763825611465981,
+      "htmlTTFB": 159.39999997615814,
+      "encodedJs": 175266,
+      "gzipJs": 174970
+    },
+    {
+      "route": "/",
+      "lcp": 1844,
+      "cls": 0.027718429809340913,
+      "htmlTTFB": 156.89999997615814,
+      "encodedJs": 175266,
+      "gzipJs": 174970
+    },
+    {
+      "route": "/access",
+      "lcp": 1288,
+      "cls": 0,
+      "htmlTTFB": 157.19999998807907,
+      "encodedJs": 139249,
+      "gzipJs": 138925
+    },
+    {
+      "route": "/access",
+      "lcp": 1264,
+      "cls": 0,
+      "htmlTTFB": 158.9000000357628,
+      "encodedJs": 139249,
+      "gzipJs": 138925
+    },
+    {
+      "route": "/access",
+      "lcp": 1328,
+      "cls": 0,
+      "htmlTTFB": 159.89999997615814,
+      "encodedJs": 139249,
+      "gzipJs": 138925
+    }
+  ],
+  "browsers": [
+    {
+      "label": "Firefox",
+      "version": "159.0",
+      "result": "pass",
+      "scope": "homepage, form sign-in, saved patient appointment"
+    },
+    {
+      "label": "WebKit",
+      "version": "27.2",
+      "result": "pass",
+      "scope": "homepage, form sign-in, saved patient appointment"
+    },
+    {
+      "label": "Edge",
+      "version": "158.0.4370.45",
+      "result": "pass",
+      "scope": "homepage, form sign-in, saved patient appointment"
+    }
+  ],
+  "warnings": [],
+  "browser": "158.0.8127.37",
+  "finished": "2026-11-30T05:49:45.837Z"
+}
