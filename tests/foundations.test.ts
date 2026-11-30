@@ -62,6 +62,8 @@ test("design-system text, focus indicators and control borders meet their contra
   }
   for (const tone of ["danger", "warning", "success", "info"])
     check(tone, tone + "-bg", 4.5);
+  for (const bg of ["brand-50", "brand-200", "brand-400"])
+    check("text-primary", bg, 4.5);
   for (const button of ["brand-700", "brand-800", "brand-900", "danger"])
     check("surface", button, 4.5);
 });

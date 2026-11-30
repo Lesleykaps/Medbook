@@ -223,10 +223,11 @@
 }
 .pf-choice input {
   position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   opacity: 0;
+  cursor: inherit;
 }
 .pf-choice > span {
   display: flex;

@@ -465,7 +465,17 @@ body {
   background: var(--surface);
 }
 .work-rail > .brand-home {
-  margin: 0 8px 28px;
+  margin: 0 4px 28px;
+}
+.work-rail .brand-lockup,
+.work-drawer .brand-lockup {
+  font-size: 1.27rem;
+  gap: 7px;
+}
+.work-rail .brand-lockup img,
+.work-drawer .brand-lockup img {
+  width: 29px;
+  height: 28px;
 }
 .work-rail nav,
 .work-drawer nav {
@@ -634,6 +644,7 @@ body {
   }
   .site-nav a {
     min-height: 44px;
+    min-width: 44px;
     font-size: 0.9rem;
   }
   .home-hero {
@@ -675,6 +686,34 @@ body {
   }
   .work-main .availability-remove {
     min-width: 44px;
+  }
+  .work-main .staff-date-arrow,
+  .site-shell .pf-calendar-nav button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .work-main .staff-slot-action {
+    min-width: 56px;
+    min-height: 44px;
+  }
+  .work-main .staff-date-options {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
+  }
+  .work-main .staff-date-options button {
+    min-height: 48px;
+  }
+  .site-shell
+    :is(
+      .pf-back,
+      .pf-text-link,
+      .pf-cancel-link,
+      .care-textlink,
+      .filters-form .ui-link
+    ) {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
   }
   .work-main .availability :is(input, select) {
     font-size: 1rem;

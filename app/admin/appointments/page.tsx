@@ -2,7 +2,7 @@ import { requireRole } from "@/lib/booking/session";
 import { visitsFor } from "@/lib/booking/store";
 import { AdminAppointments } from "@/components/booking/staff";
 
-export const metadata = { title: "Appointments | MedBook Admin" };
+export const metadata = { title: "Appointments | MedBook Pro" };
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ ref?: string }> }) {
   const actor = await requireRole("admin");

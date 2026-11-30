@@ -2,7 +2,7 @@ import { requireRole } from "@/lib/booking/session";
 import { workspaceFor } from "@/lib/booking/store";
 import { DoctorSchedule } from "@/components/booking/staff";
 
-export const metadata = { title: "My schedule | MedBook" };
+export const metadata = { title: "My schedule | MedBook Pro" };
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ ref?: string }> }) {
   const actor = await requireRole("doctor");

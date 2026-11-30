@@ -1196,6 +1196,12 @@
   font-variant-numeric: tabular-nums;
   font-size: 12px;
 }
+.staff-sample [data-density] { color: var(--text-primary); background: var(--surface-muted); }
+.staff-sample [data-density="1"] { background: var(--brand-50); }
+.staff-sample [data-density="2"] { background: var(--brand-200); }
+.staff-sample [data-density="3"] { background: var(--brand-400); }
+.staff-sample [data-density="4"] { background: var(--brand-700); color: var(--surface); }
+.staff-sample [data-density="5"] { background: var(--brand-900); color: var(--surface); }
 .staff-sample section {
   min-width: 0;
 }

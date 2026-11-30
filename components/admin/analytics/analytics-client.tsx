@@ -516,12 +516,6 @@ function DoctorLeaderCard({
 
 // ---- Heatmap ----
 
-function tealAt(intensity: number) {
-  // intensity 0..1 → opacity from 0.04 to 0.95
-  const a = 0.04 + intensity * 0.91;
-  return `rgba(0, 105, 99, ${a.toFixed(2)})`;
-}
-
 function Heatmap() {
   return (
     <div
@@ -553,10 +547,7 @@ function Heatmap() {
                 return (
                   <td
                     key={hour}
-                    style={{
-                      background: tealAt(intensity),
-                      color: intensity > 0.53 ? "white" : "#172d3d",
-                    }}
+                    data-density={Math.min(5, Math.floor(intensity * 6))}
                   >
                     {Math.round(intensity * 24)}
                   </td>
@@ -575,11 +566,11 @@ function HeatmapLegend() {
     <div className="flex items-center gap-2 text-[11px] text-slate-600">
       <span>Less</span>
       <div className="flex items-center gap-0.5">
-        {[0.06, 0.22, 0.38, 0.55, 0.72, 0.9].map((i) => (
+        {[0, 1, 2, 3, 4, 5].map((i) => (
           <span
             key={i}
             className="w-3.5 h-3.5 rounded-sm border border-stone-200"
-            style={{ backgroundColor: tealAt(i) }}
+            data-density={i}
           />
         ))}
       </div>

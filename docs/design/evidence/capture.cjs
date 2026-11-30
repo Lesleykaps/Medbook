@@ -115,6 +115,19 @@ async function snapshot(page, name, role, description) {
         bodyWidth: document.documentElement.scrollWidth,
         viewport: innerWidth,
         controls: nodes.length,
+        smallTouchControls: nodes
+          .filter((node) => {
+            const targets = [node, ...Array.from(node.labels ?? [])];
+            return targets.every((target) => {
+              const box = target.getBoundingClientRect();
+              return Math.min(box.width, box.height) < 44;
+            });
+          })
+          .map(
+            (node) =>
+              node.tagName.toLowerCase() +
+              (node.classList[0] ? "." + node.classList[0] : ""),
+          ),
         under44: nodes.filter(
           (x) =>
             Math.min(
@@ -623,6 +636,15 @@ async function main() {
       stage = "local design gallery, network, keyboard and navigation fallback";
       await at(d, "/preview/foundations");
       const field = d.getByLabel("Example label");
+      assert.ok(
+        await d
+          .locator(".work-rail")
+          .evaluate(
+            (rail) =>
+              rail.querySelector(".brand-home").getBoundingClientRect().right <=
+              rail.getBoundingClientRect().right,
+          ),
+      );
       await d.getByRole("button", { name: "Save example" }).click();
       assert.equal(await field.getAttribute("aria-invalid"), "true");
       assert.ok(await field.evaluate((el) => document.activeElement === el));
