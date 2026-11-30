@@ -158,3 +158,11 @@ export const visitTime = (value: string) =>
   dayKey(value) + " · " + timeLabel(value) + " CAT";
 export const money = (cents: number) =>
   "US$" + (cents / 100).toLocaleString("en-US", { maximumFractionDigits: 2 });
+export function paymentSummary(visit: Pick<Visit, "payment_method" | "payment">) {
+  if (visit.payment_method === "clinic") {
+    if (visit.payment === "void") return "No payment is due at the clinic.";
+    if (visit.payment === "due") return "Pay at the clinic when you arrive.";
+    return "Clinic payment · " + paymentStatusLabels[visit.payment] + ".";
+  }
+  return paymentMethodLabels[visit.payment_method] + " test payment · " + paymentStatusLabels[visit.payment] + ".";
+}

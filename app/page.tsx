@@ -18,34 +18,59 @@ export default async function HomePage() {
   const profiles = actor ? await directoryFor(actor) : null;
   return (
     <PatientFrame actor={actor} section="Home">
-      <section className="care-home-hero" aria-labelledby="care-home-title">
-        <Image
-          src="/clinic-editorial.webp"
-          alt="A clinician listening to a patient during a consultation"
-          fill
-          priority
-          unoptimized
-          className="care-hero-photo"
-        />
-        <div className="care-wrap care-hero-body">
-          <p className="care-region">
-            <MapPin size={15} aria-hidden="true" /> Zimbabwe
+      <section
+        className="home-hero site-container"
+        aria-labelledby="care-home-title"
+      >
+        <div className="home-intro">
+          <p className="home-place">
+            <MapPin size={16} aria-hidden="true" /> Zimbabwe
           </p>
           <h1 id="care-home-title">
-            Find your doctor
-            <br />
-            <em>closer to home.</em>
+            Find the right healthcare provider for you.
           </h1>
-          <p className="care-hero-lede">
-            Explore local doctors, choose a time to visit,
-            <br className="care-desktop-break" /> and review your payment options.
+          <p className="home-lede">
+            Search your clinic’s doctors, compare consultation fees and choose a
+            time for your visit.
           </p>
+          <SearchForm profiles={profiles} />
+        </div>
+        <div className="home-image">
+          <Image
+            src="/clinic-editorial.webp"
+            alt="A clinician listening to a patient during a consultation"
+            fill
+            priority
+            unoptimized
+            sizes="(min-width: 900px) 48vw, 100vw"
+          />
         </div>
       </section>
-      <div className="care-wrap care-home-search-wrap">
-        <SearchForm profiles={profiles} />
-      </div>
-      <Specialities profiles={profiles} />
+      {profiles?.length ? (
+        <Specialities profiles={profiles} />
+      ) : (
+        !actor && (
+          <section
+            className="home-follow site-container"
+            aria-label="Manage your clinic visits"
+          >
+            <div>
+              <h2>Already with a clinic?</h2>
+              <p>
+                Activate your invitation or sign in to see your appointments.
+              </p>
+            </div>
+            <div>
+              <Link href="/access/activate" className="ui-link">
+                Activate an invitation
+              </Link>
+              <Link href="/appointments" className="ui-link" prefetch={false}>
+                My appointments <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            </div>
+          </section>
+        )
+      )}
       {profiles && profiles.length > 0 && (
         <section className="care-feature-section">
           <div className="care-wrap">

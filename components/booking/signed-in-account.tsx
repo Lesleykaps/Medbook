@@ -1,9 +1,13 @@
+import { Button } from "@/components/ui/foundations";
+
 export function SignedInAccount({ name }: { name: string }) {
   return (
-    <form className="care-signed-in" action="/access/session" method="post">
-      <span>{name}</span>
+    <form className="signed-account" action="/access/session" method="post">
+      <span className="account-name">{name}</span>
       <input type="hidden" name="mode" value="logout" />
-      <button type="submit">Sign out</button>
+      <Button type="submit" variant="secondary">
+        Sign out
+      </Button>
     </form>
   );
 }

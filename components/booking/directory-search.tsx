@@ -1,17 +1,6 @@
-"use client";
-
-import { useState } from "react";
 import Link from "next/link";
-import { Check, ChevronDown, MapPin, Search } from "lucide-react";
-import {
-  Button,
-  Label,
-  ListBox,
-  ListBoxItem,
-  Popover,
-  Select,
-  SelectValue,
-} from "react-aria-components";
+import { ChevronDown, Search } from "lucide-react";
+import { Button } from "@/components/ui/foundations";
 import type { searchFields } from "@/lib/booking/search";
 
 type Option = { id: string; label: string };
@@ -22,55 +11,29 @@ function Choice({
   label,
   value,
   options,
-  location = false,
 }: {
   name: string;
   label: string;
   value: string;
   options: Option[];
-  location?: boolean;
 }) {
-  const [selected, setSelected] = useState(
-    () =>
-      options.find((option) => option.id.toLowerCase() === value.toLowerCase())
-        ?.id ?? "__all",
-  );
+  const selected =
+    options.find((option) => option.id.toLowerCase() === value.toLowerCase())
+      ?.id ?? "";
   return (
-    <Select
-      className="care-choice"
-      selectedKey={selected}
-      onSelectionChange={(key) => setSelected(String(key))}
-    >
-      <Label className="care-choice-label">{label}</Label>
-      <input
-        type="hidden"
-        name={name}
-        value={selected === "__all" ? "" : selected}
-      />
-      <Button className="care-choice-button">
-        {location && <MapPin size={18} aria-hidden="true" />}
-        <SelectValue />
+    <label className="ui-field">
+      <span>{label}</span>
+      <span className="native-select">
+        <select name={name} defaultValue={selected}>
+          {options.map((option) => (
+            <option key={option.id} value={option.id}>
+              {option.label}
+            </option>
+          ))}
+        </select>
         <ChevronDown size={16} aria-hidden="true" />
-      </Button>
-      <Popover className="care-options" offset={5} placement="bottom start">
-        <ListBox items={options}>
-          {(item) => (
-            <ListBoxItem
-              id={item.id}
-              textValue={item.label}
-              className="care-option"
-            >
-              {({ isSelected }) => (
-                <>
-                  {item.label}
-                  {isSelected && <Check size={16} aria-hidden="true" />}
-                </>
-              )}
-            </ListBoxItem>
-          )}
-        </ListBox>
-      </Popover>
-    </Select>
+      </span>
+    </label>
   );
 }
 
@@ -83,18 +46,19 @@ export function DirectorySearch({
   specialities: Option[];
   fields?: Fields;
 }) {
-  const home = !fields;
   return (
     <form
       method="get"
       action="/doctors"
-      className={home ? "care-search-home" : "care-search-filters"}
+      className={
+        fields ? "directory-form filters-form" : "directory-form home-form"
+      }
       role="search"
       aria-label="Doctor search"
     >
-      <label className="care-query">
+      <label className="ui-field">
         <span>Doctor or speciality</span>
-        <span className="care-query-input">
+        <span className="search-input">
           <Search size={18} aria-hidden="true" />
           <input
             type="search"
@@ -105,21 +69,16 @@ export function DirectorySearch({
           />
         </span>
       </label>
-      {cities ? (
+      {cities && (
         <Choice
           name="city"
           label="City"
           value={fields?.city ?? ""}
-          location
           options={[
-            { id: "__all", label: "All locations" },
+            { id: "", label: "All locations" },
             ...cities.map((city) => ({ id: city, label: city })),
           ]}
         />
-      ) : (
-        <p className="care-search-hint">
-          Sign in to see your clinic’s doctors and available times.
-        </p>
       )}
       {fields && (
         <>
@@ -127,29 +86,30 @@ export function DirectorySearch({
             name="speciality"
             label="Speciality"
             value={fields.speciality}
-            options={[
-              { id: "__all", label: "All specialities" },
-              ...specialities,
-            ]}
+            options={[{ id: "", label: "All specialities" }, ...specialities]}
           />
           <Choice
             name="sort"
             label="Sort by"
             value={fields.sort}
             options={[
-              { id: "__all", label: "Directory order" },
+              { id: "", label: "Directory order" },
               { id: "soonest", label: "Earliest appointment" },
               { id: "fee", label: "Lowest fee" },
             ]}
           />
         </>
       )}
-      <button className="care-submit" type="submit">
-        <Search size={18} aria-hidden="true" />
-        {home ? "Find a doctor" : "Update results"}
-      </button>
-      {!home && (
-        <Link className="care-clear" href="/doctors">
+      <Button type="submit">
+        {fields ? "Update results" : "Find a doctor"}
+      </Button>
+      {!cities && (
+        <p className="search-hint">
+          Sign in to see your clinic’s doctors and available times.
+        </p>
+      )}
+      {fields && (
+        <Link className="ui-link" href="/doctors">
           Clear filters
         </Link>
       )}

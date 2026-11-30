@@ -8,8 +8,8 @@
   }
   html,
   body {
-    background-color: #fbfaf7;
-    color: #172d3d;
+    background-color: var(--canvas);
+    color: var(--text-primary);
     font-family: var(--font-sans, Arial, sans-serif);
     -webkit-font-smoothing: antialiased;
   }
@@ -23,8 +23,8 @@
     }
   }
   ::selection {
-    background-color: #cce3d8;
-    color: #172d3d;
+    background-color: var(--brand-50);
+    color: var(--text-primary);
   }
   /* custom scrollbar */
   ::-webkit-scrollbar {
@@ -32,14 +32,14 @@
     height: 10px;
   }
   ::-webkit-scrollbar-track {
-    background: #f3f3ed;
+    background: var(--surface-muted);
   }
   ::-webkit-scrollbar-thumb {
-    background: #9eada7;
+    background: var(--control-border);
     border-radius: 999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #5d7c74;
+    background: var(--control-border);
   }
 }
 
@@ -49,13 +49,13 @@
     align-items: center;
     gap: .4rem;
     min-height: 38px;
-    color: #006963;
+    color: var(--brand-700);
     font-size: .82rem;
     font-weight: 650;
     text-underline-offset: 3px;
   }
   .wallet-refresh button:hover { text-decoration: underline; }
-  .wallet-refresh small { display: block; color: #52636b; }
+  .wallet-refresh small { display: block; color: var(--text-secondary); }
   .glass-card {
     @apply bg-card border border-border/80 rounded-2xl shadow-card;
   }

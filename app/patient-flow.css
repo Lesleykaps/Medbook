@@ -1,10 +1,10 @@
 .pf-page,
 .pf-dialog {
-  --pf-ink: #172d3d;
-  --pf-muted: #52636b;
-  --pf-teal: #006963;
-  --pf-rule: #c9d2cf;
-  --pf-ser: var(--care-serif, Georgia, serif);
+  --pf-ink: var(--text-primary);
+  --pf-muted: var(--text-secondary);
+  --pf-teal: var(--brand-700);
+  --pf-rule: var(--border);
+  --pf-ser: var(--heading);
   color: var(--pf-ink);
 }
 
@@ -200,11 +200,11 @@
   border-radius: 2px;
 }
 .pf-calendar-nav button:not(:disabled):hover {
-  background: #edf4f1;
+  background: var(--surface-muted);
 }
 .pf-calendar-nav button:disabled {
-  color: #9ba9a7;
-  background: #f6f7f5;
+  color: var(--control-border);
+  background: var(--surface-muted);
 }
 .pf-date-options,
 .pf-time-options {
@@ -235,30 +235,30 @@
   height: 100%;
   width: 100%;
   background: white;
-  border: 1px solid #bdcac7;
+  border: 1px solid var(--border);
   border-radius: 3px;
   color: var(--pf-ink);
   text-align: center;
 }
 .pf-choice:hover input:enabled + span {
-  background: #eff5f2;
+  background: var(--brand-50);
   border-color: var(--pf-teal);
 }
 .pf-choice input:checked + span,
 .pf-choice:hover input:checked + span {
   background: var(--pf-ink);
   border-color: var(--pf-ink);
-  color: #fff;
+  color: var(--surface);
 }
 .pf-choice input:focus-visible + span,
 .pf-dialog :focus-visible {
-  outline: 3px solid #b36912;
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 .pf-choice input:disabled + span {
-  color: #6b767a;
-  background: #f4f5f2;
-  border-color: #d7deda;
+  color: var(--text-muted);
+  background: var(--surface-muted);
+  border-color: var(--border);
   cursor: default;
 }
 .pf-time-option input:disabled + span {
@@ -298,7 +298,7 @@
   gap: 9px;
   min-height: 47px;
   padding: 8px 12px;
-  border: 1px solid #bdcac7;
+  border: 1px solid var(--border);
   border-radius: 3px;
   background: white;
   cursor: pointer;
@@ -314,16 +314,16 @@
 }
 .pf-method:has(input:checked) {
   border-color: var(--pf-teal);
-  background: #edf5f0;
-  color: #134c46;
+  background: var(--brand-50);
+  color: var(--brand-900);
 }
 .pf-method:has(input:disabled) {
   color: var(--pf-muted);
-  background: #f5f6f3;
+  background: var(--surface-muted);
   cursor: default;
 }
 .pf-method:has(input:focus-visible) {
-  outline: 3px solid #b36912;
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 .pf-payment-note,
@@ -337,7 +337,7 @@
   margin-top: 8px;
 }
 .pf-wallet-test {
-  border-left: 2px solid #82a39a;
+  border-left: 2px solid var(--control-border);
   padding-left: 15px;
   margin-top: 16px;
 }
@@ -362,7 +362,7 @@
   min-height: 42px;
   max-width: 100%;
   padding: 4px 9px;
-  border: 1px solid #9daea8;
+  border: 1px solid var(--control-border);
   border-radius: 3px;
   background: white;
   font: 450 0.94rem var(--font-sans);
@@ -373,13 +373,13 @@
 }
 .pf-record-fee .pf-payment-paid,
 .pf-record-fee .pf-payment-refunded {
-  color: #075c50;
+  color: var(--brand-800);
 }
 .pf-record-fee .pf-payment-pending {
-  color: #80540d;
+  color: var(--warning);
 }
 .pf-record-fee .pf-payment-failed {
-  color: #953d31;
+  color: var(--danger);
 }
 .pf-payment-followup {
   border-top: 1px solid var(--pf-rule);
@@ -396,7 +396,7 @@
   min-height: 42px;
 }
 .pf-payment-followup .pf-error {
-  color: #923b30;
+  color: var(--danger);
 }
 @media (max-width: 480px) {
   .pf-method-options {
@@ -435,7 +435,7 @@
 
 .pf-summary {
   padding: clamp(20px, 2.4vw, 35px);
-  background: #edf3ef;
+  background: var(--surface-muted);
   border-top: 3px solid var(--pf-teal);
 }
 .pf-summary h2 {
@@ -457,7 +457,7 @@
   gap: 12px;
 }
 .pf-summary-list > div {
-  border-top: 1px solid #ccd8d0;
+  border-top: 1px solid var(--border);
   padding: 10px 0;
   font-size: 0.89rem;
 }
@@ -470,7 +470,7 @@
   overflow-wrap: anywhere;
 }
 .pf-fee {
-  border-top: 1px solid #b5c8bf;
+  border-top: 1px solid var(--border);
   padding-top: 16px;
   margin-bottom: 18px;
 }
@@ -506,16 +506,16 @@
   justify-content: space-between;
 }
 .pf-primary:not(:disabled):hover {
-  background: #004d49;
+  background: var(--brand-800);
 }
 .pf-primary:disabled {
-  background: #ced9d3;
-  color: #445950;
-  border-color: #ced9d3;
+  background: var(--border);
+  color: var(--text-secondary);
+  border-color: var(--border);
 }
 .pf-error {
   margin-top: 12px;
-  color: #923b30;
+  color: var(--danger);
   font-size: 0.9rem;
 }
 .pf-error a {
@@ -524,10 +524,10 @@
 .pf-secondary {
   background: transparent;
   color: var(--pf-ink);
-  border: 1px solid #a7b9b5;
+  border: 1px solid var(--control-border);
 }
 .pf-secondary:hover {
-  background: #edf3ef;
+  background: var(--surface-muted);
 }
 
 .pf-visits {
@@ -552,7 +552,7 @@
   display: flex;
   align-items: flex-start;
   gap: 14px;
-  background: #e6f1eb;
+  background: var(--brand-50);
   border-left: 3px solid var(--pf-teal);
   padding: 15px 18px;
   margin-bottom: 27px;
@@ -567,7 +567,7 @@
 .pf-confirmation p {
   margin-top: 2px;
   font-size: 0.88rem;
-  color: #3b5450;
+  color: var(--text-secondary);
 }
 .pf-confirmation b {
   font-weight: 650;
@@ -591,7 +591,7 @@
 }
 .pf-record {
   border: 1px solid var(--pf-rule);
-  background: #fff;
+  background: var(--surface);
 }
 .pf-record + .pf-record {
   margin-top: 14px;
@@ -609,8 +609,8 @@
   align-content: center;
   width: clamp(65px, 7.4vw, 105px);
   min-height: 100px;
-  background: #eef2ed;
-  color: #244b46;
+  background: var(--surface-muted);
+  color: var(--brand-900);
 }
 .pf-date-stamp span {
   text-transform: uppercase;
@@ -655,7 +655,7 @@
   border-radius: 50%;
 }
 .pf-status.cancelled {
-  color: #81483c;
+  color: var(--danger);
 }
 .pf-reference {
   font-size: 0.75rem;
@@ -701,11 +701,11 @@
 }
 .pf-record-utilities {
   padding: 8px clamp(17px, 2.1vw, 30px);
-  border-top: 1px solid #dde3df;
+  border-top: 1px solid var(--border);
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 2px 15px;
-  background: #fbfcfa;
+  background: var(--canvas);
 }
 .pf-handoff {
   gap: 0 17px;
@@ -721,7 +721,7 @@
   font-size: 0.82rem;
 }
 .pf-cancel-link {
-  color: #5a6669;
+  color: var(--text-secondary);
   text-decoration: underline;
   text-underline-offset: 3px;
   margin-left: auto;
@@ -765,11 +765,11 @@
   max-height: calc(100dvh - 36px);
   overflow-y: auto;
   padding: clamp(22px, 3vw, 34px);
-  background: #fbfaf7;
+  background: var(--canvas);
   color-scheme: light;
   border-top: 3px solid var(--pf-ink);
   box-shadow: 0 12px 60px rgb(17 36 46 / 0.18);
-  font-family: var(--font-sans, "DM Sans Variable", Arial, sans-serif);
+  font-family: var(--body);
 }
 .pf-dialog h2 {
   font-size: 2.05rem;
@@ -781,7 +781,7 @@
   line-height: 1.55;
 }
 .pf-dialog p.pf-error {
-  color: #923b30;
+  color: var(--danger);
 }
 .pf-dialog-actions {
   display: flex;
@@ -793,12 +793,12 @@
   cursor: pointer;
 }
 .pf-destructive {
-  background: #924237;
-  color: #fff;
-  border: 1px solid #924237;
+  background: var(--danger);
+  color: var(--surface);
+  border: 1px solid var(--danger);
 }
 .pf-destructive:hover {
-  background: #763229;
+  background: var(--danger);
 }
 
 @media (max-width: 850px) {
@@ -921,11 +921,11 @@
 }
 .pf-email-updates label { display: flex; align-items: center; gap: 8px; font-size: .93rem; }
 .pf-email-updates > label { margin-top: 8px; }
-.pf-email-updates input[type="checkbox"] { accent-color: #00675d; width: 17px; height: 17px; }
+.pf-email-updates input[type="checkbox"] { accent-color: var(--brand-700); width: 17px; height: 17px; }
 .pf-email-updates > div { margin: 12px 0 0 25px; }
 .pf-email-updates > div label { display: grid; gap: 4px; }
-.pf-email-updates input[type="email"] { border: 1px solid #96aaa3; border-radius: 3px; background: white; padding: 8px 10px; width: 100%; }
-.pf-email-updates small { display: block; color: #53676b; margin-top: 5px; }
+.pf-email-updates input[type="email"] { border: 1px solid var(--control-border); border-radius: 3px; background: white; padding: 8px 10px; width: 100%; }
+.pf-email-updates small { display: block; color: var(--text-secondary); margin-top: 5px; }
 .pf-record > .visit-updates, .pf-record > .visit-hold { margin: 0 20px; padding-block: 12px; }
-.pf-record .pf-status.awaiting_payment { color: #704e0f; background: #f6efde; }
-.pf-record .pf-status.expired { color: #515d62; background: #edf0ee; }
+.pf-record .pf-status.awaiting_payment { color: var(--warning); background: var(--warning-bg); }
+.pf-record .pf-status.expired { color: var(--text-secondary); background: var(--surface-muted); }

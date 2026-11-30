@@ -1,17 +1,13 @@
-:root {
-  --font-sans: "DM Sans Variable", Arial, sans-serif;
-  --font-display: var(--font-sans);
-}
 .mb-shell,
 .mb-gate {
-  --ink: #182e2a;
-  --soft: #526760;
-  --green: #075f4f;
-  --line: #dce5df;
+  --ink: var(--text-primary);
+  --soft: var(--text-secondary);
+  --green: var(--brand-700);
+  --line: var(--border);
   font-family: var(--font-sans);
   color: var(--ink);
   color-scheme: light;
-  background: #f6f8f5;
+  background: var(--canvas);
   font-size: 1rem;
   line-height: 1.5;
 }
@@ -26,7 +22,7 @@
 }
 .mb-shell :focus-visible,
 .mb-gate :focus-visible {
-  outline: 3px solid #c27718;
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 .mb-shell button,
@@ -37,7 +33,7 @@
   cursor: default;
 }
 .mb-rail {
-  background: #fff;
+  background: var(--surface);
   border-right: 1px solid var(--line);
   padding: 36px 18px 22px;
   display: flex;
@@ -56,7 +52,7 @@
   font-size: 1.72rem;
   font-weight: 780;
   letter-spacing: -0.065em;
-  color: #153c31;
+  color: var(--text-primary);
   width: fit-content;
 }
 .mb-brand-dot {
@@ -69,7 +65,7 @@
   border-radius: 11px;
   display: grid;
   place-items: center;
-  background: #09634f;
+  background: var(--brand-700);
   color: white;
   box-shadow: inset 0 0 0 1px #0000000c;
 }
@@ -80,7 +76,7 @@
   text-transform: uppercase;
   font-size: 0.71rem;
   letter-spacing: 0.11em;
-  color: #65776f;
+  color: var(--text-secondary);
   font-weight: 750;
   padding: 0 12px;
   margin-bottom: 12px;
@@ -100,7 +96,7 @@
   font-size: 0.9rem;
   font-weight: 550;
   width: 100%;
-  color: #52635c;
+  color: var(--text-secondary);
 }
 .mb-mainnav a + a {
   margin-top: 4px;
@@ -173,7 +169,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #fff;
+  background: var(--surface);
   color: var(--soft);
   font-size: 0.84rem;
 }
@@ -243,7 +239,7 @@
   position: relative;
   z-index: 2;
   align-content: center;
-  background: linear-gradient(100deg, #103e35, #165b49);
+  background: linear-gradient(100deg, #103e35, var(--brand-800));
 }
 .mb-speciality {
   font-size: 0.78rem;
@@ -291,7 +287,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(to right, #165b49 0%, transparent 26%);
+  background: linear-gradient(to right, var(--brand-800) 0%, transparent 26%);
 }
 .mb-patient-grid {
   display: grid;
@@ -307,7 +303,7 @@
 .mb-card {
   min-width: 0;
   padding: clamp(19px, 2vw, 29px);
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 15px;
   box-shadow: 0 2px 4px #153f2904;
@@ -337,15 +333,15 @@
   place-items: center;
   flex: none;
   background: #e7f3ea;
-  color: #19694e;
+  color: var(--success);
 }
 .mb-icon svg {
   width: 20px;
   height: 20px;
 }
 .mb-icon.warm {
-  background: #f5efdf;
-  color: #79642e;
+  background: var(--warning-bg);
+  color: var(--warning);
 }
 .mb-date-strip {
   display: flex;
@@ -355,7 +351,7 @@
   scrollbar-width: thin;
 }
 .mb-date-strip button {
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 10px;
   min-width: 46px;
@@ -428,8 +424,8 @@
   font-size: 0.88rem;
 }
 .mb-times button:disabled {
-  background: #f3f5f3;
-  color: #738079;
+  background: var(--surface-muted);
+  color: var(--text-muted);
   text-decoration: line-through;
   border-color: #edf0ec;
 }
@@ -531,7 +527,7 @@
 }
 .mb-appt-line {
   margin: 9px 14px 0 0;
-  color: #52685b;
+  color: var(--text-secondary);
 }
 .mb-status {
   display: inline-flex;
@@ -548,7 +544,7 @@
 }
 .mb-status-cancelled,
 .mb-status-void {
-  background: #edf0ed;
+  background: var(--surface-muted);
   color: #58645d;
 }
 .mb-status-due {
@@ -567,9 +563,9 @@
   font-size: 0.85rem;
 }
 .mb-success {
-  background: #e5f4e9;
+  background: var(--success-bg);
   border: 1px solid #bedbc5;
-  color: #205b3f;
+  color: var(--success);
   padding: 14px 18px;
   border-radius: 10px;
 }
@@ -935,7 +931,7 @@
   border-top: 1px solid #d8e1dd;
   padding: 12px 0;
   font-size: .88rem;
-  color: #243f46;
+  color: var(--text-primary);
 }
 .visit-updates summary { cursor: pointer; font-weight: 650; }
 .visit-updates ul { list-style: none; margin: 10px 0 0; padding: 0; }

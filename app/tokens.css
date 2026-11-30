@@ -1,0 +1,67 @@
+/* MedBook design system. Keep semantic roles and accessible pairings shared across workspaces. */
+:root {
+  --brand-900: #103b3d;
+  --brand-700: #0f766e;
+  --brand-800: #115e59;
+  --brand-50: #eaf7f4;
+  --canvas: #f7f9f8;
+  --surface: #ffffff;
+  --surface-muted: #f0f4f3;
+  --text-primary: #142c31;
+  --text-secondary: #475b63;
+  --text-muted: #61737b;
+  --border: #dce5e4;
+  --control-border: #788d90;
+  --focus: #0f766e;
+  --success: #166534;
+  --success-bg: #ecfdf3;
+  --warning: #92400e;
+  --warning-bg: #fffbeb;
+  --danger: #b42318;
+  --danger-bg: #fef3f2;
+  --info: #1d4ed8;
+  --info-bg: #eff6ff;
+  --action-bg: var(--brand-700);
+  --action-hover: var(--brand-800);
+  --action-pressed: var(--brand-900);
+  --action-fg: var(--surface);
+  --link: var(--brand-700);
+  --link-visited: var(--brand-800);
+  --selected-bg: var(--brand-50);
+  --selected-fg: var(--brand-900);
+  --disabled-bg: var(--surface-muted);
+  --disabled-fg: var(--text-secondary);
+  --invalid-border: var(--danger);
+  --focus-width: 3px;
+  --focus-offset: 3px;
+  --radius-control: 8px;
+  --radius-panel: 12px;
+  --radius-editorial: 16px;
+  --duration-fast: 120ms;
+  --duration-normal: 180ms;
+  --font-display: var(--heading);
+  --font-sans: var(--body);
+  --measure: 1280px;
+  --gutter: clamp(1rem, 3vw, 2rem);
+  --rail-width: 15rem;
+  --heading: "Plus Jakarta Sans", "Segoe UI", sans-serif;
+  --body: Inter, "Segoe UI", sans-serif;
+  --space-4: 0.25rem;
+  --space-8: 0.5rem;
+  --space-12: 0.75rem;
+  --space-16: 1rem;
+  --space-20: 1.25rem;
+  --space-24: 1.5rem;
+  --space-32: 2rem;
+  --space-40: 2.5rem;
+  --space-48: 3rem;
+  --space-64: 4rem;
+  --space-80: 5rem;
+  --space-96: 6rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-normal: 0ms;
+  }
+}

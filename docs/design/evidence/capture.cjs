@@ -356,6 +356,22 @@ async function main() {
     await snapshot(patient, "06-empty-visits", "patient", "No bookings");
     await at(patient, "/doctors?q=Pilot");
     await snapshot(patient, "07-directory", "patient", "Scoped doctor search");
+    if (captureSet === "after" && !checkReturnLinks) {
+      const search = patient
+        .getByRole("search", { name: "Doctor search" })
+        .filter({ visible: true })
+        .first();
+      await search.getByLabel("Sort by").selectOption("fee");
+      await search.getByRole("button", { name: "Update results" }).click();
+      await patient.waitForURL((u) => u.searchParams.get("sort") === "fee");
+      assert.equal(new URL(patient.url()).searchParams.get("q"), "Pilot");
+      await search.getByRole("link", { name: "Clear filters" }).click();
+      await patient.waitForURL((u) => u.pathname === "/doctors" && !u.search);
+      record.flows.push({
+        test: "Native scoped search preserves term and sort, then clears filters",
+        result: "pass",
+      });
+    }
     await at(patient, "/doctors?q=no-such-audit-provider");
     await snapshot(
       patient,
@@ -513,6 +529,29 @@ async function main() {
         "clinic admin",
         "Open an obsolete clinic register bookmark",
       );
+      if (captureSet === "after") {
+        assert.equal(
+          record.staleRegisterLink.selectedDifferentVisit,
+          false,
+          "An obsolete bookmark must never select a different appointment",
+        );
+        assert.match(message, /No payment is due at the clinic/i);
+        assert.doesNotMatch(message, /test payment/i);
+        await admin.getByRole("button", { name: new RegExp(ref) }).click();
+        await admin
+          .locator("#appointment-details")
+          .getByText(ref, { exact: true })
+          .waitFor();
+        await at(doctor, "/doctor/schedule?ref=MB-RETIRED-BOOKMARK");
+        await doctor
+          .locator("#appointment-details")
+          .getByText(/This appointment is unavailable/)
+          .waitFor();
+        record.flows.push({
+          test: "Obsolete staff links recover without selecting a different patient; a valid row shows the matching visit",
+          result: "pass",
+        });
+      }
       record.finished = new Date().toISOString();
       save();
       console.log("Return-link checks complete");
@@ -580,6 +619,79 @@ async function main() {
     stage = "start loopback demo";
     const demo = await newContext(browser),
       d = await demo.newPage();
+    if (captureSet === "after") {
+      stage = "local design gallery, network, keyboard and navigation fallback";
+      await at(d, "/preview/foundations");
+      const field = d.getByLabel("Example label");
+      await d.getByRole("button", { name: "Save example" }).click();
+      assert.equal(await field.getAttribute("aria-invalid"), "true");
+      assert.ok(await field.evaluate((el) => document.activeElement === el));
+      await snapshot(
+        d,
+        "26-foundations-error",
+        "local design preview",
+        "Local gallery with an identified field error",
+      );
+      await field.fill("Morning clinic");
+      await d.getByRole("button", { name: "Save example" }).click();
+      await d.getByText("Example saved", { exact: true }).waitFor();
+      await snapshot(
+        d,
+        "27-foundations-saved",
+        "local design preview",
+        "Local gallery after successful submission",
+      );
+      await d.getByRole("button", { name: "Reset", exact: true }).click();
+      assert.equal(await field.inputValue(), "");
+      await d.setViewportSize({ width: 390, height: 844 });
+      const menu = d.getByRole("button", { name: "Open navigation" });
+      await menu.click();
+      const drawer = d.getByRole("dialog", {
+        name: "MedBook Admin navigation",
+      });
+      await drawer.waitFor();
+      await d.keyboard.press("Escape");
+      await drawer.waitFor({ state: "hidden" });
+      assert.ok(await menu.evaluate((el) => document.activeElement === el));
+      await menu.click();
+      await drawer.getByRole("link", { name: "Appointment states" }).click();
+      await drawer.waitFor({ state: "hidden" });
+      assert.equal(new URL(d.url()).hash, "#states");
+      await demo.setOffline(true);
+      await d.getByText("You’re offline", { exact: true }).waitFor();
+      await demo.setOffline(false);
+      await d
+        .getByText("You’re offline", { exact: true })
+        .waitFor({ state: "hidden" });
+      await d.setViewportSize({ width: 1280, height: 900 });
+      await d.addStyleTag({ content: "html {zoom:2}" });
+      const zoom = await d.evaluate(() => ({
+        content: document.documentElement.scrollWidth,
+        viewport: innerWidth,
+      }));
+      assert.ok(zoom.content <= zoom.viewport);
+      process.env.MEDBOOK_PRO_NAVIGATION = "0";
+      try {
+        await at(doctor, "/doctor/schedule");
+        await doctor
+          .locator(".staff-nav")
+          .getByRole("link", { name: "My schedule" })
+          .waitFor();
+        assert.equal(await doctor.locator(".work-rail").count(), 0);
+      } finally {
+        delete process.env.MEDBOOK_PRO_NAVIGATION;
+      }
+      await at(doctor, "/doctor/schedule");
+      await doctor
+        .locator(".work-rail")
+        .getByRole("link", { name: "My schedule" })
+        .waitFor();
+      record.flows.push({
+        test: "Gallery validation, reset, mobile dialog keyboard focus, anchor activation, browser offline/online, 200% CSS zoom proxy and both staff shell configurations",
+        result: "pass",
+        zoom,
+      });
+    }
     const preview = await demo.request.get(origin + "/preview/start", {
       maxRedirects: 0,
     });
@@ -624,7 +736,7 @@ async function main() {
     }
     record.finished = new Date().toISOString();
     save();
-    console.log("Baseline complete");
+    console.log(captureSet + " capture complete");
   } catch (e) {
     record.warnings.push({ stage, reason: safeError(e) });
     save();

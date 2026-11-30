@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { VisitStatus as Status } from "./visit-status";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
@@ -29,7 +30,6 @@ import {
 } from "./visit-updates";
 import {
   clinicDate,
-  appointmentStatusLabels,
   dayKey,
   money,
   paymentMethodLabels,
@@ -40,19 +40,6 @@ import {
   type Visit,
   type Workspace,
 } from "@/lib/booking/types";
-
-const statusLabels = {
-  ...appointmentStatusLabels,
-  ...paymentStatusLabels,
-};
-
-function Status({ value }: { value: keyof typeof statusLabels }) {
-  return (
-    <span className={"staff-status staff-status-" + value}>
-      {statusLabels[value]}
-    </span>
-  );
-}
 
 function Metric({ label, value }: { label: string; value: number | string }) {
   return (
@@ -196,8 +183,10 @@ function AppointmentDetail({
   role,
   slots,
   onMoved,
+  missingReference,
 }: {
   visit?: Visit;
+  missingReference?: boolean;
   demo: boolean;
   role: "admin" | "doctor";
   slots?: Slot[];
@@ -292,8 +281,10 @@ function AppointmentDetail({
           )}
         </>
       ) : (
-        <p className="staff-empty">
-          Select a booked appointment to see its details.
+        <p className="staff-empty" role="status">
+          {missingReference
+            ? "This appointment is unavailable. Select an appointment from the list to view its details."
+            : "Select a booked appointment to see its details."}
         </p>
       )}
     </aside>
@@ -304,7 +295,7 @@ function replaceReference(reference: string) {
   const url = new URL(window.location.href);
   if (reference) url.searchParams.set("ref", reference);
   else url.searchParams.delete("ref");
-  window.history.replaceState(null, "", url);
+  window.history.replaceState(window.history.state, "", url);
 }
 
 function openAppointment(reference: string, setRef: (value: string) => void) {
@@ -347,7 +338,7 @@ export function DoctorSchedule({
     (visit) => visit.status === "cancelled" || visit.status === "expired",
   );
   const selected =
-    dailyVisits.find((visit) => visit.reference === reference) ?? booked[0];
+    reference ? dailyVisits.find((visit) => visit.reference === reference) : booked[0];
   const page = Math.max(0, Math.floor(dates.indexOf(day) / daysPerPage));
   const dayStart = page * daysPerPage;
   const daySlots = new Map(
@@ -556,6 +547,7 @@ export function DoctorSchedule({
           </div>
         </section>
         <AppointmentDetail
+          missingReference={Boolean(reference) && !selected}
           visit={selected}
           demo={actor.demo}
           role="doctor"
@@ -598,7 +590,7 @@ export function AdminAppointments({
       ),
   );
   const selected =
-    results.find((visit) => visit.reference === reference) ?? results[0];
+    reference ? results.find((visit) => visit.reference === reference) : results[0];
 
   return (
     <>
@@ -652,6 +644,7 @@ export function AdminAppointments({
                 value={search}
                 onChange={(e) => {
                   setSearch(e.target.value);
+                  setReference("");
                   replaceReference("");
                 }}
               />
@@ -663,6 +656,7 @@ export function AdminAppointments({
                 value={status}
                 onChange={(e) => {
                   setStatus(e.target.value);
+                  setReference("");
                   replaceReference("");
                 }}
               >
@@ -737,7 +731,7 @@ export function AdminAppointments({
             </p>
           )}
         </section>
-        <AppointmentDetail visit={selected} demo={demo} role="admin" />
+        <AppointmentDetail visit={selected} missingReference={Boolean(reference) && !selected} demo={demo} role="admin" />
       </div>
     </>
   );

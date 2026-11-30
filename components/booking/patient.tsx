@@ -5,7 +5,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   CalendarDays,
-  Check,
   ChevronLeft,
   ChevronRight,
   Clock3,
@@ -22,6 +21,8 @@ import {
   type FormEvent,
 } from "react";
 import { retryPayment, switchView, updateBooking } from "@/app/booking-actions";
+import { Notice } from "@/components/ui/foundations";
+import { VisitStatus, visitTones } from "./visit-status";
 import { PaymentRefresh } from "@/components/booking/payment-refresh";
 import {
   BookingUpdatesRefresh,
@@ -35,6 +36,7 @@ import {
   money,
   paymentMethodLabels,
   paymentStatusLabels,
+  paymentSummary,
   testScenarioLabels,
   timeLabel,
   type Actor,
@@ -609,9 +611,7 @@ function AppointmentRecord({
         </time>
         <div className="pf-record-detail">
           <div className="pf-record-top">
-            <span className={"pf-status " + visit.status}>
-              {appointmentStatusLabels[visit.status]}
-            </span>
+            <VisitStatus value={visit.status} />
             <span className="pf-reference">Ref. {visit.reference}</span>
           </div>
           <h3 id={"visit-" + visit.reference} tabIndex={-1}>
@@ -736,29 +736,9 @@ export function PatientVisits({
     <div className="pf-visits-list">
       <BookingUpdatesRefresh visits={visits} />
       {selected && (
-        <div className="pf-confirmation" role="status">
-          {selected.status === "confirmed" ? (
-            <Check size={22} aria-hidden="true" />
-          ) : (
-            <Clock3 size={22} aria-hidden="true" />
-          )}
-          <div>
-            <strong>
-              {selected.status === "confirmed"
-                ? "Appointment confirmed"
-                : appointmentStatusLabels[selected.status]}
-            </strong>
-            <p>
-              Booking reference <b>{selected.reference}</b>.{" "}
-              {selected.payment === "due"
-                ? "Pay at the clinic when you arrive."
-                : paymentMethodLabels[selected.payment_method] +
-                  " test payment · " +
-                  paymentStatusLabels[selected.payment] +
-                  "."}
-            </p>
-          </div>
-        </div>
+        <Notice tone={visitTones[selected.status]} title={selected.status === "confirmed" ? "Appointment confirmed" : appointmentStatusLabels[selected.status]}>
+          Booking reference <b>{selected.reference}</b>. {paymentSummary(selected)}
+        </Notice>
       )}
       {!visits.length && (
         <div className="pf-empty">

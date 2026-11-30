@@ -1,26 +1,45 @@
-import type { Metadata } from "next";
-import "@fontsource-variable/dm-sans";
-import "@fontsource/spectral/latin-400.css";
-import "@fontsource/spectral/latin-400-italic.css";
-import "@fontsource/spectral/latin-500.css";
+import type { Metadata, Viewport } from "next";
+import { OfflineNotice } from "@/components/ui/offline-notice";
+import "./tokens.css";
 import "./globals.css";
 import "./booking.css";
 import "./discovery.css";
+import "./foundations.css";
 
+const shareHost =
+  process.env.VERCEL_ENV === "production"
+    ? (process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERCEL_URL)
+    : process.env.VERCEL_URL;
 export const metadata: Metadata = {
-  title: "MedBook | Care workspace",
+  metadataBase: new URL(
+    shareHost ? "https://" + shareHost : "http://localhost:3000",
+  ),
+  title: "MedBook Zimbabwe",
+  applicationName: "MedBook",
   description:
-    "Find a doctor in Zimbabwe, compare consultation fees and book a clinic visit.",
+    "Find your clinic’s doctors and manage your appointments with MedBook Zimbabwe.",
+  icons: {
+    icon: [
+      { url: "/brand/mark.svg", type: "image/svg+xml" },
+      { url: "/brand/icon-32.png", sizes: "32x32" },
+    ],
+    apple: "/brand/icon-192.png",
+  },
+  manifest: "/manifest.webmanifest",
 };
-
+export const viewport: Viewport = {
+  themeColor: "#103B3D",
+  colorScheme: "light",
+};
 export default function RootLayout({
   children,
-}: {
-  children: React.ReactNode;
-}) {
+}: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
-      <body className="antialiased">{children}</body>
+    <html lang="en-ZW">
+      <body className="antialiased">
+        <OfflineNotice />
+        {children}
+      </body>
     </html>
   );
 }

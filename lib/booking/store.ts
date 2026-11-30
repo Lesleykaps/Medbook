@@ -406,3 +406,15 @@ export async function reviewPayment(
   );
   if (!changed.rowCount) throw new BookingError("Payment review unavailable.");
 }
+/** The shell shows a single clinic only when it matches the staff member's actual scope. */
+export async function staffClinicName(actor: Actor): Promise<string | null> {
+  if (actor.role === "patient") return null;
+  const { rows } = await db().query<{ name: string }>(
+    `SELECT c.name FROM clinics c
+     WHERE c.workspace_id = $1 AND ($2 = 'admin' OR EXISTS (
+       SELECT 1 FROM doctors d WHERE d.workspace_id = c.workspace_id AND d.clinic_id = c.id AND d.id = $3
+     )) ORDER BY c.id LIMIT 2`,
+    [actor.workspace, actor.role, actor.account],
+  );
+  return rows.length === 1 ? rows[0].name : null;
+}

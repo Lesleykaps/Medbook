@@ -181,10 +181,8 @@ const icons: Record<string, typeof Stethoscope> = {
   Cardiology: HeartPulse,
 };
 
-export function Specialities({ profiles }: { profiles: DoctorProfile[] | null }) {
-  const categories = profiles
-    ? [...new Set(profiles.map((p) => p.discipline))]
-    : Object.keys(icons);
+export function Specialities({ profiles }: { profiles: DoctorProfile[] }) {
+  const categories = [...new Set(profiles.map((p) => p.discipline))];
   return (
     <section
       className="care-wrap care-specialty-section"

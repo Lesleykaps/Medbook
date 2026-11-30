@@ -1,5 +1,6 @@
 "use client";
 
+import { TextField } from "@/components/ui/foundations";
 import { useEffect, useRef } from "react";
 
 export function InviteField() {
@@ -18,16 +19,14 @@ export function InviteField() {
     }
   }, []);
   return (
-    <label>
-      Invitation code
-      <input
-        ref={input}
-        type="password"
-        name="invite"
-        autoComplete="off"
-        maxLength={64}
-        required
-      />
-    </label>
+    <TextField
+      label="Invitation code"
+      ref={input}
+      type="password"
+      name="invite"
+      autoComplete="off"
+      maxLength={64}
+      required
+    />
   );
 }

@@ -10,7 +10,6 @@ import {
   ChartNoAxesCombined,
   ChevronDown,
   ClipboardList,
-  MapPin,
   Settings2,
   Stethoscope,
   UserRound,
@@ -18,7 +17,9 @@ import {
 } from "lucide-react";
 import { switchView } from "@/app/booking-actions";
 import { SignedInAccount } from "./signed-in-account";
-import { MedbookBrand } from "@/components/booking/brand";
+import { MedbookBrand } from "./brand";
+import { SkipLink } from "@/components/ui/foundations";
+import { WorkspaceChrome } from "@/components/ui/workspace-chrome";
 import { ToastProvider } from "@/components/doctor/toast";
 import { roleHome, type Actor, type Role } from "@/lib/booking/types";
 import "@/app/staff-design.css";
@@ -26,7 +27,11 @@ import "@/app/staff-design.css";
 const navigation = {
   doctor: [
     { href: "/doctor/schedule", label: "My schedule", icon: CalendarDays },
-    { href: "/doctor/availability", label: "Availability", icon: CalendarClock },
+    {
+      href: "/doctor/availability",
+      label: "Availability",
+      icon: CalendarClock,
+    },
     { href: "/doctor/earnings", label: "Earnings", icon: Wallet },
     { href: "/doctor/settings", label: "Settings", icon: Settings2 },
   ],
@@ -65,8 +70,7 @@ function WorkspaceMenu({ actor }: { actor: Actor }) {
     });
   }
 
-  if (!actor.demo)
-    return <SignedInAccount name={actor.name} />;
+  if (!actor.demo) return <SignedInAccount name={actor.name} />;
 
   return (
     <DropdownMenu.Root>
@@ -117,68 +121,85 @@ const previewNotes: Record<string, string> = {
 
 export function StaffLayout({
   actor,
+  clinic,
+  pro,
   children,
 }: {
   actor: Actor;
+  clinic: string | null;
+  pro: boolean;
   children: React.ReactNode;
 }) {
   const path = usePathname();
   const role = actor.role === "admin" ? "admin" : "doctor";
-  const title = role === "admin" ? "Admin workspace" : "Doctor workspace";
   const note = previewNotes[path];
-
+  const links = navigation[role].filter(
+    ({ href }) => actor.demo || !previewNotes[href],
+  );
+  const nav = links.map(({ href, label, icon: Icon }) => (
+    <Link
+      key={href}
+      href={href}
+      aria-current={path === href ? "page" : undefined}
+    >
+      <Icon size={19} aria-hidden="true" />
+      {label}
+    </Link>
+  ));
+  const roleLabel = role === "admin" ? "Clinic administrator" : "Practitioner";
+  const content = note ? (
+    <div className="staff-sample">
+      <p className="staff-sample-note">{note}</p>
+      {children}
+    </div>
+  ) : (
+    children
+  );
+  if (!pro)
+    return (
+      <ToastProvider>
+        <div className="staff-shell">
+          <SkipLink target="staff-main" />
+          <header className="staff-masthead">
+            <div className="staff-container staff-masthead-inner">
+              <div className="staff-identity">
+                <MedbookBrand href={roleHome[role]} />
+                <span className="staff-workspace-name">{roleLabel}</span>
+              </div>
+              <WorkspaceMenu actor={actor} />
+            </div>
+          </header>
+          <nav aria-label={roleLabel + " navigation"} className="staff-nav">
+            <div className="staff-container">{nav}</div>
+          </nav>
+          <main
+            id="staff-main"
+            className="staff-main staff-container"
+            tabIndex={-1}
+          >
+            {content}
+          </main>
+          <footer className="staff-foot">
+            <div className="staff-container">
+              <span>MedBook Zimbabwe</span>
+              <span>Harare time (CAT)</span>
+            </div>
+          </footer>
+        </div>
+      </ToastProvider>
+    );
   return (
     <ToastProvider>
-      <div className="staff-shell">
-        <a className="staff-skip" href="#staff-main">
-          Skip to content
-        </a>
-        <header className="staff-masthead">
-          <div className="staff-container staff-masthead-inner">
-            <div className="staff-identity">
-              <MedbookBrand href={roleHome[role]} />
-              <span className="staff-workspace-name">{title}</span>
-            </div>
-            <WorkspaceMenu actor={actor} />
-          </div>
-        </header>
-        <nav aria-label={title + " navigation"} className="staff-nav">
-          <div className="staff-container">
-            {navigation[role].filter(({ href }) => actor.demo || !previewNotes[href]).map(({ href, label, icon: Icon }) => (
-              <Link
-                key={href}
-                href={href}
-                aria-current={path === href ? "page" : undefined}
-              >
-                <Icon size={16} aria-hidden="true" />
-                {label}
-              </Link>
-            ))}
-          </div>
-        </nav>
-        <main
-          id="staff-main"
-          className="staff-main staff-container"
-          tabIndex={-1}
-        >
-          {note ? (
-            <div className="staff-sample">
-              <p className="staff-sample-note">{note}</p>
-              {children}
-            </div>
-          ) : (
-            children
-          )}
-        </main>
-        <footer className="staff-foot">
-          <div className="staff-container">
-            <span>MedBook Zimbabwe</span>
-            <span>
-              <MapPin size={14} /> Central Africa Time (UTC+2)
-            </span>
-          </div>
-        </footer>
-      </div>
+      <WorkspaceChrome
+        product="MedBook Pro"
+        home={roleHome[role]}
+        context={clinic ?? "Clinic workspace"}
+        roleLabel={roleLabel}
+        nav={nav}
+        account={<WorkspaceMenu actor={actor} />}
+      >
+        {content}
+      </WorkspaceChrome>
     </ToastProvider>
   );
 }

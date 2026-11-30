@@ -29,6 +29,14 @@ test("a visitor can open the homepage and must sign in for clinic routes", async
   const photo = await fetch(origin + "/clinic-editorial.webp");
   assert.equal(photo.status, 200);
   assert.match(photo.headers.get("content-type"), /^image\/webp/);
+  assert.doesNotMatch(html, /href="\/doctors\?speciality=/);
+  assert.match(html, /Activate an invitation/);
+  for (const asset of ["/brand/mark.svg", "/fonts/inter.woff2", "/fonts/jakarta.woff2", "/manifest.webmanifest", "/opengraph-image.png"]) {
+    assert.equal((await fetch(origin + asset)).status, 200, asset);
+  }
+  const gallery = await fetch(origin + "/preview/foundations", { headers: { accept: "text/html" } });
+  assert.equal(gallery.status, 404);
+  assert.doesNotMatch(await gallery.text(), /<h1[^>]*>Design foundations/);
 
   for (const [route, destination] of [
     ["/doctors?q=family", "/doctors?q=family"],
