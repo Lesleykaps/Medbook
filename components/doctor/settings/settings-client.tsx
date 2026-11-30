@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { getDoctorById } from "@/lib/data";
 import { useToast } from "../toast";
+import { Switch } from "@/components/ui/foundations";
 
 type Form = {
   name: string;
@@ -455,22 +456,7 @@ function ToggleRow({
         <p className="text-sm font-medium text-slate-900">{title}</p>
         <p className="text-xs text-slate-600 mt-0.5">{desc}</p>
       </div>
-      <button
-        type="button"
-        role="switch"
-        aria-label={title}
-        aria-checked={checked}
-        onClick={() => onChange(!checked)}
-        className={`relative w-11 h-6 rounded-full border transition shrink-0 ${
-          checked ? "bg-teal-800 border-teal-800" : "bg-white border-slate-300"
-        }`}
-      >
-        <span
-          className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${
-            checked ? "translate-x-5" : ""
-          }`}
-        />
-      </button>
+      <Switch label={title} checked={checked} onChange={onChange} />
     </li>
   );
 }

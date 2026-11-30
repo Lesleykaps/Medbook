@@ -140,6 +140,38 @@ body {
   color: var(--danger);
   font-weight: 500;
 }
+.ui-switch {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  min-height: 44px;
+  flex: none;
+  border-radius: var(--radius-control);
+}
+.ui-switch-track {
+  display: flex;
+  align-items: center;
+  width: 40px;
+  height: 24px;
+  padding: 2px;
+  border: 1px solid var(--control-border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.ui-switch-track > span {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--text-secondary);
+}
+.ui-switch[aria-checked="true"] .ui-switch-track {
+  justify-content: end;
+  background: var(--brand-700);
+  border-color: var(--brand-700);
+}
+.ui-switch[aria-checked="true"] .ui-switch-track > span {
+  background: var(--surface);
+}
 .native-select,
 .search-input {
   position: relative;
@@ -685,6 +717,30 @@ body {
     min-height: 44px;
   }
   .work-main .availability-remove {
+    min-width: 44px;
+  }
+  .site-shell
+    :is(
+      .care-feature h3 a,
+      .care-result h3 a,
+      .care-feature-detail a,
+      .care-view
+    ),
+  .site-shell .pf-email-updates > label {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .site-shell .visit-updates summary {
+    min-height: 44px;
+    padding-block: 10px;
+  }
+  .work-main
+    :is(.staff-move button, .staff-review button, .staff-filters select),
+  .work-main .staff-sample :is(button, select, a[href]),
+  .site-account .care-account,
+  .work-account .staff-account {
+    min-height: 44px;
     min-width: 44px;
   }
   .work-main .staff-date-arrow,

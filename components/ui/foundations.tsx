@@ -128,3 +128,28 @@ export function SkipLink({ target = "main-content" }: { target?: string }) {
     </a>
   );
 }
+
+export function Switch({
+  label,
+  checked,
+  onChange,
+}: {
+  label: string;
+  checked: boolean;
+  onChange: (value: boolean) => void;
+}) {
+  return (
+    <button
+      type="button"
+      className="ui-switch"
+      role="switch"
+      aria-label={label}
+      aria-checked={checked}
+      onClick={() => onChange(!checked)}
+    >
+      <span className="ui-switch-track" aria-hidden="true">
+        <span />
+      </span>
+    </button>
+  );
+}

@@ -739,6 +739,16 @@ async function main() {
         "loopback demo doctor",
         "Illustrative secondary surface",
       );
+      if (captureSet === "after" && route === "/doctor/settings") {
+        const toggle = d.getByRole("switch").first();
+        const initial = await toggle.getAttribute("aria-checked");
+        await toggle.focus();
+        await d.keyboard.press("Space");
+        assert.notEqual(await toggle.getAttribute("aria-checked"), initial);
+        await d.keyboard.press("Space");
+        assert.equal(await toggle.getAttribute("aria-checked"), initial);
+        record.flows.push({test: "Settings switch announces its state and toggles from the keyboard", result: "pass"});
+      }
     }
     await at(d, "/workspace?view=admin");
     await d.getByRole("button", { name: "Open admin preview" }).click();
