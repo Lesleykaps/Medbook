@@ -303,6 +303,7 @@ body {
   position: relative;
   display: inline-flex;
   align-items: center;
+  min-width: 44px;
   min-height: 48px;
   color: var(--text-secondary);
   font-size: 0.95rem;
@@ -709,6 +710,8 @@ body {
     align-items: stretch;
     gap: 18px;
   }
+}
+@media (max-width: 1023px), (pointer: coarse) {
   .work-main .availability :is(button, input, select),
   .work-main .availability-picker :is(button, select),
   .work-main .staff-patient-link,
@@ -774,6 +777,8 @@ body {
   .work-main .availability :is(input, select) {
     font-size: 1rem;
   }
+}
+@media (max-width: 767px) {
   .work-context .context-icon,
   .signed-account .account-name {
     display: none;
