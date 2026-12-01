@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -113,7 +114,7 @@ export function DoctorResults({
   browseAll = false,
 }: {
   actor: Actor | null;
-  profiles: DirectoryProfile[];
+  profiles: DirectoryProfile[] | Promise<DirectoryProfile[]>;
   scope: DirectoryScope;
   fields: DirectoryFields;
   requestedPage: number;
@@ -121,16 +122,6 @@ export function DoctorResults({
   browseAll?: boolean;
 }) {
   const base = scope === "public" ? "/find-care" : "/doctors";
-  const url = (next: DirectoryFields, page = 1) =>
-    resultsUrl(next, page, scope);
-  const matches = searchDoctors(profiles, fields);
-  const pages = Math.max(1, Math.ceil(matches.length / doctorsPerPage));
-  const page = Math.min(requestedPage, pages);
-  const offset = (page - 1) * doctorsPerPage;
-  const cities = [...new Set(profiles.map((p) => p.city))].sort();
-  const specialities = [...new Set(profiles.map((p) => p.discipline))]
-    .sort()
-    .map((label) => ({ value: specialityKey(label), label }));
   return (
     <PatientFrame actor={actor} section="Find a doctor" review={review}>
       <div className="dd-page">
@@ -205,130 +196,155 @@ export function DoctorResults({
             </div>
           </div>
         </header>
-        <div className="dd-wrap dd-directory">
-          <DoctorFilters
-            scope={scope}
-            key={url(fields)}
-            fields={fields}
-            cities={cities}
-            languages={[
-              ...new Set(profiles.flatMap((p) => p.languages)),
-            ].sort()}
-            aidPlans={[
-              ...new Set(profiles.flatMap((p) => p.medical_aid ?? [])),
-            ].sort()}
-            specialities={specialities}
-          />
-          <DoctorSort scope={scope} fields={fields} />
-          <div className="dd-results-title">
-            <h2 id="dd-results-title">
-              {matches.length} {matches.length === 1 ? "doctor" : "doctors"}{" "}
-              found
-            </h2>
-            <span>
-              <CalendarDays size={14} aria-hidden="true" /> Times in CAT (UTC+2)
-            </span>
-          </div>
-          <section className="dd-list" aria-labelledby="dd-results-title">
-            {(fields.city ||
-              fields.speciality ||
-              fields.language ||
-              fields.aid ||
-              fields.maxFee ||
-              fields.when) && (
-              <nav className="dd-applied" aria-label="Applied filters">
-                {(
-                  [
-                    "city",
-                    "speciality",
-                    "aid",
-                    "language",
-                    "maxFee",
-                    "when",
-                  ] as const
-                ).map((key) => {
-                  const label =
-                    key !== "speciality"
-                      ? key === "maxFee" && fields.maxFee
-                        ? "Up to USD " + fields.maxFee
-                        : key === "when" && fields.when
-                          ? "Within 7 days"
-                          : fields[key]
-                      : (specialities.find((s) => s.value === fields.speciality)
-                          ?.label ?? fields.speciality);
-                  return (
-                    label && (
-                      <Link
-                        key={key}
-                        className="dd-text"
-                        href={url({ ...fields, [key]: "" })}
-                        aria-label={"Remove " + label + " filter"}
-                      >
-                        {label}
-                        <X size={15} aria-hidden="true" />
-                      </Link>
-                    )
-                  );
-                })}
-              </nav>
-            )}
-            {matches.length ? (
-              matches
-                .slice(offset, offset + doctorsPerPage)
-                .map((p) => (
-                  <DoctorResult
-                    scope={scope}
-                    clinicHref={
-                      clinicUrl(p.clinic_key, scope) +
-                      directoryQuery(fields, page, "results")
-                    }
-                    key={resultId(p, scope)}
-                    profile={p}
-                    href={providerUrl(p, scope, fields, page)}
-                  />
-                ))
-            ) : (
-              <div className="dd-empty">
-                <SearchX aria-hidden="true" size={29} />
-                <h3>
-                  {profiles.length
-                    ? "No matching doctors"
-                    : "No doctors listed yet"}
-                </h3>
-                <p>
-                  {profiles.length
-                    ? "Try another name, city or speciality."
-                    : scope === "public"
-                      ? "Clinic-approved listings will appear here. Invited patients can sign in to see their clinic’s doctors."
-                      : "Your clinic hasn’t listed a doctor for online booking yet."}
-                </p>
-                {profiles.length > 0 && (
-                  <Link href={base} className="dd-button dd-secondary">
-                    Show all doctors <ArrowRight size={16} />
-                  </Link>
-                )}
-              </div>
-            )}
-            {pages > 1 && (
-              <nav className="dd-pagination" aria-label="Doctor results pages">
-                {page > 1 && (
-                  <Link className="dd-text" href={url(fields, page - 1)}>
-                    <ArrowLeft size={16} /> Previous
-                  </Link>
-                )}
-                <span>
-                  Page {page} of {pages}
-                </span>
-                {page < pages && (
-                  <Link className="dd-text" href={url(fields, page + 1)}>
-                    Next <ArrowRight size={16} />
-                  </Link>
-                )}
-              </nav>
-            )}
-          </section>
-        </div>
+        <Suspense fallback={<div className="dd-wrap dd-loading-results" role="status">Loading doctors and appointment times…</div>}>
+          <FilteredResults profiles={profiles} scope={scope} fields={fields} requestedPage={requestedPage} />
+        </Suspense>
       </div>
     </PatientFrame>
+  );
+}
+
+async function FilteredResults({ profiles: listings, scope, fields, requestedPage }: {
+  profiles: DirectoryProfile[] | Promise<DirectoryProfile[]>;
+  scope: DirectoryScope;
+  fields: DirectoryFields;
+  requestedPage: number;
+}) {
+  const profiles = await listings;
+  const base = scope === "public" ? "/find-care" : "/doctors";
+  const url = (next: DirectoryFields, page = 1) =>
+    resultsUrl(next, page, scope);
+  const matches = searchDoctors(profiles, fields);
+  const pages = Math.max(1, Math.ceil(matches.length / doctorsPerPage));
+  const page = Math.min(requestedPage, pages);
+  const offset = (page - 1) * doctorsPerPage;
+  const cities = [...new Set(profiles.map((p) => p.city))].sort();
+  const specialities = [...new Set(profiles.map((p) => p.discipline))]
+    .sort()
+    .map((label) => ({ value: specialityKey(label), label }));
+  return (
+    <div className="dd-wrap dd-directory">
+      <DoctorFilters
+        scope={scope}
+        key={url(fields)}
+        fields={fields}
+        cities={cities}
+        languages={[
+          ...new Set(profiles.flatMap((p) => p.languages)),
+        ].sort()}
+        aidPlans={[
+          ...new Set(profiles.flatMap((p) => p.medical_aid ?? [])),
+        ].sort()}
+        specialities={specialities}
+      />
+      <DoctorSort scope={scope} fields={fields} />
+      <div className="dd-results-title">
+        <h2 id="dd-results-title">
+          {matches.length} {matches.length === 1 ? "doctor" : "doctors"}{" "}
+          found
+        </h2>
+        <span>
+          <CalendarDays size={14} aria-hidden="true" /> Times in CAT (UTC+2)
+        </span>
+      </div>
+      <section className="dd-list" aria-labelledby="dd-results-title">
+        {(fields.city ||
+          fields.speciality ||
+          fields.language ||
+          fields.aid ||
+          fields.maxFee ||
+          fields.when) && (
+          <nav className="dd-applied" aria-label="Applied filters">
+            {(
+              [
+                "city",
+                "speciality",
+                "aid",
+                "language",
+                "maxFee",
+                "when",
+              ] as const
+            ).map((key) => {
+              const label =
+                key !== "speciality"
+                  ? key === "maxFee" && fields.maxFee
+                    ? "Up to USD " + fields.maxFee
+                    : key === "when" && fields.when
+                      ? "Within 7 days"
+                      : fields[key]
+                  : (specialities.find((s) => s.value === fields.speciality)
+                      ?.label ?? fields.speciality);
+              return (
+                label && (
+                  <Link
+                    key={key}
+                    className="dd-text"
+                    href={url({ ...fields, [key]: "" })}
+                    aria-label={"Remove " + label + " filter"}
+                  >
+                    {label}
+                    <X size={15} aria-hidden="true" />
+                  </Link>
+                )
+              );
+            })}
+          </nav>
+        )}
+        {matches.length ? (
+          matches
+            .slice(offset, offset + doctorsPerPage)
+            .map((p) => (
+              <DoctorResult
+                scope={scope}
+                clinicHref={
+                  clinicUrl(p.clinic_key, scope) +
+                  directoryQuery(fields, page, "results")
+                }
+                key={resultId(p, scope)}
+                profile={p}
+                href={providerUrl(p, scope, fields, page)}
+              />
+            ))
+        ) : (
+          <div className="dd-empty">
+            <SearchX aria-hidden="true" size={29} />
+            <h3>
+              {profiles.length
+                ? "No matching doctors"
+                : "No doctors listed yet"}
+            </h3>
+            <p>
+              {profiles.length
+                ? "Try another name, city or speciality."
+                : scope === "public"
+                  ? "Clinic-approved listings will appear here. Invited patients can sign in to see their clinic’s doctors."
+                  : "Your clinic hasn’t listed a doctor for online booking yet."}
+            </p>
+            {profiles.length > 0 && (
+              <Link href={base} className="dd-button dd-secondary">
+                Show all doctors <ArrowRight size={16} />
+              </Link>
+            )}
+          </div>
+        )}
+        {pages > 1 && (
+          <nav className="dd-pagination" aria-label="Doctor results pages">
+            {page > 1 && (
+              <Link className="dd-text" href={url(fields, page - 1)}>
+                <ArrowLeft size={16} /> Previous
+              </Link>
+            )}
+            <span>
+              Page {page} of {pages}
+            </span>
+            {page < pages && (
+              <Link className="dd-text" href={url(fields, page + 1)}>
+                Next <ArrowRight size={16} />
+              </Link>
+            )}
+          </nav>
+        )}
+      </section>
+    </div>
   );
 }

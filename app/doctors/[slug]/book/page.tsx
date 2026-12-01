@@ -1,11 +1,9 @@
 import Link from "next/link";
-import { Suspense, type ComponentProps } from "react";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { WaitlistSignup } from "@/components/booking/waitlist";
 import { waitlistEnabled } from "@/lib/booking/waitlist";
 import { PatientBooking } from "@/components/booking/patient-checkout";
-import { CheckoutHeading, CheckoutServiceSummary } from "@/components/booking/checkout-heading";
 import { PatientFrame } from "@/components/booking/patient-frame";
 import { requireRole } from "@/lib/booking/session";
 import { checkoutOfferingFor, emailModeFor, slotsFor } from "@/lib/booking/store";
@@ -22,13 +20,6 @@ import { checkoutCalendar } from "@/lib/booking/checkout-calendar";
 import { walletAvailabilityFor } from "@/lib/payments/service";
 
 export const metadata = { title: "Book an appointment | MedBook Zimbabwe" };
-
-type CheckoutProps = ComponentProps<typeof PatientBooking>;
-async function CheckoutWithTimes({ times, ...props }: Omit<CheckoutProps, "days"> & {
-  times: ReturnType<typeof slotsFor>;
-}) {
-  return <PatientBooking {...props} days={checkoutCalendar(await times)} />;
-}
 
 export default async function BookPage({
   params,
@@ -69,31 +60,20 @@ export default async function BookPage({
         >
           <ArrowLeft size={16} aria-hidden="true" /> Back to profile
         </Link>
-        <Suspense key={slug + "/" + (opening ?? "")} fallback={
-          <div className="dd-book-form dd-loading-booking">
-            <CheckoutHeading service={offering.service} />
-            <div className="dd-checkout-grid">
-              <section className="dd-book-fields" aria-label="Appointment details">
-                <CheckoutServiceSummary service={offering.service} />
-                <p role="status">Getting available times…</p>
-              </section>
-            </div>
-          </div>
-        }>
-          <CheckoutWithTimes
-            times={times}
-            preferredSlot={opening}
-            patientName={actor.name}
-            policy={offering.policy}
-            savedEmail={preferences.verified ? preferences.email : null}
-            defaultEmail={preferences.email_by_default}
-            verifiedOnly={verifyRequired}
-            service={offering.service}
-            wallets={walletAvailabilityFor(actor)}
-            emailMode={emailModeFor(actor)}
-            resultsHref={directoryUrl(fields, page)}
-          />
-        </Suspense>
+        <PatientBooking
+          key={slug + "/" + (opening ?? "")}
+          days={times.then(checkoutCalendar)}
+          preferredSlot={opening}
+          patientName={actor.name}
+          policy={offering.policy}
+          savedEmail={preferences.verified ? preferences.email : null}
+          defaultEmail={preferences.email_by_default}
+          verifiedOnly={verifyRequired}
+          service={offering.service}
+          wallets={walletAvailabilityFor(actor)}
+          emailMode={emailModeFor(actor)}
+          resultsHref={directoryUrl(fields, page)}
+        />
         {waitlistEnabled() && <WaitlistSignup slug={slug}/>}
       </div>
     </PatientFrame>

@@ -19,8 +19,10 @@ async function observe(page) {
       last = 0,
       sum = 0;
     new PerformanceObserver((list) => {
-      for (const item of list.getEntries())
+      for (const item of list.getEntries()) {
         state.lcp = Math.round(item.startTime);
+        state.lcpElement = item.element?.localName;
+      }
     }).observe({ type: "largest-contentful-paint", buffered: true });
     new PerformanceObserver((list) => {
       for (const item of list.getEntries()) {
@@ -188,6 +190,7 @@ async function main() {
           runs.push({
             ...(hero ? { hero } : {}),
             lcpMs: lab.lcp,
+            lcpElement: lab.lcpElement,
             cls: Number(lab.cls.toFixed(4)),
             longestObservedInteractionMs: lab.interactions.length
               ? Math.max(...lab.interactions)

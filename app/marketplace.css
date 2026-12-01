@@ -207,6 +207,9 @@
   gap: 8px 16px;
   margin-bottom: 15px;
 }
+.market-pending-listings {
+  min-block-size: min(65vh, 36rem);
+}
 .market-specialities {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

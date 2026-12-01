@@ -4,6 +4,8 @@ import { ArrowRight, ChevronLeft, ChevronRight, Clock3 } from "lucide-react";
 import Link from "next/link";
 import { unstable_rethrow, useRouter } from "next/navigation";
 import {
+  Suspense,
+  use,
   useEffect,
   useRef,
   useState,
@@ -45,23 +47,11 @@ const calendarRange = calendarFormat({
   year: "numeric",
 });
 
-export function PatientBooking({
-  patientName,
-  preferredSlot,
-  service,
-  days,
-  wallets,
-  emailMode,
-  resultsHref,
-  policy,
-  savedEmail,
-  defaultEmail,
-  verifiedOnly,
-}: {
+type CheckoutProps = {
   patientName: string;
   preferredSlot?: string;
   service: CheckoutService;
-  days: CheckoutDay[];
+  days: Promise<CheckoutDay[]>;
   wallets: WalletAvailability;
   emailMode: EmailMode | null;
   resultsHref: string;
@@ -69,7 +59,74 @@ export function PatientBooking({
   savedEmail: string | null;
   defaultEmail: boolean;
   verifiedOnly: boolean;
+};
+
+export function PatientBooking(props: CheckoutProps) {
+  const [reviewFee, setReviewFee] = useState<number | null>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const focusStep = useRef(false);
+  const reviewing = reviewFee !== null;
+  const { service } = props;
+  const requested = service.booking_mode === "request";
+  useEffect(() => {
+    if (focusStep.current) {
+      heading.current?.focus();
+      focusStep.current = false;
+    }
+  }, [reviewing]);
+  function changeStep(fee: number | null) {
+    focusStep.current = true;
+    setReviewFee(fee);
+  }
+  return (
+    <>
+      <CheckoutHeading service={service} reviewing={reviewing} headingRef={heading} />
+      {requested && (
+        <div className="request-checkout-note">
+          <Clock3 size={21} aria-hidden="true" />
+          <div>
+            <strong>Practitioner approval required</strong>
+            <p>
+              When you send a request, we’ll hold the time for up to{" "}
+              {reviewWindow(service.request_hours ?? 24)}, or until the visit
+              starts. Check My appointments for the decision before travelling.
+            </p>
+          </div>
+        </div>
+      )}
+      <Suspense fallback={
+        <div className="dd-checkout-grid dd-loading-booking">
+          <section className="dd-book-fields" aria-label="Appointment details">
+            <CheckoutServiceSummary service={service} />
+            <p role="status">Getting available times…</p>
+          </section>
+        </div>
+      }>
+        <BookingFields {...props} reviewFee={reviewFee} changeStep={changeStep} />
+      </Suspense>
+    </>
+  );
+}
+
+function BookingFields({
+  patientName,
+  preferredSlot,
+  service,
+  days: pendingDays,
+  reviewFee,
+  changeStep,
+  wallets,
+  emailMode,
+  resultsHref,
+  policy,
+  savedEmail,
+  defaultEmail,
+  verifiedOnly,
+}: CheckoutProps & {
+  reviewFee: number | null;
+  changeStep: (fee: number | null) => void;
 }) {
+  const days = use(pendingDays);
   const openingDay = preferredSlot && days.find(day => day.slots.some(slot => slot.id === preferredSlot && slot.state === "open"));
   const firstOpenDay = days.find((day) => day.slots.some((slot) => slot.state === "open"));
   const [chosenDay, setChosenDay] = useState(
@@ -97,7 +154,6 @@ export function PatientBooking({
   } | null>(null);
   const [uncertain, setUncertain] = useState(false);
   const [error, setError] = useState("");
-  const [reviewFee, setReviewFee] = useState<number | null>(null);
   const reviewing = reviewFee !== null;
   const changedTerms =
     reviewing &&
@@ -106,17 +162,8 @@ export function PatientBooking({
       reviewIntent?.bookingPolicy !== bookingPolicy ||
       reviewIntent?.service.name !== service.visit ||
       reviewIntent?.service.minutes !== service.minutes);
-  const heading = useRef<HTMLHeadingElement>(null);
-  const focusStep = useRef(false);
-  useEffect(() => {
-    if (focusStep.current) {
-      heading.current?.focus();
-      focusStep.current = false;
-    }
-  }, [reviewing]);
   function editDetails() {
-    focusStep.current = true;
-    setReviewFee(null);
+    changeStep(null);
     setReviewIntent(null);
     setUncertain(false);
   }
@@ -170,9 +217,8 @@ export function PatientBooking({
         bookingPolicy,
         service: { name: service.visit, minutes: service.minutes },
       });
-      focusStep.current = true;
       setError("");
-      setReviewFee(service.fee_cents);
+      changeStep(service.fee_cents);
       return;
     }
     const intent = reviewIntent;
@@ -213,21 +259,7 @@ export function PatientBooking({
 
   return (
     <form id="booking" className="dd-book-form" onSubmit={confirm}>
-      <CheckoutHeading service={service} reviewing={reviewing} headingRef={heading} />
       {preferredSlot && !openingDay && <p className="portal-panel" role="status">This opening is no longer available. Choose another time below.</p>}
-      {requested && (
-        <div className="request-checkout-note">
-          <Clock3 size={21} aria-hidden="true" />
-          <div>
-            <strong>Practitioner approval required</strong>
-            <p>
-              When you send a request, we’ll hold the time for up to{" "}
-              {reviewWindow(service.request_hours ?? 24)}, or until the visit
-              starts. Check My appointments for the decision before travelling.
-            </p>
-          </div>
-        </div>
-      )}
       {chosenId && !selection && !error && (
         <p className="dd-book-alert" role="alert">
           This time is no longer available. Choose another time to continue.

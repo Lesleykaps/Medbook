@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { Suspense } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -15,10 +16,10 @@ import {
   SpecialityLinks,
 } from "@/components/booking/clinic-directory";
 import { clinicsFrom, disciplinesFrom } from "@/lib/discovery/catalogue";
-import { discoveryContext, discoveryMetadata } from "@/lib/discovery/context";
+import { discoveryAudience, discoveryContext, discoveryMetadata } from "@/lib/discovery/context";
 
 export async function generateMetadata() {
-  const { actor } = await discoveryContext();
+  const { actor } = await discoveryAudience(false);
   return discoveryMetadata(
     "MedBook Zimbabwe | Find a doctor",
     "Browse clinics and specialities in Zimbabwe, compare consultation fees and choose an available appointment.",
@@ -45,13 +46,58 @@ const bookingSteps = [
   },
 ];
 
+async function homeListings() {
+  const { profiles, scope } = await discoveryContext();
+  const clinics = clinicsFrom(profiles);
+  return {
+    scope,
+    clinics,
+    names: disciplinesFrom(profiles),
+    cities: [...new Set(clinics.map((clinic) => clinic.city))].sort(),
+  };
+}
+
+async function FeaturedClinics({ listings }: { listings: ReturnType<typeof homeListings> }) {
+  const { names, clinics, scope } = await listings;
+  return (
+    <>
+      {names.length > 0 && (
+        <section aria-labelledby="home-specialities">
+          <div className="market-section-title">
+            <h2 id="home-specialities">Browse by speciality</h2>
+            <Link className="market-link" href="/specialties">
+              All specialities <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+          <SpecialityLinks names={names.slice(0, 6)} scope={scope} />
+        </section>
+      )}
+      {clinics.length ? (
+        <section aria-labelledby="home-clinics">
+          <div className="market-section-title">
+            <h2 id="home-clinics">Explore clinics</h2>
+            <Link className="market-link" href="/clinics">
+              All clinics <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+          <ClinicList clinics={clinics.slice(0, 3)} scope={scope} />
+        </section>
+      ) : (
+        <DirectoryEmpty scope={scope} />
+      )}
+    </>
+  );
+}
+
+const heroSizes = "(max-width: 750px) calc(100vw - 2rem), (max-width: 1280px) 46vw, 590px";
+const heroSources = "/clinic-editorial-small.webp 800w, /clinic-editorial.webp 1774w";
+
 export default async function HomePage() {
-  const { actor, profiles, scope, review } = await discoveryContext();
-  const clinics = clinicsFrom(profiles),
-    names = disciplinesFrom(profiles);
-  const cities = [...new Set(clinics.map((c) => c.city))].sort();
+  const { actor, scope, review } = await discoveryAudience(false);
+  const listings = homeListings();
   return (
     <PatientFrame actor={actor} section="Home" review={review}>
+      <link rel="preload" as="image" imageSrcSet={heroSources} imageSizes={heroSizes} fetchPriority="high" />
       <div className="market-page">
         <header className="market-hero">
           <div className="market-wrap market-hero-grid">
@@ -72,8 +118,8 @@ export default async function HomePage() {
               <picture>
                 <source
                   type="image/webp"
-                  srcSet="/clinic-editorial-small.webp 800w, /clinic-editorial.webp 1774w"
-                  sizes="(max-width: 750px) calc(100vw - 2rem), (max-width: 1280px) 46vw, 590px"
+                  srcSet={heroSources}
+                  sizes={heroSizes}
                 />
                 <Image
                   src="/clinic-editorial.webp"
@@ -85,34 +131,13 @@ export default async function HomePage() {
                 />
               </picture>
             </div>
-            <DirectorySearch cities={cities} scope={scope} />
+            <DirectorySearch cities={listings.then((data) => data.cities)} scope={scope} />
           </div>
         </header>
         <div className="market-wrap market-sections">
-          {names.length > 0 && (
-            <section aria-labelledby="home-specialities">
-              <div className="market-section-title">
-                <h2 id="home-specialities">Browse by speciality</h2>
-                <Link className="market-link" href="/specialties">
-                  All specialities <ArrowRight size={16} aria-hidden="true" />
-                </Link>
-              </div>
-              <SpecialityLinks names={names.slice(0, 6)} scope={scope} />
-            </section>
-          )}
-          {clinics.length ? (
-            <section aria-labelledby="home-clinics">
-              <div className="market-section-title">
-                <h2 id="home-clinics">Explore clinics</h2>
-                <Link className="market-link" href="/clinics">
-                  All clinics <ArrowRight size={16} aria-hidden="true" />
-                </Link>
-              </div>
-              <ClinicList clinics={clinics.slice(0, 3)} scope={scope} />
-            </section>
-          ) : (
-            <DirectoryEmpty scope={scope} />
-          )}
+          <Suspense fallback={<p className="market-pending-listings" role="status">Loading clinics and specialities…</p>}>
+            <FeaturedClinics listings={listings} />
+          </Suspense>
           <section className="market-how" aria-labelledby="home-how">
             <h2 id="home-how">How booking works</h2>
             <ol>

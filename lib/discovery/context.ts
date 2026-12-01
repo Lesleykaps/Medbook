@@ -34,21 +34,18 @@ export async function discoveryMetadata(
   };
 }
 
-export const discoveryContext = cache(async (alwaysPublic = false) => {
+export const discoveryAudience = cache(async (alwaysPublic: boolean) => {
   const actor = await sessionActor();
   if (actor) checkRole(actor, "patient");
   if (actor && !alwaysPublic)
-    return {
-      actor,
-      scope: "workspace" as const,
-      review: actor.demo,
-      profiles: await directoryFor(actor),
-    };
-  const { mode, profiles } = await publicListings();
-  return {
-    actor,
-    scope: "public" as const,
-    review: mode === "review",
-    profiles,
-  };
+    return { actor, scope: "workspace" as const, review: actor.demo };
+  return { actor, scope: "public" as const, review: (await directoryMode()) === "review" };
+});
+
+export const discoveryContext = cache(async (alwaysPublic = false) => {
+  const audience = await discoveryAudience(alwaysPublic);
+  const profiles = audience.actor && audience.scope === "workspace"
+    ? await directoryFor(audience.actor)
+    : (await publicListings()).profiles;
+  return { ...audience, profiles };
 });

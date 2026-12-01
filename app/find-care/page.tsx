@@ -4,7 +4,7 @@ import {
   searchFields,
   type SearchParams,
 } from "@/lib/booking/search";
-import { discoveryContext, discoveryMetadata } from "@/lib/discovery/context";
+import { discoveryAudience, discoveryMetadata, publicListings } from "@/lib/discovery/context";
 import "../doctors/doctors.css";
 
 export async function generateMetadata({
@@ -13,7 +13,7 @@ export async function generateMetadata({
   searchParams: Promise<SearchParams>;
 }) {
   const [{ profiles }, query] = await Promise.all([
-    discoveryContext(true),
+    publicListings(),
     searchParams,
   ]);
   return discoveryMetadata(
@@ -30,12 +30,13 @@ export default async function FindCarePage({
   searchParams: Promise<SearchParams>;
 }) {
   const [context, params] = await Promise.all([
-    discoveryContext(true),
+    discoveryAudience(true),
     searchParams,
   ]);
   return (
     <DoctorResults
       {...context}
+      profiles={publicListings().then((listing) => listing.profiles)}
       fields={searchFields(params)}
       requestedPage={directoryPage(params.page)}
     />

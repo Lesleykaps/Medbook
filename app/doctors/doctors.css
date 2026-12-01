@@ -580,6 +580,11 @@
 .dd-loading-booking {
   min-block-size: 75vh;
 }
+.dd-loading-results {
+  min-block-size: 70vh;
+  padding-block: 2rem;
+  color: var(--text-secondary);
+}
 .dd-step {
   font: 640 0.83rem var(--body);
   color: var(--brand-800);
