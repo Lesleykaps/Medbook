@@ -577,6 +577,9 @@
 .dd-book-head {
   margin: 13px 0 24px;
 }
+.dd-loading-booking {
+  min-block-size: 75vh;
+}
 .dd-step {
   font: 640 0.83rem var(--body);
   color: var(--brand-800);

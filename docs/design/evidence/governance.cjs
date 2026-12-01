@@ -224,8 +224,19 @@ async function mobileSample(browser, state, screen, route, base = origin) {
       uploadThroughput: 93750,
     });
     await client.send("Emulation.setCPUThrottlingRate", { rate: 4 });
-    await page.addInitScript(() => {
+    await page.addInitScript((checkout) => {
       window.governanceMetrics = { lcp: 0, cls: 0 };
+      if (checkout) {
+        const observer = new MutationObserver(() => {
+          const option = document.querySelector('input[name="time"]:enabled');
+          if (!option || option.closest("[hidden]")) return;
+          observer.disconnect();
+          requestAnimationFrame(() => {
+            window.governanceMetrics.availableTimesRenderedMs = Math.round(performance.now());
+          });
+        });
+        observer.observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
+      }
       new PerformanceObserver((list) => {
         for (const entry of list.getEntries()) {
           window.governanceMetrics.lcp = entry.startTime;
@@ -253,7 +264,7 @@ async function mobileSample(browser, state, screen, route, base = origin) {
           );
         }
       }).observe({ type: "layout-shift", buffered: true });
-    });
+    }, /checkout/i.test(screen));
     const scripts = [];
     page.on("response", (res) => {
       if (new URL(res.url()).pathname.endsWith(".js")) {

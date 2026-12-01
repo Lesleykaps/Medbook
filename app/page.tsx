@@ -69,14 +69,21 @@ export default async function HomePage() {
               </p>
             </div>
             <div className="market-hero-photo">
-              <Image
-                src="/clinic-editorial.webp"
-                alt="A doctor and patient in conversation at a clinic"
-                fill
-                priority
-                unoptimized
-                sizes="(min-width: 830px) 48vw, 100vw"
-              />
+              <picture>
+                <source
+                  type="image/webp"
+                  srcSet="/clinic-editorial-small.webp 800w, /clinic-editorial.webp 1774w"
+                  sizes="(max-width: 750px) calc(100vw - 2rem), (max-width: 1280px) 46vw, 590px"
+                />
+                <Image
+                  src="/clinic-editorial.webp"
+                  alt="A doctor and patient in conversation at a clinic"
+                  fill
+                  loading="eager"
+                  fetchPriority="high"
+                  unoptimized
+                />
+              </picture>
             </div>
             <DirectorySearch cities={cities} scope={scope} />
           </div>

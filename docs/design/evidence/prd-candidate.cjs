@@ -173,6 +173,36 @@ test(
     await check(patient, "permissions");
     await open(admin, base, "/access/security");
     await check(admin, "staff-security");
+    await open(admin, base, "/practice/calendar");
+    await admin.getByText("Share booking links", { exact: true }).click();
+    const sharedUrl = await admin.getByRole("textbox", { name: /^Booking link for/ }).inputValue();
+    assert.equal(sharedUrl, base + clinic.path);
+    const qrPath = await admin.getByRole("link", { name: /^Download booking QR code/ }).getAttribute("href");
+    await check(admin, "share-booking");
+    const qr = await guest.request.get(base + qrPath);
+    assert.equal(qr.status(), 200);
+    assert.match(qr.headers()["content-disposition"], /^attachment;/);
+    await guest.addScriptTag({ path: require.resolve("jsqr") });
+    const decoded = await guest.evaluate(async (svg) => {
+      const image = new Image();
+      image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+      await image.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const context = canvas.getContext("2d");
+      context.drawImage(image, 0, 0);
+      const bitmap = context.getImageData(0, 0, image.width, image.height);
+      return window.jsQR(bitmap.data, bitmap.width, bitmap.height)?.data;
+    }, await qr.text());
+    assert.equal(decoded, sharedUrl);
+    const booking = await guest.request.get(sharedUrl, { maxRedirects: 0 });
+    assert.equal(new URL(booking.headers().location, base).searchParams.get("next"), clinic.path);
+    await transaction((c) => c.query("UPDATE provider_publications SET withdrawn_at=now() WHERE workspace_id=$1", [clinic.workspace]));
+    assert.equal((await guest.request.get(base + qrPath)).status(), 404);
+    assert.equal((await guest.request.get(sharedUrl)).status(), 404);
+    await open(admin, base, "/practice/calendar");
+    assert.equal(await admin.getByText("Share booking links", { exact: true }).count(), 0);
     // Never capture an enrollment key, recovery code, cookie or real recipient.
     for (const [screen, result] of Object.entries(audit.screens)) {
       assert.equal(result.overflow, 0, screen + " reflow");
@@ -183,6 +213,7 @@ test(
     await writeResult("verification", {
       ...audit,
       appointmentReferenceShared: true,
+      bookingQrDecodedAndWithdrawalVerified: true,
       checkedAt: new Date().toISOString(),
     });
   },

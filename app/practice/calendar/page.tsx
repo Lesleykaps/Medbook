@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { headers } from "next/headers";
 import { Fragment } from "react";
 import {
   CalendarDays,
@@ -25,6 +26,9 @@ import {
   type DiaryEvent,
 } from "@/lib/practice/diary";
 import { Notice } from "@/components/ui/foundations";
+import { directoryMode } from "@/lib/discovery/context";
+import { bookingShareOrigin, publicBookingLinks } from "@/lib/discovery/booking-links";
+import { practiceBookingLinks } from "@/lib/practice/booking-links";
 
 export const metadata = { title: "Practice calendar | MedBook Pro" };
 const dateText = (day: string, options: Intl.DateTimeFormatOptions) =>
@@ -150,6 +154,9 @@ export default async function CalendarPage({
   }
   const { branch, branches, view, day, events, offerings, person, period } =
     data;
+  const mode = await directoryMode();
+  const origin = bookingShareOrigin(mode, (await headers()).get("host"));
+  const shareable = origin ? await practiceBookingLinks(actor, branch.id, person, mode) : [];
   const people = [
     ...new Map(offerings.map((o) => [o.person, o.name])).entries(),
   ];
@@ -385,6 +392,29 @@ export default async function CalendarPage({
           )}
         </div>
       </section>
+      {origin && shareable.length > 0 && (
+        <details className="practice-panel practice-booking-links">
+          <summary>Share booking links</summary>
+          <p>Copy a booking link or print its QR code for patients.</p>
+          <ul className="practice-list">
+            {shareable.map((entry) => {
+              const link = publicBookingLinks(origin, entry.clinic_key, entry.slug);
+              return (
+                <li className="practice-row" key={entry.slug}>
+                  <label>
+                    {entry.doctor} · {entry.service}
+                    <input readOnly value={link.booking} aria-label={"Booking link for " + entry.doctor + ", " + entry.service} />
+                  </label>
+                  {link.download && (
+                    <a className="practice-control" href={link.download} download
+                      aria-label={"Download booking QR code for " + entry.doctor + ", " + entry.service}>Download QR code</a>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </details>
+      )}
     </div>
   );
 }

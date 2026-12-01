@@ -254,6 +254,9 @@ a.practice-event:hover, .practice-event a:hover { text-decoration: underline; }
 .practice-row time { font-weight: 650; }
 .practice-row > :is(div,span) { min-width: 0; }
 .practice-row > div:has(strong) { flex: 1 1 10rem; }
+.practice-booking-links { margin-block-start: var(--practice-gap); }
+.practice-booking-links > p { margin-block: .75rem; }
+.practice-booking-links .practice-row label { flex: 1 1 16rem; }
 .practice-row > div :is(strong,small) { display: block; }
 a.practice-row { text-decoration: none; }
 a.practice-row:hover { background: var(--brand-50); }

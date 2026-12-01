@@ -176,7 +176,17 @@ async function main() {
               ),
           );
           const lab = await page.evaluate(() => window.releaseLab);
+          let hero;
+          if (item === scenarios[0]) {
+            hero = await page.locator(".market-hero-photo img").evaluate((image) => ({
+              file: new URL(image.currentSrc).pathname,
+              bytes: performance.getEntriesByName(image.currentSrc).at(-1)?.encodedBodySize,
+            }));
+            assert.equal(hero.file, "/clinic-editorial-small.webp");
+            assert.ok(hero.bytes > 0 && hero.bytes <= 180000);
+          }
           runs.push({
+            ...(hero ? { hero } : {}),
             lcpMs: lab.lcp,
             cls: Number(lab.cls.toFixed(4)),
             longestObservedInteractionMs: lab.interactions.length
@@ -199,12 +209,10 @@ async function main() {
         peakGzipJsBytes: upper("gzipJsBytes"),
       });
     }
+    const output = process.env.MEDBOOK_QA_OUTPUT || path.join(__dirname, provider ? "provider-onboarding" : "release");
+    await fs.mkdir(output, { recursive: true });
     await fs.writeFile(
-      path.join(
-        __dirname,
-        provider ? "provider-onboarding" : "release",
-        "mobile.json",
-      ),
+      path.join(output, "mobile.json"),
       JSON.stringify(report, null, 2) + "\n",
     );
     console.log(

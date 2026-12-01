@@ -31,6 +31,7 @@ import {
   type WalletAvailability,
 } from "@/lib/booking/types";
 import { TestOutcome } from "./wallet-test-outcome";
+import { CheckoutHeading, CheckoutServiceSummary } from "./checkout-heading";
 
 const datesPerPage = 5;
 const calendarFormat = (options: Intl.DateTimeFormatOptions) =>
@@ -212,22 +213,7 @@ export function PatientBooking({
 
   return (
     <form id="booking" className="dd-book-form" onSubmit={confirm}>
-      <header className="dd-book-head">
-        <p className="dd-step">Step {reviewing ? "2" : "1"} of 2</p>
-        <h1 ref={heading} tabIndex={-1}>
-          {reviewing
-            ? requested
-              ? "Review your request"
-              : "Review your appointment"
-            : requested
-              ? "Request an appointment"
-              : "Book an appointment"}
-        </h1>
-        <p>
-          {service.doctor} <span aria-hidden="true">·</span> {service.clinic},{" "}
-          {service.city}
-        </p>
-      </header>
+      <CheckoutHeading service={service} reviewing={reviewing} headingRef={heading} />
       {preferredSlot && !openingDay && <p className="portal-panel" role="status">This opening is no longer available. Choose another time below.</p>}
       {requested && (
         <div className="request-checkout-note">
@@ -260,12 +246,7 @@ export function PatientBooking({
       <div className="dd-checkout-grid">
         {!reviewing && (
           <section className="dd-book-fields" aria-label="Appointment details">
-            <div className="dd-book-service">
-              <strong>{service.visit}</strong>
-              <span>
-                {service.minutes} minutes · {money(service.fee_cents)}
-              </span>
-            </div>
+            <CheckoutServiceSummary service={service} />
             {firstOpenDay ? (
               <>
                 <fieldset className="pf-fieldset" disabled={pending}>

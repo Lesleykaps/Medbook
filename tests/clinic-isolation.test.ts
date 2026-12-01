@@ -23,6 +23,7 @@ import {
 } from "../lib/booking/patient-clinics";
 import { actorFor, book, slotsFor, visitsFor } from "../lib/booking/store";
 import { dailyExport } from "../lib/practice/diary";
+import { practiceBookingLinks } from "../lib/practice/booking-links";
 import { invoiceDocument } from "../lib/billing/read";
 import { runBookingJobs } from "../scripts/booking-worker.mjs";
 import { registrationClinic } from "./fixtures/registration-clinic";
@@ -141,6 +142,8 @@ test("clinic isolation on the actual non-owner PostgreSQL login", async (t) => {
           );
           const actor = (await actorFor(token))!;
           await withClinicSession(token, async () => {
+            const links = await practiceBookingLinks(actor, "pilot-clinic", "", "review");
+            assert.deepEqual(links.map((row) => "/clinics/" + row.clinic_key + "/" + row.slug + "/book"), [clinic.path]);
             await transaction(async (c) => {
               const identity = (
                 await c.query(

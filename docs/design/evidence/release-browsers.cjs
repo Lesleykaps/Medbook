@@ -14,7 +14,7 @@ const {
   operatorSignIn,
   runtimeErrors,
 } = require("./governance-browser.cjs");
-const out = path.join(__dirname, "release");
+const out = process.env.MEDBOOK_QA_OUTPUT || path.join(__dirname, "release");
 const readFixture = async (name) =>
   JSON.parse(
     await fs.readFile(path.join(review, name + "-accounts.json"), "utf8"),
@@ -127,6 +127,7 @@ async function guestJourney(engine, options, deviceOptions, name) {
   }
 }
 async function main() {
+  await fs.mkdir(out, { recursive: true });
   const [practice, fictional, operators] = await Promise.all(
     ["practice", "fictional", "platform"].map(readFixture),
   );
