@@ -1,0 +1,158 @@
+{
+  "observedAt": "2026-11-30T16:42:12.631Z",
+  "environment": "Disposable loopback PostgreSQL and Chromium; fictional clinic, people and documents",
+  "timeBoundaries": "Only the disposable auditor session and provider expiry were positioned around the real clock.",
+  "affectedExistingVisits": 1,
+  "usablePublicSlotsDuringSuspension": 0,
+  "decisions": [
+    {
+      "kind": "facility",
+      "action": "draft_saved",
+      "reason": "practice_submission"
+    },
+    {
+      "kind": "facility",
+      "action": "submitted",
+      "reason": "practice_submission"
+    },
+    {
+      "kind": "facility",
+      "action": "claim",
+      "reason": "assigned_review"
+    },
+    {
+      "kind": "facility",
+      "action": "approve",
+      "reason": "registry_confirmed"
+    },
+    {
+      "kind": "provider",
+      "action": "submitted",
+      "reason": "practice_submission"
+    },
+    {
+      "kind": "provider",
+      "action": "claim",
+      "reason": "assigned_review"
+    },
+    {
+      "kind": "provider",
+      "action": "request_information",
+      "reason": "missing_record"
+    },
+    {
+      "kind": "provider",
+      "action": "resubmitted",
+      "reason": "practice_submission"
+    },
+    {
+      "kind": "provider",
+      "action": "claim",
+      "reason": "assigned_review"
+    },
+    {
+      "kind": "provider",
+      "action": "approve",
+      "reason": "registry_confirmed"
+    },
+    {
+      "kind": "provider",
+      "action": "suspend",
+      "reason": "registration_on_hold"
+    },
+    {
+      "kind": "provider",
+      "action": "reinstate",
+      "reason": "registry_restored"
+    }
+  ],
+  "authorizedEvents": [
+    {
+      "action": "audit.exported",
+      "count": 1
+    },
+    {
+      "action": "content.published",
+      "count": 1
+    },
+    {
+      "action": "content.submitted",
+      "count": 1
+    },
+    {
+      "action": "finance.reconciled",
+      "count": 1
+    },
+    {
+      "action": "operator.provisioned",
+      "count": 7
+    },
+    {
+      "action": "security.revoke.verification",
+      "count": 1
+    },
+    {
+      "action": "support.claim",
+      "count": 1
+    },
+    {
+      "action": "support.escalate",
+      "count": 1
+    },
+    {
+      "action": "support.opened",
+      "count": 1
+    },
+    {
+      "action": "support.resolve",
+      "count": 1
+    },
+    {
+      "action": "verification.approve",
+      "count": 2
+    },
+    {
+      "action": "verification.case_read",
+      "count": 22
+    },
+    {
+      "action": "verification.claim",
+      "count": 3
+    },
+    {
+      "action": "verification.evidence_read",
+      "count": 4
+    },
+    {
+      "action": "verification.evidence_ticket",
+      "count": 4
+    },
+    {
+      "action": "verification.reinstate",
+      "count": 1
+    },
+    {
+      "action": "verification.request_information",
+      "count": 1
+    },
+    {
+      "action": "verification.suspend",
+      "count": 1
+    }
+  ],
+  "checks": [
+    "The practice and its clinician were absent from the public directory. A password-only operator could not enter the review queue.",
+    "An unsupported fictional text extract was rejected at submission. The rejected file and provider case were both absent from storage.",
+    "The reviewer requested more information on the provider registration. The practice amended and resubmitted the same case for independent review.",
+    "The clinic saved an incomplete facility draft, resumed it and submitted two fictional text extracts. The assigned officer claimed, opened and checked both cases; each signed evidence link allowed one authorized read. The clinician appeared publicly only after both approvals.",
+    "Clinic authentication, a support-only operator and a reviewer assigned to another practice could not open the registration evidence.",
+    "Suspending the provider removed the public profile and bookable availability. The owner saw the affected appointment. The patient saw a clinic follow-up notice, the existing confirmed visit, its payment status and its cancellation control.",
+    "Reinstatement with a fresh registry check restored the listing.",
+    "An operations user drafted clinic arrival information. A second assigned operator approved it before it appeared on the public clinic page.",
+    "The previous clinic finance sign-in led to the operator challenge. The independently assigned finance operator verified the fictional USD 60.00 statement, and the owner opened the resulting subscription receipt.",
+    "A fictional patient reported a complaint about care. A scoped support operator claimed, escalated and resolved it by referral to the clinic. The patient saw the outcome; the operator's queue contained no patient name or appointment reference.",
+    "The auditor's session needed a fresh identity check before export. One unused recovery code completed that check. The filtered file contained no patient identity or appointment reference, and its export added one event.",
+    "Moving this disposable credential past its expiry removed its public profile without waiting for a worker. It appeared in the expired queue and the patient saw the existing visit follow-up notice.",
+    "A security operator removed the reviewer's verification role with a reason. The next case read on the formerly active reviewer session required sign-in."
+  ]
+}

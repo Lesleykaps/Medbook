@@ -1,0 +1,340 @@
+{
+  "sample": {
+    "reference": "MB-C2EA85D4816D",
+    "at": "2026-12-01T07:00:00.000Z",
+    "branch": "ridgeway"
+  },
+  "date": "2026-12-01",
+  "checks": [
+    "The same Ridgeway appointment linked to the clinic receipt on the day, week, month and agenda views. Week and month use an agenda on phones.",
+    "Tab and Enter switched calendar views and opened the selected appointment in the existing clinic register.",
+    "The branch policy disclosure opened with Enter and Tab moved focus to its first field.",
+    "The practitioner opened the linked doctor receipt, switched to their Ridgeway service and could review its special hours and bookable times.",
+    "Ridgeway reception opened its own appointment. A Milton Park diary request showed the access notice and a staff-management request returned to reception.",
+    "Signed-out staff routes required sign-in, and the fictional patient's account was returned to its own workspace.",
+    "Firefox opened the signed-in calendar and its scoped reception receipt.",
+    "iPhone WebKit opened the signed-in calendar and its scoped reception receipt."
+  ],
+  "screens": {
+    "calendar-week-320": {
+      "overflow": 0,
+      "chronological": true,
+      "violations": [],
+      "small": [],
+      "grid": false,
+      "mobileAgenda": true
+    },
+    "calendar-week-390": {
+      "overflow": 0,
+      "chronological": true,
+      "violations": [],
+      "small": [],
+      "grid": false,
+      "mobileAgenda": true
+    },
+    "calendar-week-768": {
+      "overflow": 0,
+      "chronological": true,
+      "violations": [],
+      "small": [],
+      "grid": true,
+      "mobileAgenda": false
+    },
+    "calendar-week-1440": {
+      "overflow": 0,
+      "chronological": true,
+      "violations": [],
+      "small": [],
+      "grid": true,
+      "mobileAgenda": false
+    },
+    "calendar-week-1920": {
+      "overflow": 0,
+      "chronological": true,
+      "violations": [],
+      "small": [],
+      "grid": true,
+      "mobileAgenda": false
+    },
+    "calendar-month-320": {
+      "overflow": 0,
+      "chronological": true,
+      "violations": [],
+      "small": [],
+      "grid": false,
+      "mobileAgenda": true
+    },
+    "calendar-month-390": {
+      "overflow": 0,
+      "chronological": true,
+      "violations": [],
+      "small": [],
+      "grid": false,
+      "mobileAgenda": true
+    },
+    "calendar-month-768": {
+      "overflow": 0,
+      "chronological": true,
+      "violations": [],
+      "small": [],
+      "grid": true,
+      "mobileAgenda": false
+    },
+    "calendar-month-1440": {
+      "overflow": 0,
+      "chronological": true,
+      "violations": [],
+      "small": [],
+      "grid": true,
+      "mobileAgenda": false
+    },
+    "calendar-month-1920": {
+      "overflow": 0,
+      "chronological": true,
+      "violations": [],
+      "small": [],
+      "grid": true,
+      "mobileAgenda": false
+    },
+    "calendar-day-320": {
+      "overflow": 0,
+      "chronological": true,
+      "violations": [],
+      "small": [],
+      "grid": false,
+      "mobileAgenda": false
+    },
+    "calendar-day-390": {
+      "overflow": 0,
+      "chronological": true,
+      "violations": [],
+      "small": [],
+      "grid": false,
+      "mobileAgenda": false
+    },
+    "calendar-day-768": {
+      "overflow": 0,
+      "chronological": true,
+      "violations": [],
+      "small": [],
+      "grid": false,
+      "mobileAgenda": false
+    },
+    "calendar-day-1440": {
+      "overflow": 0,
+      "chronological": true,
+      "violations": [],
+      "small": [],
+      "grid": false,
+      "mobileAgenda": false
+    },
+    "calendar-day-1920": {
+      "overflow": 0,
+      "chronological": true,
+      "violations": [],
+      "small": [],
+      "grid": false,
+      "mobileAgenda": false
+    },
+    "calendar-agenda-320": {
+      "overflow": 0,
+      "chronological": true,
+      "violations": [],
+      "small": [],
+      "grid": false,
+      "mobileAgenda": false
+    },
+    "calendar-agenda-390": {
+      "overflow": 0,
+      "chronological": true,
+      "violations": [],
+      "small": [],
+      "grid": false,
+      "mobileAgenda": false
+    },
+    "calendar-agenda-768": {
+      "overflow": 0,
+      "chronological": true,
+      "violations": [],
+      "small": [],
+      "grid": false,
+      "mobileAgenda": false
+    },
+    "calendar-agenda-1440": {
+      "overflow": 0,
+      "chronological": true,
+      "violations": [],
+      "small": [],
+      "grid": false,
+      "mobileAgenda": false
+    },
+    "calendar-agenda-1920": {
+      "overflow": 0,
+      "chronological": true,
+      "violations": [],
+      "small": [],
+      "grid": false,
+      "mobileAgenda": false
+    },
+    "staff-320": {
+      "overflow": 0,
+      "chronological": true,
+      "violations": [],
+      "small": [],
+      "grid": false,
+      "mobileAgenda": false
+    },
+    "staff-390": {
+      "overflow": 0,
+      "chronological": true,
+      "violations": [],
+      "small": [],
+      "grid": false,
+      "mobileAgenda": false
+    },
+    "staff-768": {
+      "overflow": 0,
+      "chronological": true,
+      "violations": [],
+      "small": [],
+      "grid": false,
+      "mobileAgenda": false
+    },
+    "staff-1440": {
+      "overflow": 0,
+      "chronological": true,
+      "violations": [],
+      "small": [],
+      "grid": false,
+      "mobileAgenda": false
+    },
+    "staff-1920": {
+      "overflow": 0,
+      "chronological": true,
+      "violations": [],
+      "small": [],
+      "grid": false,
+      "mobileAgenda": false
+    },
+    "settings-320": {
+      "overflow": 0,
+      "chronological": true,
+      "violations": [],
+      "small": [],
+      "grid": false,
+      "mobileAgenda": false
+    },
+    "settings-390": {
+      "overflow": 0,
+      "chronological": true,
+      "violations": [],
+      "small": [],
+      "grid": false,
+      "mobileAgenda": false
+    },
+    "settings-768": {
+      "overflow": 0,
+      "chronological": true,
+      "violations": [],
+      "small": [],
+      "grid": false,
+      "mobileAgenda": false
+    },
+    "settings-1440": {
+      "overflow": 0,
+      "chronological": true,
+      "violations": [],
+      "small": [],
+      "grid": false,
+      "mobileAgenda": false
+    },
+    "settings-1920": {
+      "overflow": 0,
+      "chronological": true,
+      "violations": [],
+      "small": [],
+      "grid": false,
+      "mobileAgenda": false
+    },
+    "doctor-special-hours-320": {
+      "overflow": 0,
+      "chronological": true,
+      "violations": [],
+      "small": [],
+      "grid": false,
+      "mobileAgenda": false
+    },
+    "doctor-special-hours-390": {
+      "overflow": 0,
+      "chronological": true,
+      "violations": [],
+      "small": [],
+      "grid": false,
+      "mobileAgenda": false
+    },
+    "doctor-special-hours-768": {
+      "overflow": 0,
+      "chronological": true,
+      "violations": [],
+      "small": [],
+      "grid": false,
+      "mobileAgenda": false
+    },
+    "doctor-special-hours-1440": {
+      "overflow": 0,
+      "chronological": true,
+      "violations": [],
+      "small": [],
+      "grid": false,
+      "mobileAgenda": false
+    },
+    "doctor-special-hours-1920": {
+      "overflow": 0,
+      "chronological": true,
+      "violations": [],
+      "small": [],
+      "grid": false,
+      "mobileAgenda": false
+    },
+    "reception-calendar-320": {
+      "overflow": 0,
+      "chronological": true,
+      "violations": [],
+      "small": [],
+      "grid": false,
+      "mobileAgenda": false
+    },
+    "reception-calendar-390": {
+      "overflow": 0,
+      "chronological": true,
+      "violations": [],
+      "small": [],
+      "grid": false,
+      "mobileAgenda": false
+    },
+    "reception-calendar-768": {
+      "overflow": 0,
+      "chronological": true,
+      "violations": [],
+      "small": [],
+      "grid": false,
+      "mobileAgenda": false
+    },
+    "reception-calendar-1440": {
+      "overflow": 0,
+      "chronological": true,
+      "violations": [],
+      "small": [],
+      "grid": false,
+      "mobileAgenda": false
+    },
+    "reception-calendar-1920": {
+      "overflow": 0,
+      "chronological": true,
+      "violations": [],
+      "small": [],
+      "grid": false,
+      "mobileAgenda": false
+    }
+  }
+}

@@ -1,0 +1,244 @@
+{
+  "completedAt": "2026-11-30T18:23:36.259Z",
+  "scope": "Local optimized build and disposable or dated loopback PostgreSQL. All records and users are fictional.",
+  "buildId": "q7QBCJgjZnHiEDqqKF4qS",
+  "node": "v24.19.0",
+  "clinicWalkthrough": {
+    "checkedAt": "2026-11-30T18:20:06.047Z",
+    "firstVerifiedAt": "2026-11-30T18:05:11.634Z",
+    "completedChecks": 4,
+    "reusedTechnicalVisit": true,
+    "fixture": "Fictional technical rehearsal only",
+    "sessionDay": "2026-11-30",
+    "reference": "MB-B17F040C26AA",
+    "branch": "Milton Park Medical Rooms",
+    "practitioner": "Dr. Nyasha Gondo",
+    "visitAt": "2026-11-30T18:30:00.000Z",
+    "fee": {
+      "cents": 3500,
+      "currency": "USD",
+      "method": "clinic",
+      "status": "due"
+    },
+    "observedStates": [
+      "confirmed",
+      "checked_in",
+      "completed"
+    ],
+    "statesCheckedThisRun": [
+      "completed"
+    ],
+    "finalState": "completed",
+    "rolesChecked": [
+      "patient",
+      "reception",
+      "doctor",
+      "owner"
+    ],
+    "verifiedPatientCards": 5,
+    "participantDiariesOpened": 5,
+    "participantBookingsAtStart": 0,
+    "participantBookingsAtEnd": 0,
+    "practiceReceiptReadable": true,
+    "reviewerCaseReadable": true,
+    "sameDayAttendance": true,
+    "payments": 1,
+    "confirmations": 1
+  },
+  "sameDayRestart": {
+    "checked": true,
+    "itemGroups": [
+      "Role cards and passwords",
+      "Original booking reference, status, time and fee",
+      "Calendar revisions",
+      "Participant diary counts"
+    ],
+    "verifiedAfterRestart": [
+      "Patient appointment list and detail",
+      "Reception queue and detail",
+      "Practitioner date and patient row",
+      "Owner day calendar and appointment details",
+      "Practice subscription receipt",
+      "Credential reviewer case"
+    ]
+  },
+  "regressions": {
+    "distinctTestsPassed": 88,
+    "suites": {
+      "databaseAndApplication": 80,
+      "publicHomepage": 1,
+      "discoveryAndPatientRoutes": 2,
+      "practice": 1,
+      "billing": 1,
+      "platform": 1,
+      "loadAndRestore": 1,
+      "taggedPilotUpgrade": 1
+    }
+  },
+  "responseComparison": {
+    "method": "Six signed-in patients in three practices. Each run has 90 full HTTP reads per route and 24 booking POSTs in four waves. Times are local p95 or explicitly marked. The POST metric ends when the response finishes and the browser also verifies the rendered receipt. Variable timings do not establish a general speedup.",
+    "earlierReleaseCandidate": {
+      "observedAt": "2026-11-30T17:35:08.301Z",
+      "bookingPost": {
+        "samples": 24,
+        "medianMs": 372,
+        "p95Ms": 1171,
+        "maxMs": 1266
+      }
+    },
+    "originalCheckoutRepeat": {
+      "observedAt": "2026-11-30T17:50:41.747Z",
+      "reads": {
+        "/doctors": {
+          "samples": 90,
+          "medianMs": 93,
+          "p95Ms": 144,
+          "maxMs": 222
+        },
+        "/appointments": {
+          "samples": 90,
+          "medianMs": 139,
+          "p95Ms": 166,
+          "maxMs": 236
+        }
+      },
+      "bookingPost": {
+        "samples": 24,
+        "medianMs": 343,
+        "p95Ms": 521,
+        "maxMs": 1070
+      },
+      "bookingResponses": {
+        "minBytes": 50967,
+        "maxBytes": 51132,
+        "minSlotRecords": 336,
+        "maxSlotRecords": 336
+      },
+      "distinctReceipts": true,
+      "droppedAcknowledgementRecovered": true,
+      "visits": 25,
+      "payments": 25,
+      "inAppConfirmations": 25,
+      "restoredToSeparateCluster": true,
+      "restoredAppointments": 25,
+      "restoreThroughRoleLookupMs": 12809,
+      "targets": {
+        "readP95Under500ms": true,
+        "bookingWriteP95Under1000ms": true
+      }
+    },
+    "revisedCheckout": [
+      {
+        "observedAt": "2026-11-30T18:06:27.597Z",
+        "reads": {
+          "/doctors": {
+            "samples": 90,
+            "medianMs": 88,
+            "p95Ms": 170,
+            "maxMs": 229
+          },
+          "/appointments": {
+            "samples": 90,
+            "medianMs": 139,
+            "p95Ms": 177,
+            "maxMs": 268
+          }
+        },
+        "bookingPost": {
+          "samples": 24,
+          "medianMs": 333,
+          "p95Ms": 513,
+          "maxMs": 667
+        },
+        "bookingResponses": {
+          "minBytes": 11938,
+          "maxBytes": 15583,
+          "minSlotRecords": 0,
+          "maxSlotRecords": 0
+        },
+        "distinctReceipts": true,
+        "droppedAcknowledgementRecovered": true,
+        "visits": 25,
+        "payments": 25,
+        "inAppConfirmations": 25,
+        "restoredToSeparateCluster": true,
+        "restoredAppointments": 25,
+        "restoreThroughRoleLookupMs": 13854,
+        "targets": {
+          "readP95Under500ms": true,
+          "bookingWriteP95Under1000ms": true
+        }
+      },
+      {
+        "observedAt": "2026-11-30T18:08:12.164Z",
+        "reads": {
+          "/doctors": {
+            "samples": 90,
+            "medianMs": 93,
+            "p95Ms": 154,
+            "maxMs": 187
+          },
+          "/appointments": {
+            "samples": 90,
+            "medianMs": 146,
+            "p95Ms": 191,
+            "maxMs": 197
+          }
+        },
+        "bookingPost": {
+          "samples": 24,
+          "medianMs": 327,
+          "p95Ms": 755,
+          "maxMs": 952
+        },
+        "bookingResponses": {
+          "minBytes": 11938,
+          "maxBytes": 15583,
+          "minSlotRecords": 0,
+          "maxSlotRecords": 0
+        },
+        "distinctReceipts": true,
+        "droppedAcknowledgementRecovered": true,
+        "visits": 25,
+        "payments": 25,
+        "inAppConfirmations": 25,
+        "restoredToSeparateCluster": true,
+        "restoredAppointments": 25,
+        "restoreThroughRoleLookupMs": 13687,
+        "targets": {
+          "readP95Under500ms": true,
+          "bookingWriteP95Under1000ms": true
+        }
+      }
+    ]
+  },
+  "uiObservation": "Reception displays “Source not recorded” for the patient-initiated reference. Assisted phone entries record their source and receptionist.",
+  "humanObservation": "Awaiting the clinic session, physical devices and assistive technology.",
+  "roleScreens": {
+    "patient": "patient.png",
+    "reception": "reception.png",
+    "practitioner": "doctor.png",
+    "owner": "owner.png"
+  },
+  "freshDatabaseCheck": {
+    "observedAt": "2026-11-30T18:23:36.259Z",
+    "publicReceiptReachedAt": "2026-11-30T18:23:00.988Z",
+    "reference": "MB-EB153311619B",
+    "source": "An independently initialized disposable clinic, dated role cards, guest search, public profile, deep-link sign-in and patient checkout through the optimized build.",
+    "observedStates": [
+      "confirmed",
+      "checked_in",
+      "completed"
+    ],
+    "rolesChecked": [
+      "patient",
+      "reception",
+      "doctor",
+      "owner"
+    ],
+    "participantDiariesOpened": 5,
+    "participantBookingsAtEnd": 0,
+    "payments": 1,
+    "inAppConfirmations": 1
+  }
+}

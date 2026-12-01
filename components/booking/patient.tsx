@@ -5,22 +5,15 @@ import {
   ArrowRight,
   ArrowUpRight,
   CalendarDays,
-  ChevronLeft,
-  ChevronRight,
   Clock3,
   MapPin,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  useTransition,
-  type FormEvent,
-} from "react";
+import { useRef, useState, useTransition, type FormEvent } from "react";
 import { retryPayment, switchView, updateBooking } from "@/app/booking-actions";
+import { withinChangeWindow } from "@/lib/booking/change-policy";
+import { isUpcomingVisit } from "@/lib/booking/patient-fields";
 import { Notice } from "@/components/ui/foundations";
 import { VisitStatus, visitTones } from "./visit-status";
 import { PaymentRefresh } from "@/components/booking/payment-refresh";
@@ -37,422 +30,39 @@ import {
   paymentMethodLabels,
   paymentStatusLabels,
   paymentSummary,
-  testScenarioLabels,
   timeLabel,
-  type Actor,
-  type DoctorProfile,
-  type EmailMode,
-  type PaymentMethod,
-  type Slot,
   type TestScenario,
   type Visit,
   type WalletAvailability,
 } from "@/lib/booking/types";
 
-const datesPerPage = 5;
-const calendarRange = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "Africa/Harare",
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-});
-
-const scenarios: TestScenario[] = [
-  "success",
-  "delayed",
-  "cancelled",
-  "insufficient",
-];
-
-function TestOutcome({
-  value,
-  onChange,
-  disabled,
-}: {
-  value: TestScenario;
-  onChange: (scenario: TestScenario) => void;
-  disabled?: boolean;
-}) {
-  return (
-    <label className="pf-test-outcome">
-      <span>Test outcome</span>
-      <select
-        value={value}
-        onChange={(event) => onChange(event.target.value as TestScenario)}
-        disabled={disabled}
-      >
-        {scenarios.map((scenario) => (
-          <option key={scenario} value={scenario}>
-            {testScenarioLabels[scenario]}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-}
-
-export function PatientBooking({
-  actor,
-  service,
-  slots,
-  wallets,
-  emailMode,
-}: {
-  actor: Actor;
-  service: DoctorProfile;
-  slots: Slot[];
-  wallets: WalletAvailability;
-  emailMode: EmailMode | null;
-}) {
-  const days = useMemo(() => {
-    const grouped = new Map<string, Slot[]>();
-    for (const slot of slots) {
-      const key = dayKey(slot.starts_at);
-      const entry = grouped.get(key);
-      if (entry) entry.push(slot);
-      else grouped.set(key, [slot]);
-    }
-    return grouped;
-  }, [slots]);
-  const dates = [...days.keys()];
-  const firstOpen = slots.find((slot) => slot.state === "open");
-  const [chosenDay, setChosenDay] = useState(
-    firstOpen ? dayKey(firstOpen.starts_at) : dates[0],
-  );
-  const [chosenId, setChosenId] = useState("");
-  const methods: PaymentMethod[] = ["clinic"];
-  if (service.currency === "USD") methods.push(...wallets.methods);
-  const [selectedMethod, setMethod] = useState<PaymentMethod>("clinic");
-  const method = methods.includes(selectedMethod) ? selectedMethod : "clinic";
-  const [scenario, setScenario] = useState<TestScenario>("success");
-  const [emailUpdates, setEmailUpdates] = useState(false);
-  const [email, setEmail] = useState("");
-  const [error, setError] = useState("");
-  const [pending, start] = useTransition();
-  const router = useRouter();
-  useEffect(() => {
-    function refreshTimes() {
-      if (!document.hidden) router.refresh();
-    }
-    const timer = window.setInterval(refreshTimes, 60_000);
-    document.addEventListener("visibilitychange", refreshTimes);
-    return () => {
-      window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", refreshTimes);
-    };
-  }, [router]);
-  const day = days.has(chosenDay) ? chosenDay : dates[0];
-  const visibleSlots = days.get(day) ?? [];
-  const selection = visibleSlots.find(
-    (slot) => slot.id === chosenId && slot.state === "open",
-  );
-  const pageStart =
-    Math.floor(Math.max(0, dates.indexOf(day)) / datesPerPage) * datesPerPage;
-  const visibleDates = dates.slice(pageStart, pageStart + datesPerPage);
-  const hasTimes = visibleSlots.some((slot) => slot.state === "open");
-  const rangeHeading = visibleDates.length
-    ? calendarRange
-        .formatRange(
-          new Date(days.get(visibleDates[0])![0].starts_at),
-          new Date(
-            days.get(visibleDates[visibleDates.length - 1])![0].starts_at,
-          ),
-        )
-        .replace(/\s+/gu, " ")
-    : "";
-
-  function chooseDay(value: string) {
-    setChosenDay(value);
-    setChosenId("");
-    setError("");
-  }
-
-  function confirm(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!selection || pending) return;
-    start(async () => {
-      setError("");
-      try {
-        const result = await updateBooking("book", selection.id, service.slug, {
-          method,
-          scenario,
-          ...(emailUpdates && emailMode ? { email } : {}),
-        });
-        if (result.reference) {
-          router.push(
-            "/appointments?ref=" + encodeURIComponent(result.reference),
-          );
-          return;
-        }
-        setError(
-          result.error ??
-            "We couldn’t verify your booking. Check My appointments before trying again.",
-        );
-        router.refresh();
-      } catch {
-        setError(
-          "We couldn’t verify your booking. Check My appointments before trying again.",
-        );
-      }
-    });
-  }
-
-  return (
-    <form id="booking" className="pf-booking" onSubmit={confirm}>
-      <section className="pf-availability" aria-labelledby="booking-heading">
-        <h2 id="booking-heading">Book an appointment</h2>
-        <p className="pf-subtitle">
-          {service.visit} <span aria-hidden="true">·</span> {service.minutes}{" "}
-          minutes <span aria-hidden="true">·</span> {money(service.fee_cents)}
-        </p>
-        {dates.length > 0 ? (
-          <>
-            <fieldset className="pf-fieldset" disabled={pending}>
-              <legend>Choose a date</legend>
-              <div className="pf-calendar-nav">
-                <span aria-live="polite">{rangeHeading}</span>
-                {dates.length > datesPerPage && (
-                  <div>
-                    <button
-                      type="button"
-                      aria-label="Earlier dates"
-                      disabled={pageStart === 0}
-                      onClick={() => chooseDay(dates[pageStart - datesPerPage])}
-                    >
-                      <ChevronLeft size={17} aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      aria-label="Later dates"
-                      disabled={pageStart + datesPerPage >= dates.length}
-                      onClick={() => chooseDay(dates[pageStart + datesPerPage])}
-                    >
-                      <ChevronRight size={17} aria-hidden="true" />
-                    </button>
-                  </div>
-                )}
-              </div>
-              <div className="pf-date-options">
-                {visibleDates.map((key) => {
-                  const date = days.get(key)![0].starts_at;
-                  return (
-                    <label key={key} className="pf-choice pf-date-option">
-                      <input
-                        type="radio"
-                        name="date"
-                        value={key}
-                        checked={day === key}
-                        onChange={() => chooseDay(key)}
-                        aria-label={key}
-                      />
-                      <span>
-                        <small>{clinicDate(date, { weekday: "short" })}</small>
-                        <strong>{clinicDate(date, { day: "numeric" })}</strong>
-                        <small>{clinicDate(date, { month: "short" })}</small>
-                      </span>
-                    </label>
-                  );
-                })}
-              </div>
-            </fieldset>
-            <fieldset
-              className="pf-fieldset pf-time-fieldset"
-              disabled={pending}
-            >
-              <legend>Choose a time</legend>
-              <p className="pf-local-time">Central Africa Time (UTC+2)</p>
-              <div className="pf-time-options">
-                {visibleSlots.map((slot) => (
-                  <label key={slot.id} className="pf-choice pf-time-option">
-                    <input
-                      type="radio"
-                      name="time"
-                      value={slot.id}
-                      checked={selection?.id === slot.id}
-                      disabled={slot.state !== "open"}
-                      onChange={() => {
-                        setChosenId(slot.id);
-                        setError("");
-                      }}
-                    />
-                    <span>{timeLabel(slot.starts_at)}</span>
-                  </label>
-                ))}
-              </div>
-              {!hasTimes && (
-                <p className="pf-no-time" role="status">
-                  All times on this date are unavailable. Choose another date.
-                </p>
-              )}
-            </fieldset>
-            <fieldset
-              className="pf-fieldset pf-payment-methods"
-              disabled={pending}
-            >
-              <legend>How would you like to pay?</legend>
-              <div className="pf-method-options">
-                {methods.map((option) => (
-                  <label className="pf-method" key={option}>
-                    <input
-                      type="radio"
-                      name="payment-method"
-                      value={option}
-                      checked={method === option}
-                      onChange={() => {
-                        setMethod(option);
-                        setError("");
-                      }}
-                    />
-                    <span>{paymentMethodLabels[option]}</span>
-                  </label>
-                ))}
-              </div>
-              {methods.length === 1 ? (
-                <p className="pf-payment-note">
-                  Wallet test payments are unavailable for this visit.
-                </p>
-              ) : method !== "clinic" ? (
-                <div className="pf-wallet-test">
-                  <p>
-                    <strong>
-                      {wallets.mode === "simulator"
-                        ? "Local payment simulator"
-                        : "Paynow test mode"}
-                    </strong>
-                    {wallets.mode === "simulator"
-                      ? "MedBook simulates the wallet response here. No money moves."
-                      : "MedBook sends a test number to Paynow for the outcome you select. No money moves."}
-                  </p>
-                  <TestOutcome value={scenario} onChange={setScenario} />
-                  <p>We hold this time for up to 10 minutes while you pay.</p>
-                </div>
-              ) : (
-                <p className="pf-payment-note">
-                  Wallet payments are in test mode.
-                </p>
-              )}
-            </fieldset>
-            {emailMode && (
-              <fieldset
-                className="pf-fieldset pf-email-updates"
-                disabled={pending}
-              >
-                <legend>Appointment updates</legend>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={emailUpdates}
-                    onChange={(e) => setEmailUpdates(e.target.checked)}
-                  />
-                  Email my confirmation and reminder
-                </label>
-                {emailUpdates && (
-                  <div>
-                    <label>
-                      Email address
-                      <input
-                        type="email"
-                        autoComplete="email"
-                        maxLength={254}
-                        required
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                      />
-                    </label>
-                    {emailMode === "preview" && (
-                      <small>
-                        Email previews appear in My appointments.
-                      </small>
-                    )}
-                    {emailMode === "resend-test" && (
-                      <small>
-                        The pilot inbox receives email. For other addresses, email previews appear in My appointments.
-                      </small>
-                    )}
-                  </div>
-                )}
-              </fieldset>
-            )}
-          </>
-        ) : (
-          <div className="pf-no-times">
-            <p>This doctor has no published appointment times.</p>
-            <Link className="pf-text-link" href="/doctors">
-              Find another doctor <ArrowRight size={16} aria-hidden="true" />
-            </Link>
-          </div>
-        )}
-      </section>
-      <aside className="pf-summary" aria-labelledby="summary-heading">
-        <h2 id="summary-heading">Booking summary</h2>
-        <p className="pf-summary-doctor">{service.doctor}</p>
-        <dl className="pf-summary-list">
-          <div>
-            <dt>Patient</dt>
-            <dd>{actor.name}</dd>
-          </div>
-          <div>
-            <dt>Clinic</dt>
-            <dd>{service.clinic}</dd>
-          </div>
-          <div>
-            <dt>Date</dt>
-            <dd>{day || "No dates available"}</dd>
-          </div>
-          <div>
-            <dt>Time</dt>
-            <dd aria-live="polite">
-              {selection
-                ? timeLabel(selection.starts_at) + " CAT"
-                : "Select a time"}
-            </dd>
-          </div>
-        </dl>
-        <div className="pf-fee">
-          <div>
-            <p>Consultation fee</p>
-            <small>
-              {method === "clinic"
-                ? "Pay at the clinic"
-                : paymentMethodLabels[method] + " test payment"}
-            </small>
-          </div>
-          <strong>{money(service.fee_cents)}</strong>
-        </div>
-        <button
-          className="pf-primary"
-          type="submit"
-          disabled={!selection || pending}
-        >
-          {pending
-            ? "Booking…"
-            : method === "clinic"
-              ? "Confirm appointment"
-              : "Book with test payment"}
-          <ArrowRight size={17} aria-hidden="true" />
-        </button>
-        {error && (
-          <p role="alert" className="pf-error">
-            {error} <Link href="/appointments">My appointments</Link>
-          </p>
-        )}
-      </aside>
-    </form>
-  );
-}
+import { TestOutcome } from "./wallet-test-outcome";
 
 function CancelVisit({ visit }: { visit: Visit }) {
+  const withdrawing = visit.status === "pending_review";
   const triggerRef = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
   const router = useRouter();
 
+  const cancelKey = useRef<string | null>(null);
   function cancel() {
+    cancelKey.current ??= crypto.randomUUID();
     start(async () => {
       setError("");
       try {
-        const result = await updateBooking("cancel", visit.reference);
+        const result = await updateBooking(
+          "cancel",
+          visit.reference,
+          undefined,
+          { method: "clinic", operationKey: cancelKey.current! },
+          visit.revision,
+        );
+        if (result.signIn) {
+          router.push(result.signIn);
+          return;
+        }
         if (result.error) setError(result.error);
         else setOpen(false);
         router.refresh();
@@ -476,7 +86,7 @@ function CancelVisit({ visit }: { visit: Visit }) {
     >
       <AlertDialog.Trigger asChild>
         <button ref={triggerRef} type="button" className="pf-cancel-link">
-          Cancel appointment
+          {withdrawing ? "Withdraw request" : "Cancel appointment"}
         </button>
       </AlertDialog.Trigger>
       <AlertDialog.Portal>
@@ -493,10 +103,16 @@ function CancelVisit({ visit }: { visit: Visit }) {
             });
           }}
         >
-          <AlertDialog.Title>Cancel this appointment?</AlertDialog.Title>
+          <AlertDialog.Title>
+            {withdrawing
+              ? "Withdraw this request?"
+              : "Cancel this appointment?"}
+          </AlertDialog.Title>
           <AlertDialog.Description>
-            Your {timeLabel(visit.starts_at)} visit with {visit.doctor} on{" "}
-            {dayKey(visit.starts_at)} will be cancelled. The time will be
+            Your {timeLabel(visit.starts_at)}{" "}
+            {withdrawing ? "request" : "visit"} with {visit.doctor} on{" "}
+            {dayKey(visit.starts_at)} will be{" "}
+            {withdrawing ? "withdrawn" : "cancelled"}. The time will be
             available for another patient to book.
             {visit.payment === "paid" &&
               " Your test payment will stay marked as paid. A refund requires a separate payment update."}
@@ -511,7 +127,7 @@ function CancelVisit({ visit }: { visit: Visit }) {
           <div className="pf-dialog-actions">
             <AlertDialog.Cancel asChild>
               <button type="button" className="pf-secondary" disabled={pending}>
-                Keep visit
+                {withdrawing ? "Keep request" : "Keep visit"}
               </button>
             </AlertDialog.Cancel>
             <AlertDialog.Action asChild>
@@ -524,7 +140,13 @@ function CancelVisit({ visit }: { visit: Visit }) {
                   cancel();
                 }}
               >
-                {pending ? "Cancelling…" : "Confirm cancellation"}
+                {withdrawing
+                  ? pending
+                    ? "Withdrawing…"
+                    : "Confirm withdrawal"
+                  : pending
+                    ? "Cancelling…"
+                    : "Confirm cancellation"}
               </button>
             </AlertDialog.Action>
           </div>
@@ -585,16 +207,20 @@ function RetryWalletPayment({
   );
 }
 
-function AppointmentRecord({
+export function AppointmentRecord({
   visit,
   demo,
   upcoming,
   wallets,
+  asOf,
+  detail = false,
 }: {
   visit: Visit;
   demo: boolean;
   upcoming: boolean;
   wallets: WalletAvailability;
+  asOf: string;
+  detail?: boolean;
 }) {
   const wallet = visit.payment_method !== "clinic";
   const canRetry =
@@ -651,6 +277,18 @@ function AppointmentRecord({
         </div>
       </div>
       <HoldNotice visit={visit} />
+      {visit.credential_followup && (
+        <div className="visit-hold credential-followup">
+          <strong>Contact your clinic before this visit.</strong>
+          <p>
+            Your appointment is still on the diary. The clinic is reviewing
+            availability and can help you arrange another practitioner or time.
+          </p>
+          <Link className="portal-text" href="/doctors">
+            Find another practitioner
+          </Link>
+        </div>
+      )}
       {visit.reviews.some((review) => !review.reviewed_at) && (
         <p className="visit-hold">
           The clinic is reviewing a payment received for this booking.
@@ -678,7 +316,7 @@ function AppointmentRecord({
         </div>
       )}
       <VisitUpdates visit={visit} />
-      {(upcoming || demo) && (
+      {
         <div className="pf-record-utilities">
           {demo && (
             <div className="pf-handoff">
@@ -701,9 +339,48 @@ function AppointmentRecord({
               ))}
             </div>
           )}
-          {upcoming && <CancelVisit visit={visit} />}
+          {!detail && (
+            <Link
+              className="portal-text"
+              href={"/appointments/" + visit.reference}
+            >
+              View appointment details
+            </Link>
+          )}
+          {upcoming &&
+            visit.patient_moves_enabled &&
+            !visit.credential_followup &&
+            visit.status === "confirmed" &&
+            withinChangeWindow(
+              visit.starts_at,
+              visit.move_notice_minutes,
+              asOf,
+            ) && (
+              <Link
+                className="portal-text"
+                href={"/appointments/" + visit.reference + "/reschedule"}
+              >
+                Reschedule
+              </Link>
+            )}
+          {upcoming && visit.status === "pending_review" && (
+            <CancelVisit visit={visit} />
+          )}
+          {["declined", "request_expired"].includes(visit.status) && (
+            <Link className="portal-text" href="/doctors">
+              Find another time
+            </Link>
+          )}
+          {upcoming &&
+            (visit.status === "confirmed" ||
+              visit.status === "awaiting_payment") &&
+            withinChangeWindow(
+              visit.starts_at,
+              visit.cancel_notice_minutes,
+              asOf,
+            ) && <CancelVisit visit={visit} />}
         </div>
-      )}
+      }
     </article>
   );
 }
@@ -721,9 +398,7 @@ export function PatientVisits({
   asOf: string;
   wallets: WalletAvailability;
 }) {
-  const isUpcoming = (visit: Visit) =>
-    (visit.status === "confirmed" || visit.status === "awaiting_payment") &&
-    visit.starts_at > asOf;
+  const isUpcoming = (visit: Visit) => isUpcomingVisit(visit, asOf);
   const selected = visits.find((visit) => visit.reference === focus);
   const upcoming = visits.filter(isUpcoming);
   if (selected && isUpcoming(selected))
@@ -735,9 +410,23 @@ export function PatientVisits({
   return (
     <div className="pf-visits-list">
       <BookingUpdatesRefresh visits={visits} />
+      {focus && !selected && (
+        <Notice tone="info">
+          That appointment is unavailable to this account. You can view your
+          appointments below.
+        </Notice>
+      )}
       {selected && (
-        <Notice tone={visitTones[selected.status]} title={selected.status === "confirmed" ? "Appointment confirmed" : appointmentStatusLabels[selected.status]}>
-          Booking reference <b>{selected.reference}</b>. {paymentSummary(selected)}
+        <Notice
+          tone={visitTones[selected.status]}
+          title={
+            selected.status === "confirmed"
+              ? "Appointment confirmed"
+              : appointmentStatusLabels[selected.status]
+          }
+        >
+          Booking reference <b>{selected.reference}</b>.{" "}
+          {paymentSummary(selected)}
         </Notice>
       )}
       {!visits.length && (
@@ -767,6 +456,7 @@ export function PatientVisits({
                 demo={demo}
                 upcoming={group.upcoming}
                 wallets={wallets}
+                asOf={asOf}
               />
             ))}
           </section>

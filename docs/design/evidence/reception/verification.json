@@ -1,0 +1,111 @@
+{
+  "checks": [
+    "The clinic admin enabled two-hour reminders and the reception queue showed the resolution of a fictional delivery escalation.",
+    "A named receptionist entered a phone booking and moved it. Three independently signed-in accounts read the same reference and US$35 due at clinic.",
+    "Checked in reached Waiting and the patient, practitioner and admin receipts.",
+    "Completion moved the visit to Finished and preserved the unpaid clinic fee.",
+    "Firefox opened the protected receipt with the expected actions.",
+    "iPhone WebKit opened the protected receipt with the expected actions.",
+    "A second confirmed appointment remains available to the reviewer in the shared clinic diary.",
+    "The appointment date and CAT time agreed in all four accounts for both the completed rehearsal and the confirmed handoff."
+  ],
+  "screens": {
+    "message-follow-up-390": {
+      "overflow": 0,
+      "violations": [],
+      "small": []
+    },
+    "message-follow-up-1440": {
+      "overflow": 0,
+      "violations": [],
+      "small": []
+    },
+    "reminder-timing-390": {
+      "overflow": 0,
+      "violations": [],
+      "small": []
+    },
+    "reminder-timing-1440": {
+      "overflow": 0,
+      "violations": [],
+      "small": []
+    },
+    "new-appointment-320": {
+      "overflow": 0,
+      "violations": [],
+      "small": []
+    },
+    "new-appointment-390": {
+      "overflow": 0,
+      "violations": [],
+      "small": []
+    },
+    "new-appointment-768": {
+      "overflow": 0,
+      "violations": [],
+      "small": []
+    },
+    "new-appointment-1440": {
+      "overflow": 0,
+      "violations": [],
+      "small": []
+    },
+    "booking-review-390": {
+      "overflow": 0,
+      "violations": [],
+      "small": []
+    },
+    "booking-review-1440": {
+      "overflow": 0,
+      "violations": [],
+      "small": []
+    },
+    "appointment-320": {
+      "overflow": 0,
+      "violations": [],
+      "small": []
+    },
+    "appointment-390": {
+      "overflow": 0,
+      "violations": [],
+      "small": []
+    },
+    "appointment-768": {
+      "overflow": 0,
+      "violations": [],
+      "small": []
+    },
+    "appointment-1440": {
+      "overflow": 0,
+      "violations": [],
+      "small": []
+    },
+    "daily-queue-320": {
+      "overflow": 0,
+      "violations": [],
+      "small": []
+    },
+    "daily-queue-390": {
+      "overflow": 0,
+      "violations": [],
+      "small": []
+    },
+    "daily-queue-768": {
+      "overflow": 0,
+      "violations": [],
+      "small": []
+    },
+    "daily-queue-1440": {
+      "overflow": 0,
+      "violations": [],
+      "small": []
+    }
+  },
+  "sample": {
+    "reference": "MB-C51A1416C79C",
+    "bookedAt": "30 Nov 2026 · 15:30 CAT",
+    "movedTo": "30 Nov 2026 · 22:30 CAT",
+    "ready": "MB-590CCB99320C",
+    "readyAt": "30 Nov 2026 · 18:00 CAT"
+  }
+}

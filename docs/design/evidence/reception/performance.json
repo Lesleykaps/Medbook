@@ -1,0 +1,56 @@
+[
+  {
+    "route": "/reception",
+    "lcp": 800,
+    "cls": 0.0006558085646092394,
+    "gzipJs": 224895
+  },
+  {
+    "route": "/reception",
+    "lcp": 816,
+    "cls": 0.0006558085646092394,
+    "gzipJs": 224895
+  },
+  {
+    "route": "/reception",
+    "lcp": 780,
+    "cls": 0.0006558085646092394,
+    "gzipJs": 224895
+  },
+  {
+    "route": "/reception/new",
+    "lcp": 916,
+    "cls": 0.0004341383895326838,
+    "gzipJs": 229724
+  },
+  {
+    "route": "/reception/new",
+    "lcp": 944,
+    "cls": 0.0004341383895326838,
+    "gzipJs": 229724
+  },
+  {
+    "route": "/reception/new",
+    "lcp": 932,
+    "cls": 0.0004341383895326838,
+    "gzipJs": 229724
+  },
+  {
+    "route": "/reception/messages",
+    "lcp": 872,
+    "cls": 0.05059825758724347,
+    "gzipJs": 231523
+  },
+  {
+    "route": "/reception/messages",
+    "lcp": 840,
+    "cls": 0.05059825758724347,
+    "gzipJs": 231523
+  },
+  {
+    "route": "/reception/messages",
+    "lcp": 868,
+    "cls": 0.05059825758724347,
+    "gzipJs": 231523
+  }
+]

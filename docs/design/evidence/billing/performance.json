@@ -1,0 +1,86 @@
+[
+  {
+    "run": 1,
+    "screen": "Subscription and billing",
+    "lcp": 820,
+    "cls": 0,
+    "gzipJs": 223434
+  },
+  {
+    "run": 2,
+    "screen": "Subscription and billing",
+    "lcp": 800,
+    "cls": 0,
+    "gzipJs": 223434
+  },
+  {
+    "run": 3,
+    "screen": "Subscription and billing",
+    "lcp": 784,
+    "cls": 0,
+    "gzipJs": 223434
+  },
+  {
+    "run": 1,
+    "screen": "Subscription invoice",
+    "lcp": 812,
+    "cls": 0.0002084616129726162,
+    "gzipJs": 223434
+  },
+  {
+    "run": 2,
+    "screen": "Subscription invoice",
+    "lcp": 744,
+    "cls": 0.0002084616129726162,
+    "gzipJs": 223434
+  },
+  {
+    "run": 3,
+    "screen": "Subscription invoice",
+    "lcp": 772,
+    "cls": 0.0002084616129726162,
+    "gzipJs": 223434
+  },
+  {
+    "run": 1,
+    "screen": "Payment receipt",
+    "lcp": 756,
+    "cls": 0.0002416053192126562,
+    "gzipJs": 223434
+  },
+  {
+    "run": 2,
+    "screen": "Payment receipt",
+    "lcp": 756,
+    "cls": 0.0002416053192126562,
+    "gzipJs": 223434
+  },
+  {
+    "run": 3,
+    "screen": "Payment receipt",
+    "lcp": 748,
+    "cls": 0.0002416053192126562,
+    "gzipJs": 223434
+  },
+  {
+    "run": 1,
+    "screen": "Payment reconciliation",
+    "lcp": 816,
+    "cls": 0.01994581910783675,
+    "gzipJs": 148269
+  },
+  {
+    "run": 2,
+    "screen": "Payment reconciliation",
+    "lcp": 764,
+    "cls": 0.01994581910783675,
+    "gzipJs": 148269
+  },
+  {
+    "run": 3,
+    "screen": "Payment reconciliation",
+    "lcp": 788,
+    "cls": 0.01994581910783675,
+    "gzipJs": 148269
+  }
+]

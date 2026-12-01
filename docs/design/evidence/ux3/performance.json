@@ -1,0 +1,56 @@
+[
+  {
+    "route": "/patient",
+    "lcp": 912,
+    "cls": 0.0013162888073130572,
+    "gzipJs": 180635
+  },
+  {
+    "route": "/patient",
+    "lcp": 836,
+    "cls": 0.0013162888073130572,
+    "gzipJs": 180635
+  },
+  {
+    "route": "/patient",
+    "lcp": 888,
+    "cls": 0.0013162888073130572,
+    "gzipJs": 180635
+  },
+  {
+    "route": "/appointments",
+    "lcp": 1336,
+    "cls": 0.00044409024160810886,
+    "gzipJs": 189979
+  },
+  {
+    "route": "/appointments",
+    "lcp": 1276,
+    "cls": 0.00044409024160810886,
+    "gzipJs": 189979
+  },
+  {
+    "route": "/appointments",
+    "lcp": 1264,
+    "cls": 0.00044409024160810886,
+    "gzipJs": 189979
+  },
+  {
+    "route": "/account",
+    "lcp": 944,
+    "cls": 0.007751023411452619,
+    "gzipJs": 180297
+  },
+  {
+    "route": "/account",
+    "lcp": 836,
+    "cls": 0.007751023411452619,
+    "gzipJs": 180297
+  },
+  {
+    "route": "/account",
+    "lcp": 1000,
+    "cls": 0.007751023411452619,
+    "gzipJs": 180297
+  }
+]

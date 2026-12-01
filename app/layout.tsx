@@ -5,6 +5,8 @@ import "./globals.css";
 import "./booking.css";
 import "./discovery.css";
 import "./foundations.css";
+import "./marketplace.css";
+import "./patient-portal.css";
 
 const shareHost =
   process.env.VERCEL_ENV === "production"
@@ -16,6 +18,7 @@ export const metadata: Metadata = {
   ),
   title: "MedBook Zimbabwe",
   applicationName: "MedBook",
+  robots: { index: false, follow: false },
   description:
     "Find your clinic’s doctors and manage your appointments with MedBook Zimbabwe.",
   icons: {

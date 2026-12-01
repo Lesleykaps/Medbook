@@ -2,6 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { VisitStatus as Status } from "./visit-status";
+import Link from "next/link";
+import { RequestDecision } from "./request-decision";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
@@ -18,6 +20,7 @@ import {
 } from "lucide-react";
 import {
   acknowledgePayment,
+  doctorMoveChoices,
   moveVisit,
   switchView,
   updateBooking,
@@ -63,12 +66,32 @@ function MoveAppointment({
   const [message, setMessage] = useState("");
   const [pending, start] = useTransition();
   const router = useRouter();
+  const [eligible, setEligible] = useState<string[] | null>(null);
   const source = slots.find((slot) => slot.id === visit.slot_id);
   if (visit.status !== "confirmed" || !source) return null;
-  const options = slots.filter(
-    (slot) =>
-      slot.state === "open" && slot.visit_type_id === source.visit_type_id,
-  );
+  if (eligible === null)
+    return (
+      <div className="staff-move">
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() =>
+            start(async () => {
+              try {
+                setEligible(await doctorMoveChoices(visit.reference));
+              } catch {
+                setMessage("Couldn’t load alternative times. Try again.");
+              }
+            })
+          }
+        >
+          {pending ? "Loading times…" : "Reschedule visit"}
+        </button>
+        {message && <p role="status">{message}</p>}
+      </div>
+    );
+  const eligibleIds = new Set(eligible);
+  const options = slots.filter((slot) => eligibleIds.has(slot.id));
   return (
     <form
       className="staff-move"
@@ -86,6 +109,7 @@ function MoveAppointment({
             if (result.error) setMessage(result.error);
             else {
               setTarget("");
+              setEligible(null);
               onMoved(selected);
             }
             router.refresh();
@@ -231,8 +255,38 @@ function AppointmentDetail({
                 {timeLabel(visit.starts_at)} CAT · {visit.minutes} min
               </dd>
             </div>
+            {visit.booking_source && (
+              <div>
+                <dt>Booked through</dt>
+                <dd>
+                  {visit.booking_source === "phone"
+                    ? "Phone"
+                    : visit.booking_source === "walk_in"
+                      ? "Walk-in"
+                      : "WhatsApp enquiry"}
+                  {visit.entered_by ? " · " + visit.entered_by : ""}
+                </dd>
+              </div>
+            )}
+            {visit.contact_phone && (
+              <div>
+                <dt>Patient contact</dt>
+                <dd>
+                  <a href={"tel:" + visit.contact_phone}>
+                    {visit.contact_phone}
+                  </a>
+                </dd>
+              </div>
+            )}
+            {visit.contact_language && (
+              <div>
+                <dt>Contact language</dt>
+                <dd>{visit.contact_language}</dd>
+              </div>
+            )}
           </dl>
           <HoldNotice visit={visit} />
+          {visit.status === "pending_review" && visit.can_review && <RequestDecision key={visit.reference + visit.revision} visit={visit} />}
           <div className="staff-detail-payment">
             <div>
               <span>Consultation fee</span>
@@ -317,32 +371,63 @@ export function DoctorSchedule({
 }) {
   const { service, actor, visits, slots } = data;
   const router = useRouter();
-  const dates = Array.from(
-    new Set(slots.map((slot) => dayKey(slot.starts_at))),
-  );
+  const today = dayKey(new Date().toISOString());
   const focused = visits.find((visit) => visit.reference === focus);
   const focusedDay = focused && dayKey(focused.starts_at);
+  const listedSlotIds = new Set(slots.map((slot) => slot.id));
+  const appointmentSlots = visits
+    .filter(
+      (v) =>
+        !["expired", "cancelled", "declined", "request_expired"].includes(
+          v.status,
+        ) &&
+        !listedSlotIds.has(v.slot_id) &&
+        (dayKey(v.starts_at) === today || dayKey(v.starts_at) === focusedDay),
+    )
+    .map((v) => ({
+      id: v.slot_id,
+      visit_type_id: "",
+      starts_at: v.starts_at,
+      state: "booked" as const,
+    }));
+  const agendaSlots = [...slots, ...appointmentSlots].sort((a, b) =>
+    a.starts_at.localeCompare(b.starts_at),
+  );
+  const dates = Array.from(
+    new Set(agendaSlots.map((slot) => dayKey(slot.starts_at))),
+  );
   if (focusedDay && !dates.includes(focusedDay)) dates.unshift(focusedDay);
-  const [chosenDay, setDay] = useState(focusedDay || dates[0] || "");
+  const [chosenDay, setDay] = useState(
+    focusedDay || (dates.includes(today) ? today : dates[0]) || "",
+  );
   const day = dates.includes(chosenDay) ? chosenDay : dates[0] || "";
   const [reference, setReference] = useState(focus || "");
   const [message, setMessage] = useState("");
   const [pending, startTransition] = useTransition();
-  const list = slots.filter((slot) => dayKey(slot.starts_at) === day);
+  const list = agendaSlots.filter((slot) => dayKey(slot.starts_at) === day);
   const dailyVisits = visits.filter((visit) => dayKey(visit.starts_at) === day);
-  const booked = dailyVisits.filter(
-    (visit) =>
-      visit.status === "confirmed" || visit.status === "awaiting_payment",
+  const booked = dailyVisits.filter((visit) =>
+    [
+      "confirmed",
+      "awaiting_payment",
+      "pending_review",
+      "checked_in",
+      "completed",
+      "no_show",
+    ].includes(visit.status),
   );
-  const cancelled = dailyVisits.filter(
-    (visit) => visit.status === "cancelled" || visit.status === "expired",
+  const cancelled = dailyVisits.filter((visit) =>
+    ["cancelled", "expired", "declined", "request_expired"].includes(
+      visit.status,
+    ),
   );
-  const selected =
-    reference ? dailyVisits.find((visit) => visit.reference === reference) : booked[0];
+  const selected = reference
+    ? dailyVisits.find((visit) => visit.reference === reference)
+    : booked[0];
   const page = Math.max(0, Math.floor(dates.indexOf(day) / daysPerPage));
   const dayStart = page * daysPerPage;
   const daySlots = new Map(
-    slots.map((slot) => [dayKey(slot.starts_at), slot.starts_at]),
+    agendaSlots.map((slot) => [dayKey(slot.starts_at), slot.starts_at]),
   );
   if (focused && focusedDay) daySlots.set(focusedDay, focused.starts_at);
   const currentDate = daySlots.get(day);
@@ -374,7 +459,7 @@ export function DoctorSchedule({
   return (
     <>
       <header className="staff-pagehead">
-        <BookingUpdatesRefresh visits={visits} />
+        <BookingUpdatesRefresh visits={visits} monitor />
         <div>
           <h1>My schedule</h1>
           <p>
@@ -394,6 +479,34 @@ export function DoctorSchedule({
           <Metric label="Visit length" value={service.minutes + " min"} />
         </dl>
       </header>
+      {!!data.pending_requests?.length && (
+        <section className="request-queue" aria-labelledby="requests-heading">
+          <h2 id="requests-heading">
+            Requests to review <span>{data.pending_requests.length}</span>
+          </h2>
+          <ul>
+            {data.pending_requests.map((r) => (
+              <li key={r.reference}>
+                <Link
+                  href={
+                    "/doctor/schedule?ref=" +
+                    encodeURIComponent(r.reference) +
+                    "#appointment-details"
+                  }
+                  prefetch={false}
+                >
+                  <strong>{r.patient}</strong>
+                  <span>{visitTime(r.starts_at)}</span>
+                  {r.request_deadline && (
+                    <small>Review by {visitTime(r.request_deadline)}</small>
+                  )}
+                  <span className="sr-only">{r.reference}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <div className="staff-workgrid">
         <section className="staff-panel" aria-labelledby="schedule-heading">
           <div className="staff-panel-head">
@@ -494,10 +607,12 @@ export function DoctorSchedule({
                         {slot.state === "open"
                           ? "Available"
                           : slot.state === "blocked"
-                            ? "Blocked"
+                            ? slot.toggleable === false
+                              ? "Unavailable"
+                              : "Blocked"
                             : "Booked"}
                       </span>
-                      {slot.state !== "booked" && (
+                      {slot.state !== "booked" && slot.toggleable !== false && (
                         <button
                           className="staff-slot-action"
                           disabled={pending}
@@ -589,15 +704,16 @@ export function AdminAppointments({
         value.toLowerCase().includes(query),
       ),
   );
-  const selected =
-    reference ? results.find((visit) => visit.reference === reference) : results[0];
+  const selected = reference
+    ? results.find((visit) => visit.reference === reference)
+    : results[0];
 
   return (
     <>
       <header className="staff-pagehead">
         <div>
           <h1>Appointments</h1>
-          <BookingUpdatesRefresh visits={visits} />
+          <BookingUpdatesRefresh visits={visits} monitor />
           <p>Bookings and clinic payments across your workspace.</p>
         </div>
         <dl className="staff-metrics">
@@ -662,8 +778,14 @@ export function AdminAppointments({
               >
                 <option value="all">All statuses</option>
                 <option value="review">Needs payment review</option>
+                <option value="pending_review">Awaiting practitioner review</option>
+                <option value="declined">Request declined</option>
+                <option value="request_expired">Request expired</option>
                 <option value="awaiting_payment">Awaiting payment</option>
                 <option value="confirmed">Confirmed</option>
+                <option value="checked_in">Checked in</option>
+                <option value="completed">Completed</option>
+                <option value="no_show">No-show</option>
                 <option value="expired">Hold expired</option>
                 <option value="cancelled">Cancelled</option>
               </select>
@@ -731,7 +853,12 @@ export function AdminAppointments({
             </p>
           )}
         </section>
-        <AppointmentDetail visit={selected} missingReference={Boolean(reference) && !selected} demo={demo} role="admin" />
+        <AppointmentDetail
+          visit={selected}
+          missingReference={Boolean(reference) && !selected}
+          demo={demo}
+          role="admin"
+        />
       </div>
     </>
   );

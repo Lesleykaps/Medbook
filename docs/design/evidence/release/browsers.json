@@ -1,0 +1,492 @@
+{
+  "observedAt": "2026-11-30T17:35:37.760Z",
+  "fixture": "Retained local fictional rehearsal",
+  "screens": [
+    {
+      "screen": "home",
+      "width": 320,
+      "heading": "Find care close to home.",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "home",
+      "width": 768,
+      "heading": "Find care close to home.",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "home",
+      "width": 1440,
+      "heading": "Find care close to home.",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "home",
+      "width": 1920,
+      "heading": "Find care close to home.",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "search",
+      "width": 320,
+      "heading": "Find a doctor",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "search",
+      "width": 768,
+      "heading": "Find a doctor",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "search",
+      "width": 1440,
+      "heading": "Find a doctor",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "search",
+      "width": 1920,
+      "heading": "Find a doctor",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "public-profile",
+      "width": 320,
+      "heading": "Dr. Farai Mutasa",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "public-profile",
+      "width": 768,
+      "heading": "Dr. Farai Mutasa",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "public-profile",
+      "width": 1440,
+      "heading": "Dr. Farai Mutasa",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "public-profile",
+      "width": 1920,
+      "heading": "Dr. Farai Mutasa",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "access",
+      "width": 320,
+      "heading": "Sign in to MedBook",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "access",
+      "width": 768,
+      "heading": "Sign in to MedBook",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "access",
+      "width": 1440,
+      "heading": "Sign in to MedBook",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "access",
+      "width": 1920,
+      "heading": "Sign in to MedBook",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "booking",
+      "width": 320,
+      "heading": "Book an appointment",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "booking",
+      "width": 768,
+      "heading": "Book an appointment",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "booking",
+      "width": 1440,
+      "heading": "Book an appointment",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "booking",
+      "width": 1920,
+      "heading": "Book an appointment",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "booking-review",
+      "width": 320,
+      "heading": "Review your appointment",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "booking-review",
+      "width": 768,
+      "heading": "Review your appointment",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "booking-review",
+      "width": 1440,
+      "heading": "Review your appointment",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "booking-review",
+      "width": 1920,
+      "heading": "Review your appointment",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "patient-overview",
+      "width": 320,
+      "heading": "Your care overview",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "patient-overview",
+      "width": 768,
+      "heading": "Your care overview",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "patient-overview",
+      "width": 1440,
+      "heading": "Your care overview",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "patient-overview",
+      "width": 1920,
+      "heading": "Your care overview",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "appointment",
+      "width": 320,
+      "heading": "Appointment details",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "appointment",
+      "width": 768,
+      "heading": "Appointment details",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "appointment",
+      "width": 1440,
+      "heading": "Appointment details",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "appointment",
+      "width": 1920,
+      "heading": "Appointment details",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "doctor-schedule",
+      "width": 320,
+      "heading": "My schedule",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "doctor-schedule",
+      "width": 768,
+      "heading": "My schedule",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "doctor-schedule",
+      "width": 1440,
+      "heading": "My schedule",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "doctor-schedule",
+      "width": 1920,
+      "heading": "My schedule",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "doctor-availability",
+      "width": 320,
+      "heading": "Availability",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "doctor-availability",
+      "width": 768,
+      "heading": "Availability",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "doctor-availability",
+      "width": 1440,
+      "heading": "Availability",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "doctor-availability",
+      "width": 1920,
+      "heading": "Availability",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "reception",
+      "width": 320,
+      "heading": "Daily queue",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "reception",
+      "width": 768,
+      "heading": "Daily queue",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "reception",
+      "width": 1440,
+      "heading": "Daily queue",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "reception",
+      "width": 1920,
+      "heading": "Daily queue",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "assisted-booking",
+      "width": 320,
+      "heading": "New appointment",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "assisted-booking",
+      "width": 768,
+      "heading": "New appointment",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "assisted-booking",
+      "width": 1440,
+      "heading": "New appointment",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "assisted-booking",
+      "width": 1920,
+      "heading": "New appointment",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "practice-settings",
+      "width": 320,
+      "heading": "Practice settings",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "practice-settings",
+      "width": 768,
+      "heading": "Practice settings",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "practice-settings",
+      "width": 1440,
+      "heading": "Practice settings",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "practice-settings",
+      "width": 1920,
+      "heading": "Practice settings",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "calendar",
+      "width": 320,
+      "heading": "Practice calendar",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "calendar",
+      "width": 768,
+      "heading": "Practice calendar",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "calendar",
+      "width": 1440,
+      "heading": "Practice calendar",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "calendar",
+      "width": 1920,
+      "heading": "Practice calendar",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "billing",
+      "width": 320,
+      "heading": "Subscription and billing",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "billing",
+      "width": 768,
+      "heading": "Subscription and billing",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "billing",
+      "width": 1440,
+      "heading": "Subscription and billing",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "billing",
+      "width": 1920,
+      "heading": "Subscription and billing",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "verification",
+      "width": 320,
+      "heading": "Dr. Nyasha Gondo",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "verification",
+      "width": 768,
+      "heading": "Dr. Nyasha Gondo",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "verification",
+      "width": 1440,
+      "heading": "Dr. Nyasha Gondo",
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "screen": "verification",
+      "width": 1920,
+      "heading": "Dr. Nyasha Gondo",
+      "overflow": 0,
+      "axe": []
+    }
+  ],
+  "browsers": [
+    {
+      "browser": "Chrome",
+      "version": "158.0.8127.37",
+      "keyboardSearchToProfile": true,
+      "verifiedBookingHandoff": true,
+      "offlineThenOnline": true
+    },
+    {
+      "browser": "Edge",
+      "version": "158.0.4370.45",
+      "keyboardSearchToProfile": true,
+      "verifiedBookingHandoff": true,
+      "offlineThenOnline": true
+    },
+    {
+      "browser": "Firefox",
+      "version": "159.0",
+      "keyboardSearchToProfile": true,
+      "verifiedBookingHandoff": true,
+      "offlineThenOnline": true
+    },
+    {
+      "browser": "iPhone 13 emulation (WebKit)",
+      "version": "27.2",
+      "keyboardSearchToProfile": true,
+      "verifiedBookingHandoff": true,
+      "offlineThenOnline": true
+    },
+    {
+      "browser": "Android Pixel 5 emulation (Chrome)",
+      "version": "158.0.8127.37",
+      "keyboardSearchToProfile": true,
+      "verifiedBookingHandoff": true,
+      "offlineThenOnline": true
+    }
+  ],
+  "reviewIndexing": "Private rehearsal blocks crawlers and publishes no sitemap entries"
+}

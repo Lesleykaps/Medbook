@@ -1,0 +1,80 @@
+{
+  "capturedAt": "2026-11-30T19:31:48.684Z",
+  "source": "Optimized fictional loopback review before request-to-book implementation",
+  "visitCreated": false,
+  "captures": [
+    {
+      "screen": "checkout",
+      "route": "/doctors/dr-farai-mutasa/book",
+      "width": 390,
+      "height": 844,
+      "file": "before-checkout-390.png",
+      "heading": "Book an appointment",
+      "overflow": 0
+    },
+    {
+      "screen": "checkout",
+      "route": "/doctors/dr-farai-mutasa/book",
+      "width": 1440,
+      "height": 900,
+      "file": "before-checkout-1440.png",
+      "heading": "Book an appointment",
+      "overflow": 0
+    },
+    {
+      "screen": "checkout-review",
+      "route": "/doctors/dr-farai-mutasa/book",
+      "width": 390,
+      "height": 844,
+      "file": "before-checkout-review-390.png",
+      "heading": "Review your appointment",
+      "overflow": 0
+    },
+    {
+      "screen": "checkout-review",
+      "route": "/doctors/dr-farai-mutasa/book",
+      "width": 1440,
+      "height": 900,
+      "file": "before-checkout-review-1440.png",
+      "heading": "Review your appointment",
+      "overflow": 0
+    },
+    {
+      "screen": "doctor-schedule",
+      "route": "/doctor/schedule",
+      "width": 390,
+      "height": 844,
+      "file": "before-doctor-schedule-390.png",
+      "heading": "My schedule",
+      "overflow": 0
+    },
+    {
+      "screen": "doctor-schedule",
+      "route": "/doctor/schedule",
+      "width": 1440,
+      "height": 900,
+      "file": "before-doctor-schedule-1440.png",
+      "heading": "My schedule",
+      "overflow": 0
+    },
+    {
+      "screen": "service-settings",
+      "route": "/practice/settings",
+      "width": 390,
+      "height": 844,
+      "file": "before-service-settings-390.png",
+      "heading": "Practice settings",
+      "overflow": 0
+    },
+    {
+      "screen": "service-settings",
+      "route": "/practice/settings",
+      "width": 1440,
+      "height": 900,
+      "file": "before-service-settings-1440.png",
+      "heading": "Practice settings",
+      "overflow": 0
+    }
+  ],
+  "issues": []
+}

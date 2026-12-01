@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "checks": [
+    "Patient lookup submitted with Enter",
+    "Patient matched using the keyboard",
+    "Native slot selected with Space",
+    "Review received heading focus",
+    "Tab reached Confirm then Edit",
+    "Editing preserved the selected slot"
+  ]
+}

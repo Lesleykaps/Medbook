@@ -8,13 +8,14 @@ import {
   changePreviewRole,
   closePool,
   directoryFor,
+  profileHours,
   slotsFor,
   newPreview,
   setBlocked,
   visitsFor,
   workspaceFor,
 } from "../lib/booking/store";
-import { searchDoctors, searchFields } from "../lib/booking/search";
+import { directoryPage, directoryUrl, searchDoctors, searchFields } from "../lib/booking/search";
 import type { Actor } from "../lib/booking/types";
 const sql = new Pool({ connectionString: process.env.DATABASE_URL });
 after(async () => {
@@ -181,4 +182,31 @@ test("directory upgrades retain existing bookings and doctor-blocked hours", asy
     "blocked",
   );
   assert.equal((await directoryFor(patient)).length, 8);
+});
+
+test("doctor discovery links preserve only directory context and valid pages", () => {
+  const fields = searchFields({ q: " Harare ", speciality: "general", sort: "fee", notes: "private", next: "//example.com" });
+  assert.equal(directoryUrl(fields, directoryPage("2"), "dr-tendai-moyo", true),
+    "/doctors/dr-tendai-moyo/book?q=Harare&speciality=general-practice&sort=fee&page=2");
+  assert.equal(directoryPage("-3"), 1);
+  assert.equal(directoryPage("1.5"), 1);
+  assert.equal(directoryPage("1e50"), 1);
+  assert.equal(directoryUrl(searchFields({ sort: "unknown" })), "/doctors");
+});
+
+test("patients see only their clinic's hours and confirm the fee they reviewed", async () => {
+  const patient = (await actorFor(await newPreview()))!;
+  const other = (await actorFor(await newPreview()))!;
+  const [profile] = await directoryFor(patient, "dr-tendai-moyo");
+  const scoped = [patient.workspace, profile.doctor_id];
+  await sql.query("DELETE FROM weekly_hours WHERE workspace_id=$1 AND doctor_id=$2", scoped);
+  assert.deepEqual(await profileHours(patient, profile.doctor_id), []);
+  assert.ok((await profileHours(other, profile.doctor_id)).length > 0);
+  const [slot] = (await slotsFor(patient, profile.doctor_id, profile.visit_type_id)).filter(s => s.state === "open");
+  const before = await visitsFor(patient);
+  await assert.rejects(book(patient, slot.id, profile.slug, undefined, undefined, profile.fee_cents + 1), /fee changed/);
+  assert.deepEqual(await visitsFor(patient), before);
+  assert.equal((await slotsFor(patient, profile.doctor_id)).find(s => s.id === slot.id)?.state, "open");
+  await book(patient, slot.id, profile.slug, undefined, undefined, profile.fee_cents);
+  assert.equal((await visitsFor(patient)).length, before.length + 1);
 });

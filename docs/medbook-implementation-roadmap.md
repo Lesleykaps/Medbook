@@ -1,8 +1,26 @@
 # MedBook implementation roadmap
 
+The [PRD v2 release candidate](prd-v2-candidate.md) records subsequent engineering work across stages 1–4, review instructions and the still-open launch and expansion decisions. The historical slices below retain their original baseline and proposed owners.
+
+Patient registration from a published booking link is available for local review under PRD §4.3. A verified patient can book with another practice using a separate clinic record and the same login. [Walkthrough and two-clinic checks](design/patient-registration.md)
+
+Request-to-book is available for local review. A practice can set a service to practitioner approval and choose the branch review window. The patient, practitioner, admin and reception diaries share the reference and payment status. [Request-to-book walkthrough](design/request-to-book.md)
+
+The local candidate now covers provider acquisition and private, resumable onboarding in PRD sections 5.1, 8 and 22.9. Individual practitioners and clinic teams share the existing calendar, credential-review and plan systems. Proposed pricing, the clinic-observed rehearsal and release decisions remain with their named owners. [Provider onboarding and evidence](design/provider-onboarding.md)
+
 The owner approved the identity for local UX-1. Package 1D now has an implemented local candidate and screenshot comparisons. The tenant, provider verification, publication and release gates retain their original owners. [UX-1 acceptance report](design/ux1-foundations.md)
 
+The UX-2 doctor search, profile and mobile booking handoff now have a local clinic-scoped candidate. [Local review, screenshots and regression results](design/ux2-doctor-discovery.md)
+
+Package 2B also has a local candidate for the homepage, speciality navigation, clinic pages and the guest-to-patient booking handoff. The publication tables require a current clinic decision and a matching decision for the doctor’s offering. The review uses fictional practices. Package 1C still owns credential review, source evidence and operating the approval process before any real listing is published. [UX-2 discovery walkthrough](design/ux2-home-discovery.md)
+
 **Start with tenant permissions, publishable provider identity and booking correctness.** Introduce the approved UI foundations alongside this work. Open guest discovery only once the product can tell a published provider from a private clinic roster entry and can remove expired credentials. A patient, practitioner and receptionist should then be able to act on one appointment without gaining each other’s permissions.
+
+Package 2C (UX-3) now has a local candidate for the named patient account, verified checkout, appointment detail, calendar download and policy-based changes. A patient, assigned doctor and clinic admin rehearsed a move and cancellation on one reference. Package 2D now builds on that transaction with clinic-scoped reception, check-in and reminder exceptions. [Patient walkthrough and evidence](design/ux3-patient-portal.md)
+
+Package 2D has a local reception workspace for phone and walk-in appointments, scoped contact lookup, daily attendance and supervised message follow-up. Package 3A adds branch calendars, practitioner availability, staff invitations and revocation, services and audited daily exports. [Practice walkthrough](design/practice-operations.md) · [Reception walkthrough](design/reception-and-messaging.md)
+
+Package **3B, practice subscriptions and invoicing**, provides owner enrollment, manual invoices, independent transfer reconciliation, printable receipts and plan limits. Package **3C** adds a local, MFA-protected operator workspace for verification, appointments, support, finance and audit. Package **3D (UX-6)** follows with clinic-observed usability, device and assistive technology testing, independent security review and release sign-off. [Billing walkthrough](design/practice-billing.md) · [Governance rehearsal and evidence](design/platform-governance.md)
 
 This roadmap uses the PRD v2 phase numbers. Earlier pilot “Phase 3” wallet and “Phase 4” reminder work are baseline capabilities. These package numbers refer to the new marketplace/SaaS program. The sizing unit is a reversible release slice with named evidence. Calendar dates, clinic commitments, provider pricing and paid infrastructure have not been assumed.
 
@@ -55,6 +73,8 @@ The transaction acquires the reservation and commits its event, financial snapsh
 
 ## Schema and release safety
 
+The next Stage 3D activity is the observed clinic session. Its dated local practice has five patient accounts and individual reception, practitioner, owner and verification cards. A technical rehearsal verified one appointment through all four diary views and a repeat check preserved the participant diaries. The smaller checkout response met the write target in two local runs. Record unaided task success, physical-device and screen-reader results, then use the §19 decisions to review clinic-volume capacity, security, operations and release approval. [Session guide](design/clinic-session.md) · [Decision and evidence](design/release-qa.md) · [Clinic worksheet](../output/pdf/clinic-release-rehearsal.pdf)
+
 1. Record migration IDs and row counts in a disposable copy or synthetic equivalent. Establish performance/concurrency baseline and signed-in route parity.
 2. Expand with nullable references, linked tables, constraints/indexes introduced safely and one-time versioned backfills. Map each existing workspace, clinician, service, appointment reference, payment and reminder without changing identity. An unknown historical policy is explicitly **unknown**. Never fabricate a past agreement.
 3. Compare old/new reads on representative visits and branches. Check foreign keys, money totals by currency, slot occupancy, notice revisions, approval and role boundaries. Keep published projection allowlisted, scoped and empty by default until approved.
@@ -67,7 +87,7 @@ The transaction acquires the reservation and commits its event, financial snapsh
 |---|---|---|
 | Stack and host | Retain Next/TypeScript/PostgreSQL modular monolith, existing sessions/worker. Scope public directory, identity, practice, booking, subscriptions, notification and audit services within it. | Engineering after compatibility/security review. Separate staging/production. Any cost or region change needs owner approval. |
 | Initial paying customer and specialties | Recruit both solo and multi-doctor practices in Harare/Chitungwiza for discovery. Choose the primary paying segment based on time saved, diary handoff and willingness to pay. | Owner + pilot leads after interviews. No practice or participating specialty assumed. |
-| Book/request and cancellation | Keep current instant pay-at-clinic for fictional regression. Add per-offering instant/request policy, expiry, no-show grace and cancellation window. Snapshot terms. | Clinic operations explicitly approves times, contact rules, exceptions and escalation. |
+| Book/request and cancellation | Local services support instant or practitioner-reviewed visits, branch review windows and snapshotted change rules. Configurable no-show grace remains open. | Clinic operations explicitly approves times, contact rules, exceptions and escalation. |
 | Prices, seats and marginal costs | Test Basic USD 0, Professional 20/month, Clinic 60/month, Enterprise 150+/month and optional training 50–200. Proposed included seats: 1, 1, up to 5, contract. Define quotas, overages, taxes, cancellation/refund/proration and grandfathering. | Product + finance after interviews/paid pilot. No public unapproved price, guarantee or fabricated revenue. No safety feature paywall. |
 | Payments and communication | Manual subscription invoices first, consultation pay-at-clinic. Paynow remains test-only and wallet/currency-specific. In-app and approved email only. | Finance/merchant + clinic privacy lead. No OneMoney on the reported EcoCash USD cart. Sender must belong to MedBook or approved practice. |
 | Legal, clinical and hosting | Verify each regulator, licensing, lawful basis, data retention, residency/transfers, minors and clinic agreement. Clinical records remain a separately gated future decision. | Zimbabwe-qualified legal/clinical leads + owner before processing real patient data. |

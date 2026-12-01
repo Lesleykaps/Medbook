@@ -1,0 +1,238 @@
+.setup-surface {
+  max-width: 65rem;
+  color: var(--text-primary);
+  margin-inline: auto;
+  line-height: 1.55;
+  font-family: var(--body);
+}
+.setup-surface h1,
+.setup-surface h2 {
+  font-family: var(--heading);
+  margin: 0;
+  letter-spacing: -0.04em;
+  line-height: 1.22;
+}
+.setup-surface h1 {
+  font-size: clamp(2rem, 4.3vw, 3.25rem);
+}
+.setup-surface h2 {
+  font-size: 1.13rem;
+}
+.setup-surface a,
+.setup-side summary {
+  color: var(--brand-800);
+  font-weight: 650;
+  text-underline-offset: 0.18em;
+}
+.setup-surface > a,
+.setup-step a,
+.setup-section a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.setup-options label {
+  min-height: 44px;
+}
+.setup-head,
+.setup-step,
+.setup-options label,
+.setup-side a,
+.setup-section p svg {
+  display: flex;
+  align-items: center;
+}
+.setup-head {
+  justify-content: space-between;
+  align-items: start;
+  gap: 1rem;
+  border-bottom: 1px solid var(--border);
+  padding: 1.35rem 0 1.65rem;
+}
+.setup-head p,
+.setup-step p,
+.setup-side p,
+.setup-section p {
+  color: var(--text-secondary);
+  margin: 0.45rem 0;
+}
+.setup-head .setup-label {
+  color: var(--brand-800);
+  font-weight: 700;
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin: 0 0 0.65rem;
+}
+.setup-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(14rem, 0.85fr);
+  gap: clamp(1.25rem, 4vw, 3rem);
+  align-items: start;
+  margin-block: 1.5rem;
+}
+.setup-list,
+.setup-cases {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.setup-step {
+  align-items: start;
+  gap: 0.85rem;
+  border-bottom: 1px solid var(--border);
+  padding: 1.15rem 0;
+}
+.setup-step:first-child {
+  padding-top: 0.2rem;
+}
+.setup-step > div,
+.setup-field {
+  min-width: 0;
+  width: 100%;
+}
+.setup-icon {
+  display: grid;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  flex: none;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  color: var(--text-muted);
+}
+.setup-icon[data-done="true"] {
+  background: var(--brand-50);
+  border-color: var(--brand-200);
+  color: var(--brand-800);
+}
+.setup-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.setup-side {
+  padding: 1.25rem;
+  border: 1px solid var(--brand-200);
+  border-radius: var(--radius-panel);
+  background: var(--brand-50);
+}
+.setup-side > svg {
+  color: var(--brand-800);
+  margin-bottom: 0.5rem;
+}
+.setup-side a {
+  gap: 0.45rem;
+  min-height: 44px;
+}
+.setup-side summary {
+  cursor: pointer;
+  min-height: 44px;
+  align-content: center;
+}
+.setup-form {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+  max-width: 36rem;
+}
+.setup-options {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.setup-options legend,
+.setup-field {
+  font-weight: 650;
+}
+.setup-options label {
+  gap: 0.65rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  background: var(--surface);
+}
+.setup-options input {
+  accent-color: var(--brand-700);
+  width: 1rem;
+  height: 1rem;
+}
+.setup-field {
+  display: grid;
+  gap: 0.4rem;
+}
+.setup-field select,
+.setup-field textarea {
+  background: var(--surface);
+  border: 1px solid var(--control-border);
+  color: var(--text-primary);
+  border-radius: var(--radius-control);
+  font: inherit;
+  font-weight: 400;
+  padding: 0.65rem;
+  min-height: 44px;
+}
+.setup-surface .ui-field input {
+  width: 100%;
+  min-width: 0;
+}
+.setup-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+.setup-form .ui-button {
+  justify-self: start;
+}
+.setup-cases li {
+  padding: 0.55rem 0;
+}
+.setup-cases small,
+.setup-cases a {
+  display: block;
+}
+.setup-section {
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.setup-section:first-child {
+  padding-top: 0;
+}
+.setup-section p svg {
+  display: inline;
+  vertical-align: middle;
+  color: var(--brand-700);
+}
+@media (max-width: 800px) {
+  .setup-grid {
+    grid-template-columns: 1fr;
+  }
+  .setup-head {
+    flex-wrap: wrap;
+  }
+  .setup-side {
+    max-width: none;
+  }
+}
+@media (max-width: 430px) {
+  .setup-pair {
+    grid-template-columns: 1fr;
+  }
+  .setup-step {
+    gap: 0.55rem;
+  }
+  .setup-icon {
+    width: 1.45rem;
+    height: 1.45rem;
+  }
+  .setup-side {
+    padding: 1rem;
+  }
+}

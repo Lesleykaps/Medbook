@@ -1,0 +1,38 @@
+[
+  {
+    "route": "/doctors",
+    "lcpMs": 1508,
+    "cls": 0,
+    "gzipJs": 175831
+  },
+  {
+    "route": "/doctors/dr-farai-mutasa",
+    "lcpMs": 1828,
+    "cls": 0,
+    "gzipJs": 185807
+  },
+  {
+    "route": "/doctors",
+    "lcpMs": 1568,
+    "cls": 0,
+    "gzipJs": 175831
+  },
+  {
+    "route": "/doctors/dr-farai-mutasa",
+    "lcpMs": 1780,
+    "cls": 0,
+    "gzipJs": 185807
+  },
+  {
+    "route": "/doctors",
+    "lcpMs": 1520,
+    "cls": 0,
+    "gzipJs": 175831
+  },
+  {
+    "route": "/doctors/dr-farai-mutasa",
+    "lcpMs": 1764,
+    "cls": 0,
+    "gzipJs": 185807
+  }
+]

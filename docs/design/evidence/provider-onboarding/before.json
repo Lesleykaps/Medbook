@@ -1,0 +1,54 @@
+{
+  "source": "http://127.0.0.1:3476",
+  "recordedAt": "2026-11-30T18:47:24.952Z",
+  "observations": [
+    {
+      "route": "/for-providers",
+      "width": 390,
+      "height": 844,
+      "httpStatus": 404,
+      "heading": "Page not found",
+      "screenshot": "before-for-providers-390.png"
+    },
+    {
+      "route": "/for-providers",
+      "width": 1440,
+      "height": 900,
+      "httpStatus": 404,
+      "heading": "Page not found",
+      "screenshot": "before-for-providers-1440.png"
+    },
+    {
+      "route": "/pricing",
+      "width": 390,
+      "height": 844,
+      "httpStatus": 404,
+      "heading": "Page not found",
+      "screenshot": "before-pricing-390.png"
+    },
+    {
+      "route": "/pricing",
+      "width": 1440,
+      "height": 900,
+      "httpStatus": 404,
+      "heading": "Page not found",
+      "screenshot": "before-pricing-1440.png"
+    },
+    {
+      "route": "/for-providers/signup",
+      "width": 390,
+      "height": 844,
+      "httpStatus": 404,
+      "heading": "Page not found",
+      "screenshot": "before-signup-390.png"
+    },
+    {
+      "route": "/for-providers/signup",
+      "width": 1440,
+      "height": 900,
+      "httpStatus": 404,
+      "heading": "Page not found",
+      "screenshot": "before-signup-1440.png"
+    }
+  ]
+}

@@ -370,18 +370,14 @@ async function main() {
     await at(patient, "/doctors?q=Pilot");
     await snapshot(patient, "07-directory", "patient", "Scoped doctor search");
     if (captureSet === "after" && !checkReturnLinks) {
-      const search = patient
-        .getByRole("search", { name: "Doctor search" })
-        .filter({ visible: true })
-        .first();
-      await search.getByLabel("Sort by").selectOption("fee");
-      await search.getByRole("button", { name: "Update results" }).click();
+      await patient.getByRole("combobox", { name: "Sort by" }).selectOption("fee");
       await patient.waitForURL((u) => u.searchParams.get("sort") === "fee");
       assert.equal(new URL(patient.url()).searchParams.get("q"), "Pilot");
-      await search.getByRole("link", { name: "Clear filters" }).click();
-      await patient.waitForURL((u) => u.pathname === "/doctors" && !u.search);
+      await patient.getByRole("searchbox").fill("");
+      await patient.getByRole("button", { name: "Search", exact: true }).click();
+      await patient.waitForURL((u) => !u.searchParams.get("q") && u.searchParams.get("sort") === "fee");
       record.flows.push({
-        test: "Native scoped search preserves term and sort, then clears filters",
+        test: "Scoped search preserves the term on sort and sort on search",
         result: "pass",
       });
     }
@@ -397,10 +393,12 @@ async function main() {
       patient,
       "09-profile",
       "patient",
-      "Clinician profile and embedded booking form",
+      "Clinician identity, fee and booking entry",
     );
+    await patient.getByRole("link", { name: "Book appointment", exact: true }).click();
     const time = patient.locator('input[name="time"]:enabled').first();
     await time.locator("..").click();
+    await patient.getByRole("button", { name: "Review appointment" }).click();
     await snapshot(
       patient,
       "10-booking-review",

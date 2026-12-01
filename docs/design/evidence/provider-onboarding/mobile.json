@@ -1,0 +1,97 @@
+{
+  "observedAt": "2026-11-30T19:23:33.446Z",
+  "browser": "158.0.8127.37",
+  "method": "Three cold navigations per route at 390 × 844. 150 ms simulated latency, 1.6 Mbps down, 0.75 Mbps up, 4× CPU slowdown. Event durations are observed laboratory interactions; the 16 ms reporting floor and small sample preclude field INP.",
+  "routes": [
+    {
+      "label": "MedBook Pro",
+      "route": "/for-providers",
+      "runs": [
+        {
+          "lcpMs": 1884,
+          "cls": 0,
+          "longestObservedInteractionMs": 80,
+          "observedEvents": 3,
+          "gzipJsBytes": 145387
+        },
+        {
+          "lcpMs": 1660,
+          "cls": 0,
+          "longestObservedInteractionMs": 88,
+          "observedEvents": 3,
+          "gzipJsBytes": 145387
+        },
+        {
+          "lcpMs": 1708,
+          "cls": 0,
+          "longestObservedInteractionMs": 80,
+          "observedEvents": 3,
+          "gzipJsBytes": 145387
+        }
+      ],
+      "p75LabLcpMs": 1884,
+      "p75LabCls": 0,
+      "peakGzipJsBytes": 145387
+    },
+    {
+      "label": "Practice pricing",
+      "route": "/pricing",
+      "runs": [
+        {
+          "lcpMs": 1784,
+          "cls": 0,
+          "longestObservedInteractionMs": 40,
+          "observedEvents": 1,
+          "gzipJsBytes": 177808
+        },
+        {
+          "lcpMs": 1752,
+          "cls": 0,
+          "longestObservedInteractionMs": null,
+          "observedEvents": 0,
+          "gzipJsBytes": 177808
+        },
+        {
+          "lcpMs": 1680,
+          "cls": 0.0066,
+          "longestObservedInteractionMs": null,
+          "observedEvents": 0,
+          "gzipJsBytes": 177808
+        }
+      ],
+      "p75LabLcpMs": 1784,
+      "p75LabCls": 0.0066,
+      "peakGzipJsBytes": 177808
+    },
+    {
+      "label": "Provider signup",
+      "route": "/for-providers/signup",
+      "runs": [
+        {
+          "lcpMs": 1556,
+          "cls": 0,
+          "longestObservedInteractionMs": 72,
+          "observedEvents": 44,
+          "gzipJsBytes": 147663
+        },
+        {
+          "lcpMs": 1544,
+          "cls": 0,
+          "longestObservedInteractionMs": 72,
+          "observedEvents": 42,
+          "gzipJsBytes": 147663
+        },
+        {
+          "lcpMs": 1568,
+          "cls": 0,
+          "longestObservedInteractionMs": 64,
+          "observedEvents": 42,
+          "gzipJsBytes": 147663
+        }
+      ],
+      "p75LabLcpMs": 1568,
+      "p75LabCls": 0,
+      "peakGzipJsBytes": 147663
+    }
+  ]
+}

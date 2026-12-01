@@ -1,8 +1,14 @@
 # Visual, accessibility and performance baseline
 
+## Stage 3D candidate
+
+The release sweep adds full-page tablet captures and measures reflow and automated accessibility across the public marketplace, verified checkout, patient appointments, practitioner, receptionist, owner and operator workspaces. Earlier phone and desktop before-and-after captures remain available in each package guide. The current release assessment distinguishes emulated journeys from observed use on clinic devices. [Current assessment](release-qa.md) · [Current tablet images and browser results](evidence/release)
+
+## Initial capture
+
 Review the same fictional journeys at the same capture widths in the local UX-1 build. The original measurements below remain the comparison baseline. [Interactive before-and-after gallery](evidence/compare.html) · [UX-1 results and limitations](ux1-foundations.md)
 
-**25 captured states, 75 full-page screenshots, 8 layout widths and 50 axe runs.** These are before images of b70eba8. The [brand proposal](proposal/index.html) is a separate design sheet. Matched after captures will be meaningful once each owner-approved package changes the application. No “after” product screen is represented as implemented.
+The original set contains **25 states, 75 full-page screenshots, eight layout widths and 50 axe runs** from b70eba8. The release sweep and individual package guides contain the later application captures. The brand proposal records the design direction approved between those rounds. [Brand proposal](proposal/index.html)
 
 ### Contact sheets
 
@@ -66,6 +72,18 @@ The unoptimized current homepage hero file is 68,390 bytes, within the proposed 
 Chrome exercised the full synthetic journey. Firefox 159.0, Edge 158.0.4370.45 and WebKit 27.2 each opened the homepage, signed in a named patient and verified the saved visit. WebKit on Windows is an engine check. Physical Safari/iOS, Android Chrome, low-end handset, VoiceOver, TalkBack, NVDA, zoom/text scaling, complete keyboard calendars and the observed 5-patient/3-staff pilot remain open.
 
 ## Repeating and comparing
+
+The billing rehearsal compares the earlier practice settings and missing billing route with the owner’s dashboard, invoices, receipt and independent finance queue. [Billing screens and acceptance evidence](practice-billing.md)
+
+The governance rehearsal compares the former clinic-only finance access and missing operator and submission screens with the MFA-protected operator workspace and practice credential flow. It follows a credential across both workspaces and the public profile. [Governance screens and acceptance evidence](platform-governance.md)
+
+The practice operations review pairs the earlier practitioner diary, availability editor and reception screens with the branch calendar, staff and service screens. Its isolated browser rehearsal follows a new service from exceptional opening hours through a patient booking to both staff diaries. [Screenshots and practice regression results](practice-operations.md#screens-and-regression-evidence)
+
+The reception rehearsal compares the prior appointment register with the daily queue, captures booking and attendance under four sign-ins, and records the message follow-up and timing screens. [Reception evidence](reception-and-messaging.md#screenshots)
+
+The UX-3 guide pairs the preceding signed-in landing page, sign-in, booking and appointment register with their local replacements. It includes the patient receipt, mobile change flow and the same revised booking in the practitioner and clinic views. [Screenshots and patient regression results](ux3-patient-portal.md#screenshots)
+
+The UX-2 discovery walkthrough pairs guest and patient homepage baselines with the new captures and indexes the new clinic and speciality screens. The local browser checks cover phone, tablet and desktop widths, clinic sign-in and booking through to the staff views. [UX-2 discovery evidence](ux2-home-discovery.md#visual-review)
 
 Build the baseline first, then run **node --import tsx docs/design/evidence/capture.cjs** from the checkout with matching Chrome and Playwright browser binaries available. Set MEDBOOK_AUDIT_PLAYWRIGHT to an installed playwright-core module if the local audit tool cache is absent. Set MEDBOOK_AUDIT_RETURN_LINKS=1 for the two supplementary deep-link scenarios, which write a separate JSON result and preserve the primary capture. The recorded local harness uses playwright-core 1.65.1 and axe-core 4.11.3. It creates its own loopback database, rejects external browser requests and ends its processes. An exit-zero run has a finished timestamp and an empty warnings list. Retain the baseline and source commit when upgrading browser engines.
 

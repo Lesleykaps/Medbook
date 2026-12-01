@@ -80,6 +80,78 @@ const base = preview.origin;
       );
       pages.push({ screen, ...view });
     }
+    if (process.env.MEDBOOK_RELEASE_ZOOM === "1") {
+      const {
+        clinicSignIn,
+        operatorSignIn,
+        review,
+      } = require("./governance-browser.cjs");
+      const accounts = async (file) =>
+        JSON.parse(
+          await fs.readFile(path.join(review, file + "-accounts.json"), "utf8"),
+        );
+      const practice = await accounts("practice"),
+        directory = await accounts("fictional"),
+        platform = await accounts("platform");
+      const record = async (name, route) => {
+        await at(route);
+        assert.equal(new URL(p.url()).pathname, new URL(route, base).pathname);
+        await p.getByRole("heading", { level: 1 }).first().waitFor();
+        await measure(name);
+      };
+      await record("Public homepage", "/");
+      await record("Public directory", "/find-care");
+      await record("Sign in", "/access");
+      const dental = directory.clinics.find(
+        (c) => c.slug === "borrowdale-dental-practice",
+      );
+      await clinicSignIn(
+        p,
+        base,
+        dental.accounts.find((a) => a.role === "patient"),
+        directory.password,
+        "/patient",
+      );
+      await record("Booking", "/doctors/dr-farai-mutasa/book");
+      await record("My appointments", "/appointments");
+      for (const [name, title, route] of [
+        ["Dr. Nyasha Gondo", "Practitioner schedule", "/doctor/schedule"],
+        ["Rudo Nyoni", "Reception diary", "/reception"],
+        ["Tariro Manyika", "Practice calendar", "/practice/calendar"],
+      ]) {
+        await ctx.clearCookies();
+        await clinicSignIn(
+          p,
+          base,
+          practice.accounts.find((a) => a.name === name),
+          practice.password,
+          route,
+        );
+        await record(title, route);
+      }
+      await ctx.clearCookies();
+      await operatorSignIn(
+        p,
+        base,
+        platform.accounts.find((a) => a.roles.includes("verification")),
+        platform.password,
+      );
+      await record("Platform verification queue", "/platform/verification");
+      const result = {
+        observedAt: new Date().toISOString(),
+        browser: ctx.browser()?.version(),
+        zoom,
+        original,
+        pages,
+        method: "Chromium native tab zoom, loopback fictional accounts",
+      };
+      await fs.writeFile(
+        path.join(__dirname, "release", "zoom.json"),
+        JSON.stringify(result, null, 2) + "\n",
+      );
+      console.log(pages.length + " routes passed at native 200% zoom.");
+      return;
+    }
     await measure("Guest homepage");
     await at("/access");
     await measure("Sign in");

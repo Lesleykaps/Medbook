@@ -16,6 +16,7 @@ export default async function Layout({
     <StaffLayout
       actor={actor}
       pro={pro}
+      governance={process.env.MEDBOOK_PLATFORM_ENABLED==="1"}
       clinic={pro ? await staffClinicName(actor) : null}
     >
       {children}

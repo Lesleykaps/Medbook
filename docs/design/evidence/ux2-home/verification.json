@@ -1,0 +1,198 @@
+{
+  "screens": {
+    "guest": {
+      "320": {
+        "overflow": 0,
+        "small": []
+      },
+      "390": {
+        "overflow": 0,
+        "small": [],
+        "violations": [],
+        "image": "guest-390.png"
+      },
+      "768": {
+        "overflow": 0,
+        "small": [],
+        "image": "guest-768.png"
+      },
+      "1440": {
+        "overflow": 0,
+        "small": [],
+        "violations": [],
+        "image": "guest-1440.png"
+      }
+    },
+    "specialities": {
+      "320": {
+        "overflow": 0,
+        "small": []
+      },
+      "390": {
+        "overflow": 0,
+        "small": [],
+        "violations": [],
+        "image": "specialities-390.png"
+      },
+      "768": {
+        "overflow": 0,
+        "small": []
+      },
+      "1440": {
+        "overflow": 0,
+        "small": [],
+        "violations": [],
+        "image": "specialities-1440.png"
+      }
+    },
+    "guest-results": {
+      "320": {
+        "overflow": 0,
+        "small": []
+      },
+      "390": {
+        "overflow": 0,
+        "small": [],
+        "violations": [],
+        "image": "guest-results-390.png"
+      },
+      "768": {
+        "overflow": 0,
+        "small": []
+      },
+      "1440": {
+        "overflow": 0,
+        "small": [],
+        "violations": [],
+        "image": "guest-results-1440.png"
+      }
+    },
+    "clinic": {
+      "320": {
+        "overflow": 0,
+        "small": []
+      },
+      "390": {
+        "overflow": 0,
+        "small": [],
+        "violations": [],
+        "image": "clinic-390.png"
+      },
+      "768": {
+        "overflow": 0,
+        "small": []
+      },
+      "1440": {
+        "overflow": 0,
+        "small": [],
+        "violations": [],
+        "image": "clinic-1440.png"
+      }
+    },
+    "guest-profile": {
+      "320": {
+        "overflow": 0,
+        "small": []
+      },
+      "390": {
+        "overflow": 0,
+        "small": [],
+        "violations": [],
+        "image": "guest-profile-390.png"
+      },
+      "768": {
+        "overflow": 0,
+        "small": []
+      },
+      "1440": {
+        "overflow": 0,
+        "small": [],
+        "violations": [],
+        "image": "guest-profile-1440.png"
+      }
+    },
+    "different-clinic": {
+      "390": {
+        "overflow": 0,
+        "small": [],
+        "violations": [],
+        "image": "different-clinic-390.png"
+      }
+    },
+    "patient": {
+      "320": {
+        "overflow": 0,
+        "small": []
+      },
+      "390": {
+        "overflow": 0,
+        "small": [],
+        "violations": [],
+        "image": "patient-390.png"
+      },
+      "1440": {
+        "overflow": 0,
+        "small": [],
+        "violations": [],
+        "image": "patient-1440.png"
+      }
+    },
+    "clinics": {
+      "320": {
+        "overflow": 0,
+        "small": []
+      },
+      "390": {
+        "overflow": 0,
+        "small": [],
+        "violations": [],
+        "image": "clinics-390.png"
+      },
+      "768": {
+        "overflow": 0,
+        "small": []
+      },
+      "1440": {
+        "overflow": 0,
+        "small": [],
+        "violations": [],
+        "image": "clinics-1440.png"
+      }
+    }
+  },
+  "flows": [
+    "Signed-out speciality and city discovery",
+    "Clinic, doctor and filtered return links",
+    "Exact public booking destination survives clinic sign-in",
+    "One pay-at-clinic reference, amount and time across three independent accounts",
+    "Taken time disappears from public results",
+    "Wrong clinic membership cannot open checkout",
+    "Private patient clinic links stay in their own workspace"
+  ],
+  "browsers": [
+    {
+      "name": "iPhone 13 WebKit",
+      "version": "27.2",
+      "result": "Homepage through booking sign-in passed"
+    },
+    {
+      "name": "Firefox",
+      "version": "159.0",
+      "result": "Homepage through booking sign-in passed"
+    }
+  ],
+  "performance": [],
+  "booking": {
+    "fictional": true,
+    "reference": "MB-30AFD7A6B122",
+    "clinic": "Borrowdale Dental Practice",
+    "fee": "US$40",
+    "startsAt": "2026-12-01T07:30:00.000Z",
+    "payment": "Due at clinic",
+    "verifiedIn": [
+      "My appointments",
+      "Doctor schedule",
+      "Admin appointments"
+    ]
+  }
+}

@@ -1,0 +1,180 @@
+{
+  "fictional": true,
+  "checks": [
+    "A signed-in patient saved a validated +263 contact and email preference, then booked using that preference.",
+    "A patient moved and cancelled the same appointment. Independent doctor and clinic accounts agreed on the time, fee, reference and payment at each step.",
+    "Signed-out and other-patient calendar and detail reads were denied. The private calendar used a stable UID and updated sequence.",
+    "A patient data request reached the clinic review queue, and its changed status returned to the patient.",
+    "The dedicated fictional patient reset their password using the private local mail preview, then signed in. The original local rehearsal credentials are usable.",
+    "WebKit iPhone 13 27.2 opened a protected deep link and read the saved appointment.",
+    "Firefox 159.0 opened a protected deep link and read the saved appointment.",
+    "A separate confirmed fictional appointment is available for local reviewer changes and was checked in both dashboards."
+  ],
+  "sample": {
+    "reference": "MB-1B8EC51C84C1",
+    "fee": "US$40",
+    "initial": "2026-12-01T12:00:00.000Z",
+    "moved": "2026-12-01T12:30:00.000Z",
+    "openForReview": {
+      "reference": "MB-5C31A06EE708",
+      "startsAt": "2026-12-01T08:00:00.000Z"
+    }
+  },
+  "captures": {
+    "activate-390": {
+      "overflow": 0,
+      "issues": [],
+      "small": []
+    },
+    "verify-390": {
+      "overflow": 0,
+      "issues": [],
+      "small": []
+    },
+    "reset-390": {
+      "overflow": 0,
+      "issues": [],
+      "small": []
+    },
+    "sign-in-390": {
+      "overflow": 0,
+      "issues": [],
+      "small": []
+    },
+    "sign-in-1440": {
+      "overflow": 0,
+      "issues": [],
+      "small": []
+    },
+    "account-320": {
+      "overflow": 0,
+      "issues": [],
+      "small": []
+    },
+    "account-390": {
+      "overflow": 0,
+      "issues": [],
+      "small": []
+    },
+    "account-768": {
+      "overflow": 0,
+      "issues": [],
+      "small": []
+    },
+    "account-1440": {
+      "overflow": 0,
+      "issues": [],
+      "small": []
+    },
+    "booking-390": {
+      "overflow": 0,
+      "issues": [],
+      "small": []
+    },
+    "booking-1440": {
+      "overflow": 0,
+      "issues": [],
+      "small": []
+    },
+    "review-390": {
+      "overflow": 0,
+      "issues": [],
+      "small": []
+    },
+    "appointments-390": {
+      "overflow": 0,
+      "issues": [],
+      "small": []
+    },
+    "appointments-1440": {
+      "overflow": 0,
+      "issues": [],
+      "small": []
+    },
+    "overview-320": {
+      "overflow": 0,
+      "issues": [],
+      "small": []
+    },
+    "overview-390": {
+      "overflow": 0,
+      "issues": [],
+      "small": []
+    },
+    "overview-768": {
+      "overflow": 0,
+      "issues": [],
+      "small": []
+    },
+    "overview-1440": {
+      "overflow": 0,
+      "issues": [],
+      "small": []
+    },
+    "details-320": {
+      "overflow": 0,
+      "issues": [],
+      "small": []
+    },
+    "details-390": {
+      "overflow": 0,
+      "issues": [],
+      "small": []
+    },
+    "details-768": {
+      "overflow": 0,
+      "issues": [],
+      "small": []
+    },
+    "details-1440": {
+      "overflow": 0,
+      "issues": [],
+      "small": []
+    },
+    "reschedule-320": {
+      "overflow": 0,
+      "issues": [],
+      "small": []
+    },
+    "reschedule-390": {
+      "overflow": 0,
+      "issues": [],
+      "small": []
+    },
+    "reschedule-768": {
+      "overflow": 0,
+      "issues": [],
+      "small": []
+    },
+    "reschedule-1440": {
+      "overflow": 0,
+      "issues": [],
+      "small": []
+    },
+    "review-move-390": {
+      "overflow": 0,
+      "issues": [],
+      "small": []
+    },
+    "confirm-cancel-390": {
+      "overflow": 0,
+      "issues": [],
+      "small": []
+    },
+    "privacy-390": {
+      "overflow": 0,
+      "issues": [],
+      "small": []
+    },
+    "clinic-privacy-390": {
+      "overflow": 0,
+      "issues": [],
+      "small": []
+    },
+    "recover-390": {
+      "overflow": 0,
+      "issues": [],
+      "small": []
+    }
+  }
+}

@@ -1,33 +1,62 @@
-export type Role = "patient" | "doctor" | "admin";
+import type { ChangePolicy } from "./change-policy";
+export type Role = "patient" | "doctor" | "admin" | "receptionist";
 export const walletMethods = ["ecocash", "onemoney"] as const;
 export type WalletMethod = (typeof walletMethods)[number];
 export type PaymentMethod = "clinic" | WalletMethod;
 export type PaymentStatus =
-  | "due"
-  | "void"
-  | "pending"
-  | "paid"
-  | "failed"
-  | "refunded";
+  "not_due" | "due" | "void" | "pending" | "paid" | "failed" | "refunded";
 export type WalletMode = "simulator" | "paynow-test" | "unavailable";
 export type WalletAvailability = {
   mode: WalletMode;
   methods: readonly WalletMethod[];
 };
 export type TestScenario = "success" | "delayed" | "cancelled" | "insufficient";
+export type BookingMode = "instant" | "request";
+export const declineReasons = {
+  schedule_conflict: "The practitioner is unavailable at this time.",
+  service_unavailable: "The clinic cannot provide this service at this time.",
+  contact_clinic: "Please contact the clinic to arrange your visit.",
+} as const;
+export type BookingPolicy = {
+  booking_mode?: BookingMode;
+  request_hours?: number;
+};
+export function bookingPolicyKey(policy: BookingPolicy) {
+  return policy.booking_mode === "request"
+    ? "request/" + policy.request_hours
+    : "instant";
+}
+export function reviewWindow(hours: number) {
+  return hours + (hours === 1 ? " hour" : " hours");
+}
 export type Checkout = {
+  expectedBookingPolicy?: string;
   method: PaymentMethod;
+  expectedFeeCents?: number;
+  expectedService?: { name: string; minutes: number };
   scenario?: TestScenario;
   email?: string;
+  operationKey?: string;
+  expectedPolicy?: string;
 };
 export type EmailMode = "preview" | "resend" | "resend-test";
 export const appointmentStatusLabels = {
+  pending_review: "Awaiting practitioner review",
+  declined: "Request declined",
+  request_expired: "Request expired",
   awaiting_payment: "Awaiting payment",
   confirmed: "Confirmed",
   expired: "Hold expired",
+  checked_in: "Checked in",
+  completed: "Completed",
+  no_show: "No-show",
   cancelled: "Cancelled",
 } as const;
 export const noticeKindLabels = {
+  request_received: "Appointment request received",
+  request_declined: "Appointment request declined",
+  request_expired: "Appointment request expired",
+  request_withdrawn: "Appointment request withdrawn",
   confirmation: "Appointment confirmed",
   reschedule: "Appointment rescheduled",
   cancellation: "Appointment cancelled",
@@ -64,6 +93,7 @@ export const paymentMethodLabels: Record<PaymentMethod, string> = {
   onemoney: "OneMoney",
 };
 export const paymentStatusLabels: Record<PaymentStatus, string> = {
+  not_due: "No payment due",
   due: "Due at clinic",
   void: "Voided",
   pending: "Pending",
@@ -84,7 +114,20 @@ export type Actor = {
   role: Role;
   demo: boolean;
 };
-export type Visit = {
+export type Visit = ChangePolicy & {
+  credential_followup?: boolean;
+  request_deadline?: string | null;
+  decline_reason?: keyof typeof declineReasons | null;
+  reviewed_at?: string | null;
+  can_review?: boolean;
+  offering_id?: string;
+  booking_source: "phone" | "walk_in" | "whatsapp" | null;
+  entered_by: string | null;
+  terms_recorded: boolean;
+  patient_moves_enabled: boolean;
+  contact_phone: string | null;
+  contact_language: string | null;
+  city: string;
   reference: string;
   status: keyof typeof appointmentStatusLabels;
   hold_until: string | null;
@@ -111,6 +154,7 @@ export type Slot = {
   visit_type_id: string;
   starts_at: string;
   state: "open" | "booked" | "blocked";
+  toggleable?: boolean;
 };
 export type Service = {
   doctor: string;
@@ -122,47 +166,84 @@ export type Service = {
   fee_cents: number;
   currency: string;
 };
-export type DoctorProfile = Service & {
+export type CheckoutService = Omit<Service, "speciality"> & BookingPolicy & {
   slug: string;
+};
+export type DirectoryProfile = Service &
+  BookingPolicy & {
+    slug: string;
+    clinic_key: string;
+    medical_aid?: string[] | null;
+    aid_confirmed?: string | null;
+    discipline: string;
+    biography: string;
+    qualifications: string;
+    languages: string[];
+    portrait: string | null;
+    next_open: string | null;
+  };
+export type DoctorProfile = DirectoryProfile & {
   doctor_id: string;
   visit_type_id: string;
-  discipline: string;
-  biography: string;
-  qualifications: string;
-  languages: string[];
-  portrait: string | null;
-  next_open: string | null;
 };
 export type Workspace = {
   actor: Actor;
   visits: Visit[];
+  pending_requests?: Pick<
+    Visit,
+    "reference" | "patient" | "starts_at" | "request_deadline"
+  >[];
   slots: Slot[];
   service: Service;
 };
 export const roleHome: Record<Role, string> = {
-  patient: "/",
+  patient: "/patient",
   doctor: "/doctor/schedule",
   admin: "/admin/appointments",
+  receptionist: "/reception",
 };
-export function clinicDate(value: string, options: Intl.DateTimeFormatOptions) {
+export function clinicDate(value: string | number, options: Intl.DateTimeFormatOptions) {
   return new Intl.DateTimeFormat("en-GB", {
     timeZone: "Africa/Harare",
     ...options,
   }).format(new Date(value));
 }
-export const dayKey = (value: string) =>
-  clinicDate(value, { day: "2-digit", month: "short", year: "numeric" });
-export const timeLabel = (value: string) =>
-  clinicDate(value, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+const clinicDay = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Africa/Harare",
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+});
+const clinicTime = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Africa/Harare",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+export const dayKey = (value: string | number) => clinicDay.format(new Date(value));
+export const timeLabel = (value: string | number) => clinicTime.format(new Date(value));
 export const visitTime = (value: string) =>
   dayKey(value) + " · " + timeLabel(value) + " CAT";
 export const money = (cents: number) =>
-  "US$" + (cents / 100).toLocaleString("en-US", { maximumFractionDigits: 2 });
-export function paymentSummary(visit: Pick<Visit, "payment_method" | "payment">) {
+  "US$" +
+  (cents / 100).toLocaleString("en-US", {
+    minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
+    maximumFractionDigits: 2,
+  });
+export function paymentSummary(
+  visit: Pick<Visit, "payment_method" | "payment">,
+) {
   if (visit.payment_method === "clinic") {
+    if (visit.payment === "not_due")
+      return "Pay at the clinic if your request is approved.";
     if (visit.payment === "void") return "No payment is due at the clinic.";
     if (visit.payment === "due") return "Pay at the clinic when you arrive.";
     return "Clinic payment · " + paymentStatusLabels[visit.payment] + ".";
   }
-  return paymentMethodLabels[visit.payment_method] + " test payment · " + paymentStatusLabels[visit.payment] + ".";
+  return (
+    paymentMethodLabels[visit.payment_method] +
+    " test payment · " +
+    paymentStatusLabels[visit.payment] +
+    "."
+  );
 }

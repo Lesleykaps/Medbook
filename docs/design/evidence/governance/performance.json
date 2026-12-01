@@ -1,0 +1,86 @@
+[
+  {
+    "run": 1,
+    "screen": "Operator overview",
+    "lcp": 1412,
+    "cls": 0.019892977885256107,
+    "gzipJs": 180106
+  },
+  {
+    "run": 2,
+    "screen": "Operator overview",
+    "lcp": 1372,
+    "cls": 0.019892977885256107,
+    "gzipJs": 180106
+  },
+  {
+    "run": 3,
+    "screen": "Operator overview",
+    "lcp": 1356,
+    "cls": 0.019892977885256107,
+    "gzipJs": 180106
+  },
+  {
+    "run": 1,
+    "screen": "Verification case",
+    "lcp": 1528,
+    "cls": 0.0008751416070434062,
+    "gzipJs": 180916
+  },
+  {
+    "run": 2,
+    "screen": "Verification case",
+    "lcp": 1476,
+    "cls": 0.0008751416070434062,
+    "gzipJs": 180916
+  },
+  {
+    "run": 3,
+    "screen": "Verification case",
+    "lcp": 1548,
+    "cls": 0.0008751416070434062,
+    "gzipJs": 180916
+  },
+  {
+    "run": 1,
+    "screen": "Practice verification",
+    "lcp": 1576,
+    "cls": 0.009809850879216318,
+    "gzipJs": 228580
+  },
+  {
+    "run": 2,
+    "screen": "Practice verification",
+    "lcp": 1616,
+    "cls": 0.009809850879216318,
+    "gzipJs": 228580
+  },
+  {
+    "run": 3,
+    "screen": "Practice verification",
+    "lcp": 1448,
+    "cls": 0.009809850879216318,
+    "gzipJs": 228580
+  },
+  {
+    "run": 1,
+    "screen": "Support",
+    "lcp": 1420,
+    "cls": 0.00023777099085047163,
+    "gzipJs": 180916
+  },
+  {
+    "run": 2,
+    "screen": "Support",
+    "lcp": 1408,
+    "cls": 0.00023777099085047163,
+    "gzipJs": 180916
+  },
+  {
+    "run": 3,
+    "screen": "Support",
+    "lcp": 1564,
+    "cls": 0.00023777099085047163,
+    "gzipJs": 180916
+  }
+]

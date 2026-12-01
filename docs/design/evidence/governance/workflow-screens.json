@@ -1,0 +1,186 @@
+{
+  "headings": {
+    "assigned-review-decision": "Dr. Fictional Credential",
+    "published-registration": "Dr. Fictional Credential",
+    "affected-appointment": "Appointment details",
+    "clinic-follow-up": "Credential submissions",
+    "approved-clinic-information": "Fictional Hillside Credential Clinic"
+  },
+  "screens": {
+    "assigned-review-decision-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "assigned-review-decision-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "assigned-review-decision-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "assigned-review-decision-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "assigned-review-decision-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "published-registration-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "published-registration-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "published-registration-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "published-registration-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "published-registration-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "affected-appointment-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "affected-appointment-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "affected-appointment-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "affected-appointment-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "affected-appointment-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "clinic-follow-up-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "clinic-follow-up-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "clinic-follow-up-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "clinic-follow-up-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "clinic-follow-up-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "approved-clinic-information-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "approved-clinic-information-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "approved-clinic-information-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "approved-clinic-information-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "approved-clinic-information-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    }
+  }
+}

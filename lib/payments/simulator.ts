@@ -1,4 +1,4 @@
-import { db } from "../booking/database";
+import { db } from "../booking/clinic-database";
 import type { Actor } from "../booking/types";
 
 export function localSimulator(actor: Actor) {

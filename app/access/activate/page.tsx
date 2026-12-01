@@ -2,7 +2,7 @@ import Link from "next/link";
 import { InviteField } from "@/components/booking/invite-field";
 import { WorkspaceGate } from "@/components/booking/workspace-gate";
 import { Button, Notice, TextField } from "@/components/ui/foundations";
-import { patientDestination } from "@/lib/booking/session";
+import { patientDestination, practiceDestination, receptionDestination } from "@/lib/booking/session";
 
 export const metadata = {
   title: "Activate your account | MedBook",
@@ -15,7 +15,7 @@ export default async function ActivatePage({
   searchParams: Promise<{ error?: string; next?: string }>;
 }) {
   const { error, next } = await searchParams;
-  const destination = patientDestination(next ?? null);
+  const destination = practiceDestination(next??null) ?? receptionDestination(next??null) ?? patientDestination(next ?? "/patient");
   return (
     <WorkspaceGate>
       <h1>Activate your account</h1>

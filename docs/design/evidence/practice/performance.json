@@ -1,0 +1,65 @@
+[
+  {
+    "route": "/practice/calendar",
+    "run": 1,
+    "lcp": 804,
+    "cls": 0.0012038390599956,
+    "gzipJs": 225115
+  },
+  {
+    "route": "/practice/calendar",
+    "run": 2,
+    "lcp": 884,
+    "cls": 0.0012038390599956,
+    "gzipJs": 225115
+  },
+  {
+    "route": "/practice/calendar",
+    "run": 3,
+    "lcp": 820,
+    "cls": 0.0012038390599956,
+    "gzipJs": 225115
+  },
+  {
+    "route": "/practice/staff",
+    "run": 1,
+    "lcp": 936,
+    "cls": 0.00888931572477004,
+    "gzipJs": 226959
+  },
+  {
+    "route": "/practice/staff",
+    "run": 2,
+    "lcp": 904,
+    "cls": 0.00888931572477004,
+    "gzipJs": 226959
+  },
+  {
+    "route": "/practice/staff",
+    "run": 3,
+    "lcp": 992,
+    "cls": 0.00888931572477004,
+    "gzipJs": 226959
+  },
+  {
+    "route": "/practice/settings",
+    "run": 1,
+    "lcp": 804,
+    "cls": 0.0009491986891521663,
+    "gzipJs": 226491
+  },
+  {
+    "route": "/practice/settings",
+    "run": 2,
+    "lcp": 792,
+    "cls": 0.0009491986891521663,
+    "gzipJs": 226491
+  },
+  {
+    "route": "/practice/settings",
+    "run": 3,
+    "lcp": 792,
+    "cls": 0.0009491986891521663,
+    "gzipJs": 226491
+  }
+]

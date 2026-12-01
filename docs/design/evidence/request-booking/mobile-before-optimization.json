@@ -1,0 +1,47 @@
+{
+  "method": "Three cold 390 × 844 navigations per screen in Chromium, 4× CPU slowdown, 150 ms latency and 1.6 Mbps down.",
+  "runs": [
+    {
+      "run": 1,
+      "screen": "Patient checkout",
+      "lcp": 2760,
+      "cls": 0.004165194836659478,
+      "gzipJs": 189513
+    },
+    {
+      "run": 2,
+      "screen": "Patient checkout",
+      "lcp": 2088,
+      "cls": 0.004165194836659478,
+      "gzipJs": 189513
+    },
+    {
+      "run": 3,
+      "screen": "Patient checkout",
+      "lcp": 2064,
+      "cls": 0.004165194836659478,
+      "gzipJs": 189513
+    },
+    {
+      "run": 1,
+      "screen": "Practitioner review",
+      "lcp": 2148,
+      "cls": 0.0004097691950975022,
+      "gzipJs": 235988
+    },
+    {
+      "run": 2,
+      "screen": "Practitioner review",
+      "lcp": 2152,
+      "cls": 0.0004097691950975022,
+      "gzipJs": 235988
+    },
+    {
+      "run": 3,
+      "screen": "Practitioner review",
+      "lcp": 2232,
+      "cls": 0.0004097691950975022,
+      "gzipJs": 235988
+    }
+  ]
+}

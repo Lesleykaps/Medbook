@@ -1,0 +1,146 @@
+{
+  "synthetic": true,
+  "engine": "158.0.8127.37",
+  "screens": {
+    "search": {
+      "320": {
+        "overflow": 0,
+        "small": []
+      },
+      "390": {
+        "overflow": 0,
+        "small": [],
+        "violations": [],
+        "image": "search-390.png"
+      },
+      "768": {
+        "overflow": 0,
+        "small": [],
+        "image": "search-768.png"
+      },
+      "1440": {
+        "overflow": 0,
+        "small": [],
+        "violations": [],
+        "image": "search-1440.png"
+      }
+    },
+    "filters": {
+      "320": {
+        "overflow": 0,
+        "small": []
+      },
+      "390": {
+        "overflow": 0,
+        "small": [],
+        "violations": [],
+        "image": "filters-390.png"
+      }
+    },
+    "empty": {
+      "320": {
+        "overflow": 0,
+        "small": []
+      },
+      "390": {
+        "overflow": 0,
+        "small": [],
+        "violations": [],
+        "image": "empty-390.png"
+      }
+    },
+    "profile": {
+      "320": {
+        "overflow": 0,
+        "small": []
+      },
+      "390": {
+        "overflow": 0,
+        "small": [],
+        "violations": [],
+        "image": "profile-390.png"
+      },
+      "768": {
+        "overflow": 0,
+        "small": []
+      },
+      "1440": {
+        "overflow": 0,
+        "small": [],
+        "violations": [],
+        "image": "profile-1440.png"
+      }
+    },
+    "choose": {
+      "320": {
+        "overflow": 0,
+        "small": []
+      },
+      "390": {
+        "overflow": 0,
+        "small": [],
+        "violations": [],
+        "image": "choose-390.png"
+      },
+      "768": {
+        "overflow": 0,
+        "small": []
+      },
+      "1440": {
+        "overflow": 0,
+        "small": [],
+        "violations": []
+      }
+    },
+    "review": {
+      "320": {
+        "overflow": 0,
+        "small": []
+      },
+      "390": {
+        "overflow": 0,
+        "small": [],
+        "violations": [],
+        "image": "review-390.png"
+      },
+      "768": {
+        "overflow": 0,
+        "small": []
+      },
+      "1440": {
+        "overflow": 0,
+        "small": [],
+        "violations": [],
+        "image": "review-1440.png"
+      }
+    },
+    "confirmation": {
+      "390": {
+        "overflow": 0,
+        "small": [],
+        "violations": [],
+        "image": "confirmation-390.png"
+      }
+    },
+    "no-times": {
+      "320": {
+        "overflow": 0,
+        "small": []
+      },
+      "390": {
+        "overflow": 0,
+        "small": [],
+        "violations": [],
+        "image": "no-times-390.png"
+      }
+    }
+  },
+  "checks": [
+    "Both pages sort by fee; Back to results restores the doctor, page and sort.",
+    "Mobile filters cancel and restore keyboard focus, Apply and Reset change live results, empty search recovers.",
+    "Card, profile, receipt and persisted visit agree on fee and time; Edit preserves contact and slot; a stale review cannot double-book.",
+    "The same reference and amount are due at clinic in My appointments, the doctor schedule and admin appointments.",
+    "Closing weekly hours removes availability from list, profile and direct booking while the existing appointment remains visible."
+  ],
+  "performance": []
+}

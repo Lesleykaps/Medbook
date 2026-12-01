@@ -1,0 +1,44 @@
+import { headers } from "next/headers";
+import { notFound, redirect } from "next/navigation";
+import { WorkspaceGate } from "@/components/booking/workspace-gate";
+import { PatientRegistrationForm } from "@/components/booking/patient-registration-form";
+import { sessionActor } from "@/lib/booking/session";
+import { patientSignupMail } from "@/lib/booking/patient-registration";
+import { directoryMode } from "@/lib/discovery/context";
+import {
+  publicBookingChoice,
+  publishedBookingTarget,
+} from "@/lib/discovery/publications";
+
+export const metadata = {
+  title: "Create a patient account | MedBook",
+  robots: { index: false, follow: false },
+};
+export default async function Register({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string }>;
+}) {
+  const choice = publicBookingChoice((await searchParams).next);
+  const mail = patientSignupMail((await headers()).get("host"));
+  if (!choice || !mail) notFound();
+  const booking = await publishedBookingTarget(
+    await directoryMode(),
+    choice.clinic,
+    choice.slug,
+  );
+  if (!booking) notFound();
+  if (await sessionActor()) redirect(choice.path);
+  return (
+    <WorkspaceGate>
+      <h1>Create a patient account</h1>
+      <p>
+        Verify your email to book with {booking.doctor} at {booking.clinic}.
+      </p>
+      <PatientRegistrationForm
+        next={choice.path}
+        preview={mail.mode === "preview"}
+      />
+    </WorkspaceGate>
+  );
+}

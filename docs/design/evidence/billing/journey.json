@@ -1,0 +1,47 @@
+{
+  "environment": "Disposable loopback PostgreSQL with fictional sign-ins and a local Chromium browser",
+  "settlement": "Manual entry of fictional bank and mobile-money statement rows.",
+  "clock": "The paid term start and end were positioned around the real clock to exercise time boundaries on disposable records.",
+  "invoiceTotalCents": 6000,
+  "independentStatementChecks": [
+    {
+      "observed_cents": 5900,
+      "observed_currency": "USD",
+      "observed_method": "bank",
+      "outcome": "statement_mismatch"
+    },
+    {
+      "observed_cents": 6000,
+      "observed_currency": "ZWG",
+      "observed_method": "bank",
+      "outcome": "statement_mismatch"
+    },
+    {
+      "observed_cents": 6000,
+      "observed_currency": "USD",
+      "observed_method": "mobile",
+      "outcome": "statement_mismatch"
+    },
+    {
+      "observed_cents": 6000,
+      "observed_currency": "USD",
+      "observed_method": "bank",
+      "outcome": "verified"
+    }
+  ],
+  "verifiedReceiptCount": 1,
+  "retainedPractitionerAccounts": 2,
+  "finalConsultation": {
+    "status": "cancelled",
+    "payment": "void",
+    "amount_cents": 3500
+  },
+  "checks": [
+    "The signed-in practice owner started a Clinic trial and requested a US$60 invoice from its stored plan version.",
+    "A short payment, a ZWG statement against a USD invoice and a mobile statement against a bank transfer each produced a reconciliation exception. The trial stayed active without a receipt.",
+    "Two reviewer sessions submitted the same matched bank statement. The owner could open one verified receipt with the external reference and the Clinic subscription became active.",
+    "Guest, patient, practitioner, receptionist, ordinary manager and another practice owner could not open the private invoice. The practice owner could not verify its own transfer.",
+    "With two practitioners, the owner acknowledged the lower seat limit and scheduled Basic. At the period boundary both accounts stayed active and the staff screen prevented a third practitioner invitation.",
+    "Beyond the subscription grace window, staff could read and export the existing diary and the patient could cancel the saved visit. Its US$35 consultation payment became void, and the owner's subscription receipt remained available."
+  ]
+}

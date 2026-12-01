@@ -1,5 +1,18 @@
 # Component catalog and interaction contracts
 
+## Candidate components
+
+The waitlist form and openings list, consultation statement, practice report, channel permission forms and patient guides use server-rendered forms, visible labels and the existing buttons, notice and workspace components. The checkout accepts an optional preferred slot and validates it against the current calendar. The staff authenticator is a client form with server actions, explicit setup and one-time recovery display. [Route inventory](route-inventory.md) · [Candidate handover](../prd-v2-candidate.md)
+
+## Provider acquisition and setup
+
+| Component | Contract |
+| --- | --- |
+| PublicPlans and SetupLink | Read the active catalogue, distinguish proposed from approved prices and select a working signup or sign-in destination. Used in the Pro overview and pricing page. [Public components](../../components/booking/provider-acquisition.tsx) |
+| SignupForm and InviteField | Use labelled inputs, single-use email links, pending feedback and ordinary password-manager fields. An email link also works in an already-open verification tab. [Signup form](../../components/booking/provider-signup.tsx) |
+| SetupForm | Reuse labelled fields, native radio buttons and selects, persistent validation feedback and a pending submit state for practice, service and profile changes. [Private form](../../components/booking/provider-setup-form.tsx) |
+| Practice checklist and private preview | Combine saved progress, specific next actions, current credential decisions, the real service fee and weekly hours inside the MedBook Pro shell. [Screenshots and mobile checks](provider-onboarding.md#evidence) |
+
 UX-1 implements the base actions, field, status, notice, skip, loading and shell primitives. The local gallery exercises validation, save, reset, navigation and connectivity. The tables below retain proposed contracts for subsequent packages. [Runtime component map](ux1-foundations.md#runtime-components)
 
 The [existing component inventory](component-inventory.md) follows runtime imports from all 27 App Router entry files. It records every source module under components, its exports, visible control types, callers and proposed disposition. Of 68 modules, 16 are imported by normal runtime entry points, five exclusively by loopback routes, and 47 have no route import path. Reachability is at file level. An exported function can still be unused within a reachable module. Shell or provider authorization is always checked separately.
@@ -44,6 +57,16 @@ The [existing component inventory](component-inventory.md) follows runtime impor
 | Subscription expires with upcoming appointments | Present balance, grace date, contact and safe read/cancel/export actions. | Server enforces capability limits while existing visit access survives downgrade. |
 
 ## Implementation boundaries
+
+The billing summary presents the plan, term, collection method and actual usage. Each issued invoice opens a printable statement with its items and payment history. Owners and independent reviewers use different forms. Only verified transfers receive a printable receipt. [Subscription and billing screens](practice-billing.md)
+
+MedBook Admin reuses the workspace shell, mobile navigation dialog and focus styles. Shared headers, filter forms, status labels, timelines, mobile row labels and scoped action feedback support verification, support, finance and audit. Credential decisions show the submitted facts, evidence state and number of affected visits. [Governance components and screenshots](platform-governance.md)
+
+The practice calendar shares a branch selector, practitioner filter and date controls across Day, Week, Month and Agenda. Week and Month become dated lists on phones. Each entry opens the role’s existing appointment receipt. Staff invitations show the activation code once. The service editor keeps entered values when validation fails. [Practice components and screenshots](practice-operations.md#screens-and-regression-evidence)
+
+The reception workspace uses a dated queue with count links to Expected, Waiting and Finished. Intake combines server-scoped patient matching with a review step. Attendance, cancellation and reschedule each show their consequences before submission. A delivery exception can be followed up privately or handed to the clinic admin. [Reception interactions](reception-and-messaging.md)
+
+The patient shell now uses four mobile destinations and one active navigation state. The overview’s next-visit card and appointment receipt show the clinic, time in CAT and persisted fee. Rescheduling reuses the live slot inventory, offers a keyboard-operable time choice and requires review before submission. The patient account form saves validated contacts and records changes to the email default. [Patient components and rendered states](ux3-patient-portal.md#screenshots)
 
 Use the existing Next.js/React/TypeScript stack, React Aria/Radix primitives and Lucide where already suitable. Most public content can be server-rendered. Client islands own temporary selection, disclosure and in-flight form state. Persistence, entitlements, case status, price, availability and limits belong to the server. Create a single domain formatting and status map from existing types. Any new dependency must justify keyboard behavior, license, bundle cost and maintenance. Stage the gallery locally and include submitted/empty/failed/retry screenshots. The [identity sheet](proposal/index.html) is a design review artifact. The interactive component gallery with real action handlers is a UX-1 acceptance item.
 

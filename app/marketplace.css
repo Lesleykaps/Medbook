@@ -1,0 +1,579 @@
+.market-page,
+.market-message {
+  color: var(--text-primary);
+  font-family: var(--body);
+}
+.market-wrap {
+  width: min(1180px, calc(100% - 2 * var(--gutter)));
+  margin-inline: auto;
+}
+.market-page h1,
+.market-page h2,
+.market-page h3,
+.market-message h1 {
+  font-family: var(--heading);
+  color: var(--brand-900);
+  line-height: 1.16;
+}
+.market-page h1,
+.market-message h1 {
+  font-weight: 680;
+  font-size: clamp(2.1rem, 4.5vw, 3.7rem);
+  letter-spacing: -0.055em;
+}
+.market-page h2 {
+  font-size: clamp(1.45rem, 2.7vw, 2.05rem);
+  font-weight: 665;
+  letter-spacing: -0.044em;
+}
+.market-page h3 {
+  font-weight: 640;
+  letter-spacing: -0.025em;
+  font-size: 1.08rem;
+}
+.market-page {
+  background: var(--surface);
+}
+.market-preview {
+  margin: 0;
+  padding: 6px var(--gutter);
+  background: var(--surface-muted);
+  color: var(--text-secondary);
+  text-align: center;
+  font: 540 0.8rem/1.4 var(--body);
+}
+.market-hero {
+  background: var(--brand-50);
+  border-bottom: 1px solid var(--brand-200);
+}
+.market-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  grid-template-areas: "intro photo" "search photo";
+  gap: 22px clamp(28px, 4vw, 66px);
+  padding-block: clamp(30px, 4.2vw, 64px);
+}
+.market-intro {
+  grid-area: intro;
+  align-self: end;
+}
+.market-place {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--brand-800);
+  font-size: 0.88rem;
+  font-weight: 630;
+}
+.market-intro h1 {
+  margin-block: 14px 17px;
+  font-size: clamp(2.9rem, 4.9vw, 3.5rem);
+  line-height: 1.04;
+}
+.market-intro > p:last-child,
+.market-index-head h1 + p {
+  color: var(--text-secondary);
+  max-width: 48ch;
+  font-size: 1.04rem;
+  line-height: 1.6;
+}
+.market-hero-photo {
+  grid-area: photo;
+  min-height: 300px;
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-editorial);
+  background: var(--brand-200);
+}
+.market-hero-photo img {
+  object-fit: cover;
+  object-position: 76% 43%;
+}
+.market-search {
+  grid-area: search;
+  display: grid;
+  align-self: start;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 12px;
+}
+.market-search-field {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  color: var(--text-primary);
+  font: 620 0.86rem/1.3 var(--body);
+}
+.market-input {
+  display: flex;
+  align-items: center;
+  position: relative;
+  min-width: 0;
+  padding-left: 11px;
+  gap: 7px;
+  color: var(--brand-800);
+  background: var(--surface);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-control);
+}
+.market-input > svg {
+  flex: none;
+}
+.market-input input,
+.market-input select {
+  min-width: 0;
+  flex: 1;
+  min-height: 46px;
+  padding: 6px 9px 6px 0;
+  color: var(--text-primary);
+  background: transparent;
+  font: 450 1rem/1.4 var(--body);
+  border: 0;
+}
+.market-input:focus-within {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.market-input :is(input, select):focus-visible {
+  outline: 0;
+}
+.market-input input::placeholder {
+  color: var(--text-secondary);
+  opacity: 1;
+}
+.market-select select {
+  appearance: none;
+  padding-right: 26px;
+  cursor: pointer;
+}
+.market-select svg:last-child {
+  position: absolute;
+  right: 8px;
+  pointer-events: none;
+}
+.market-cta,
+.market-secondary,
+.market-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  font: 620 0.92rem/1.35 var(--body);
+  text-decoration: none;
+}
+.market-cta,
+.market-secondary {
+  padding: 10px 18px;
+  border-radius: var(--radius-control);
+}
+.market-cta {
+  background: var(--action-bg);
+  color: var(--surface);
+}
+.market-cta:hover {
+  background: var(--action-hover);
+}
+.market-secondary {
+  background: var(--surface);
+  color: var(--brand-800);
+  border: 1px solid var(--control-border);
+}
+.market-link {
+  color: var(--brand-800);
+}
+.market-link:hover,
+.listing-clinic:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.market-search .market-cta {
+  justify-self: start;
+  min-width: 142px;
+}
+.market-search:has(.market-search-field:only-of-type) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.market-sections {
+  display: grid;
+  gap: clamp(36px, 5vw, 66px);
+  padding-block: clamp(30px, 4.5vw, 65px);
+}
+.market-section-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 15px;
+}
+.market-specialities {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--border);
+  gap: 0 23px;
+  list-style: none;
+}
+.market-specialities a {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 66px;
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 3px;
+  font-weight: 580;
+}
+.market-specialities svg {
+  flex: none;
+  color: var(--brand-700);
+}
+.market-specialities svg:last-child {
+  margin-left: auto;
+}
+.market-specialities a:hover {
+  color: var(--brand-800);
+  background: var(--brand-50);
+}
+.market-clinics {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  overflow: clip;
+  list-style: none;
+}
+.market-clinics li {
+  display: grid;
+  grid-template-columns: minmax(190px, 1.45fr) minmax(101px, 0.65fr) minmax(
+      145px,
+      1fr
+    ) auto;
+  gap: 12px 20px;
+  align-items: center;
+  padding: 18px 22px;
+}
+.market-clinics li + li {
+  border-top: 1px solid var(--border);
+}
+.market-clinic-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.market-facility-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 46px;
+  height: 48px;
+  border-radius: 10px;
+  background: var(--brand-50);
+  color: var(--brand-800);
+}
+.market-clinic-identity h3 {
+  margin-bottom: 4px;
+}
+.market-clinic-identity p,
+.market-clinic-detail > span,
+.market-location dt {
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+}
+.market-clinic-identity p {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.market-clinic-detail {
+  display: grid;
+  gap: 4px;
+}
+.market-clinic-detail strong {
+  font-weight: 630;
+  font-size: 0.96rem;
+  color: var(--brand-900);
+}
+.market-how {
+  border-block: 1px solid var(--border);
+  padding-block: clamp(25px, 3vw, 38px);
+}
+.market-how ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px 38px;
+  list-style: none;
+  margin-top: 22px;
+}
+.market-how svg {
+  color: var(--brand-700);
+  margin-bottom: 10px;
+}
+.market-how li p,
+.market-invite p,
+.market-empty p,
+.market-message p {
+  margin-top: 6px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+.market-invite {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 22px;
+}
+.market-empty {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  border-block: 1px solid var(--border);
+  padding: 24px 0;
+}
+.market-empty > svg {
+  color: var(--brand-700);
+}
+.market-index-head {
+  background: var(--brand-50);
+  border-bottom: 1px solid var(--brand-200);
+}
+.market-index-head .market-wrap {
+  padding-block: clamp(26px, 4vw, 55px);
+}
+.market-index-head .market-link {
+  margin-bottom: 12px;
+}
+.market-index-head .market-place {
+  margin-bottom: 7px;
+}
+.market-index-head h1 + p {
+  margin-top: 8px;
+}
+.market-city-filter,
+.market-city-filter label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+}
+.market-city-filter select {
+  min-height: 44px;
+  font-size: 1rem;
+  padding: 6px 10px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-control);
+  color: var(--text-primary);
+  background: var(--surface);
+}
+.market-clinic-questions summary {
+  min-height: 44px;
+  padding-block: 0.7rem;
+  cursor: pointer;
+}
+.market-clinic-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(225px, 300px);
+  gap: clamp(24px, 5vw, 68px);
+  padding-block: clamp(28px, 4vw, 55px);
+  align-items: start;
+}
+.market-doctors {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+.market-doctors .dd-identity .care-portrait {
+  width: 76px;
+  height: 76px;
+}
+.market-location {
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--brand-700);
+  border-radius: var(--radius-panel);
+}
+.market-location > svg {
+  color: var(--brand-700);
+  margin-bottom: 8px;
+}
+.market-location h2 {
+  font-size: 1.25rem;
+}
+.market-location dl {
+  margin-block: 16px;
+}
+.market-location dl > div {
+  padding-block: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.market-location dd {
+  margin-top: 3px;
+  font-weight: 560;
+}
+.market-location p {
+  display: flex;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+.market-location p svg {
+  flex: none;
+}
+.listing-clinic {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--brand-800);
+  text-decoration: underline;
+  text-decoration-color: var(--brand-400);
+  text-underline-offset: 3px;
+}
+.dd-result .dd-location:has(.listing-clinic) {
+  align-items: center;
+  margin-block: -5px;
+}
+.dd-result .dd-location:has(.listing-clinic) > svg {
+  margin-top: 0;
+}
+.market-message {
+  padding-block: 50px;
+}
+.market-message p {
+  max-width: 60ch;
+  margin-block: 14px 20px;
+}
+.market-message .market-link {
+  margin-left: 12px;
+}
+@media (max-width: 900px) {
+  .market-clinics li {
+    grid-template-columns: minmax(160px, 1.2fr) minmax(80px, 0.6fr) minmax(
+        142px,
+        1fr
+      ) auto;
+    gap: 10px;
+    padding: 15px;
+  }
+  .market-facility-icon {
+    display: none;
+  }
+}
+@media (max-width: 750px) {
+  .market-hero-grid {
+    grid-template-columns: 1fr;
+    grid-template-areas: "intro" "search" "photo";
+    gap: 16px;
+    padding-block: 24px;
+  }
+  .market-intro h1 {
+    font-size: clamp(2.25rem, 8vw, 3.25rem);
+    margin-block: 10px;
+  }
+  .market-intro h1 br {
+    display: none;
+  }
+  .market-hero-photo {
+    min-height: 0;
+    height: clamp(120px, 28vw, 202px);
+  }
+  .market-hero-photo img {
+    object-position: 66% 38%;
+  }
+  .market-intro > p:last-child {
+    font-size: 0.97rem;
+  }
+  .market-search {
+    gap: 10px;
+  }
+  .market-specialities {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 12px;
+  }
+  .market-clinics li {
+    grid-template-columns: minmax(80px, 0.85fr) minmax(0, 1.35fr);
+  }
+  .market-clinic-identity {
+    grid-column: 1/-1;
+  }
+  .market-clinics li > .market-link {
+    justify-self: start;
+    grid-column: 1/-1;
+  }
+  .market-facility-icon {
+    display: grid;
+  }
+  .market-clinic-body {
+    grid-template-columns: 1fr;
+  }
+  .market-clinic-body aside {
+    max-width: 460px;
+  }
+  .market-how ol {
+    grid-template-columns: 1fr;
+  }
+  .market-how li {
+    display: grid;
+    grid-template-columns: 26px 1fr;
+    gap: 0 9px;
+  }
+  .market-how li p {
+    grid-column: 2;
+  }
+  .market-how svg {
+    margin: 0;
+  }
+  .site-nav {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 479px) {
+  .market-search,
+  .market-search:has(.market-search-field:only-of-type) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.7fr);
+  }
+  .market-search .market-cta,
+  .market-search:has(.market-search-field:only-of-type) .market-search-field {
+    grid-column: 1/-1;
+    justify-self: stretch;
+  }
+  .market-input {
+    padding-left: 7px;
+    gap: 4px;
+  }
+  .market-specialities a {
+    font-size: 0.9rem;
+    gap: 6px;
+  }
+  .market-specialities svg:first-child {
+    width: 17px;
+  }
+  .market-section-title .market-link {
+    font-size: 0.83rem;
+  }
+  .site-shell .site-nav {
+    gap: 2px 12px;
+  }
+}
+@media (max-width: 359px) {
+  .market-specialities {
+    grid-template-columns: 1fr;
+  }
+  .site-shell .site-nav a {
+    font-size: 0.84rem;
+  }
+}
+@media (min-width: 751px) {
+  .market-specialities:has(> li:nth-child(4):last-child) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.patient-footer-links { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; align-items: center; }
+.patient-footer-links a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 0.2em; }
+.site-foot .site-container { flex-wrap: wrap; }
+
+.staff-setup-key { overflow-wrap:anywhere; }
+.dd-filter-form input[type=number] { min-height:44px; width:100%; border:1px solid var(--mb-border, #809a95); border-radius:6px; padding:0 0.75rem; }
+
+.portal-panel summary { min-height: 44px; padding-block: 12px; cursor: pointer; font-weight: 600; }
+.portal-form label:has(input[type=checkbox]) { display: flex; gap: .65rem; align-items: center; min-height: 44px; }

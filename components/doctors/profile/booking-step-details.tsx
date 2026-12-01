@@ -41,7 +41,7 @@ export const detailsSchema = z.object({
       return !isNaN(d.getTime()) && d < new Date() && d > new Date("1900-01-01");
     }, "Enter a valid past date"),
   gender: z.enum(["female", "male", "other"], {
-    required_error: "Please select",
+    error: "Please select",
   }),
   reason: z
     .string()
@@ -74,7 +74,7 @@ export function BookingStepDetails({
     handleSubmit,
     control,
     formState: { errors },
-  } = useForm<DetailsValues>({
+  } = useForm<z.input<typeof detailsSchema>, unknown, DetailsValues>({
     resolver: zodResolver(detailsSchema),
     mode: "onBlur",
     defaultValues: {

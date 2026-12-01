@@ -1,0 +1,41 @@
+{
+  "method": "Three consecutive cold Chromium navigations to the signed-in checkout on the local review server. Each used a fresh browser context at 390 × 844 with the HTTP cache disabled, service workers blocked, 4× CPU slowdown, 150 ms latency, 1.6 Mbps down and 0.75 Mbps up.",
+  "fixture": "Fictional review clinic",
+  "publishedFutureSlots": 896,
+  "checkoutLcpBudgetMs": 2500,
+  "runs": [
+    {
+      "run": 1,
+      "screen": "Patient checkout",
+      "lcp": 2144,
+      "cls": 0.02282897374236819,
+      "lcpElement": "p",
+      "ttfb": 662,
+      "fcp": 2144,
+      "documentBytes": 12873,
+      "gzipJs": 154141
+    },
+    {
+      "run": 2,
+      "screen": "Patient checkout",
+      "lcp": 1772,
+      "cls": 0.02282897374236819,
+      "lcpElement": "p",
+      "ttfb": 260,
+      "fcp": 1772,
+      "documentBytes": 12873,
+      "gzipJs": 154141
+    },
+    {
+      "run": 3,
+      "screen": "Patient checkout",
+      "lcp": 1740,
+      "cls": 0.02282897374236819,
+      "lcpElement": "p",
+      "ttfb": 227,
+      "fcp": 1740,
+      "documentBytes": 12873,
+      "gzipJs": 154141
+    }
+  ]
+}

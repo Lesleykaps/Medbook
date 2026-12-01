@@ -1,0 +1,54 @@
+{
+  "observedAt": "2026-11-30T17:36:27.696Z",
+  "browser": "159.0.8154.6",
+  "zoom": 2,
+  "original": 1264,
+  "pages": [
+    {
+      "screen": "Public homepage",
+      "viewport": 632,
+      "document": 632
+    },
+    {
+      "screen": "Public directory",
+      "viewport": 632,
+      "document": 632
+    },
+    {
+      "screen": "Sign in",
+      "viewport": 632,
+      "document": 632
+    },
+    {
+      "screen": "Booking",
+      "viewport": 632,
+      "document": 632
+    },
+    {
+      "screen": "My appointments",
+      "viewport": 632,
+      "document": 632
+    },
+    {
+      "screen": "Practitioner schedule",
+      "viewport": 632,
+      "document": 632
+    },
+    {
+      "screen": "Reception diary",
+      "viewport": 632,
+      "document": 632
+    },
+    {
+      "screen": "Practice calendar",
+      "viewport": 632,
+      "document": 632
+    },
+    {
+      "screen": "Platform verification queue",
+      "viewport": 632,
+      "document": 632
+    }
+  ],
+  "method": "Chromium native tab zoom, loopback fictional accounts"
+}

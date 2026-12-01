@@ -33,6 +33,7 @@ body {
   padding: 12px 20px;
   border-radius: var(--radius-control);
 }
+.ui-skip:not(:focus) { clip-path: inset(50%); }
 .ui-skip:focus {
   transform: none;
 }
@@ -711,16 +712,18 @@ body {
     gap: 18px;
   }
 }
+.work-main .availability :is(button, input, select),
+.work-main .availability-picker :is(button, select) {
+  min-height: 44px;
+}
+.work-main .availability-remove {
+  min-width: 44px;
+}
 @media (max-width: 1023px), (pointer: coarse) {
-  .work-main .availability :is(button, input, select),
-  .work-main .availability-picker :is(button, select),
   .work-main .staff-patient-link,
   .work-main :is(.staff-block, .staff-daynav button),
   .work-main summary {
     min-height: 44px;
-  }
-  .work-main .availability-remove {
-    min-width: 44px;
   }
   .site-shell
     :is(

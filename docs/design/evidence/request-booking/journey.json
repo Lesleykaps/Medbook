@@ -1,0 +1,490 @@
+{
+  "observedAt": "2026-11-30T21:00:13.753Z",
+  "headings": {
+    "branch-policy": "Practice settings",
+    "service-settings": "Practice settings",
+    "doctor-search": "Find a doctor",
+    "public-profile": "Dr. Nyasha Gondo",
+    "checkout": "Request an appointment",
+    "checkout-review": "Review your request",
+    "patient-pending": "Appointment details",
+    "doctor-schedule": "My schedule",
+    "admin-register": "Appointments",
+    "reception-detail": "Tawanda Moyo",
+    "reception-queue": "Daily queue",
+    "patient-approved": "Appointment details",
+    "practitioner-decline": "My schedule"
+  },
+  "screens": {
+    "branch-policy-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "branch-policy-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "branch-policy-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "branch-policy-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "branch-policy-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "service-settings-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "service-settings-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "service-settings-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "service-settings-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "service-settings-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "doctor-search-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "doctor-search-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "doctor-search-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "doctor-search-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "doctor-search-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "public-profile-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "public-profile-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "public-profile-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "public-profile-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "public-profile-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "checkout-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "checkout-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "checkout-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "checkout-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "checkout-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "checkout-review-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "checkout-review-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "checkout-review-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "checkout-review-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "checkout-review-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "patient-pending-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "patient-pending-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "patient-pending-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "patient-pending-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "patient-pending-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "doctor-schedule-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "doctor-schedule-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "doctor-schedule-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "doctor-schedule-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "doctor-schedule-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "admin-register-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "admin-register-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "admin-register-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "admin-register-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "admin-register-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "reception-detail-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "reception-detail-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "reception-detail-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "reception-detail-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "reception-detail-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "reception-queue-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "reception-queue-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "reception-queue-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "reception-queue-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "reception-queue-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "patient-approved-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "patient-approved-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "patient-approved-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "patient-approved-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "patient-approved-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "practitioner-decline-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "practitioner-decline-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "practitioner-decline-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "practitioner-decline-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "practitioner-decline-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    }
+  },
+  "browsers": {
+    "Chromium": "158.0.8127.37",
+    "Firefox": "159.0",
+    "iPhone WebKit emulation": "27.2"
+  },
+  "outcomes": [
+    "Clinic saved six-hour deadline and request mode",
+    "Public search and profile reflected the policy",
+    "Signed-out checkout required sign-in",
+    "Same reference pending then confirmed in four role sessions",
+    "Calendar download available after approval",
+    "Structured decline reached the patient",
+    "Patient withdrawal released the request",
+    "Demo patient switched to the doctor schedule using the keyboard"
+  ]
+}

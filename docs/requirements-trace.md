@@ -1,5 +1,19 @@
 # Product and technical gap register
 
+Use the [PRD v2 candidate handover](prd-v2-candidate.md) and [candidate checks](design/candidate-checks.md) together with this dated audit baseline.
+
+## Current provider onboarding evidence
+
+| PRD reference | Local candidate | Outstanding acceptance |
+| --- | --- | --- |
+| `5.1 and `22.9 · signup and setup | Email-verified owner signup, individual and clinic paths, staff invitations, saved progress, private profile preview and credential decisions share the practice database. | Clinic participants rehearse the flow with their roles. Operations approves registry checks, staffing, sender and live evidence handling. |
+| `8.1 and `22.9 · acquisition and pricing | The public Pro overview and price comparison read the plan catalogue. Basic is the default, and the owner can explicitly choose the configured 14-day Clinic trial. | Finance validates prices, paid capacity, taxes, messaging allowances and commercial terms. |
+| T05 and UX01 · publication and routes | New practices require both current approvals and a matching published snapshot before offering a slot. | Separate staging and production decisions remain open. |
+
+[Provider onboarding implementation and checks](design/provider-onboarding.md) · [Current release matrix](design/release-qa.md)
+
+## Original audit findings
+
 PRD version 2.0, 29 November 2026. The line numbers refer to the supplied Markdown. Each row inherits the priority, dependency and linked evidence directly above it. “Implemented” applies to the described pilot scope. “Gated” identifies a deliberate product restriction. Deferred P1 features still need a business case and tests. “Unsafe” in the [audit](medbook-audit.md) identifies a proposed rollout that would cross an unimplemented control, not an observed breach. For acceptance evidence also use the [T01–T25 and UX01–UX20 matrix](design/release-report.md).
 
 ### 4.1 · Public discovery

@@ -20,6 +20,7 @@ const roles = [
   { id: "admin", label: "Admin appointments", icon: ClipboardList },
 ] as const;
 const titles: Record<Role, string> = {
+  receptionist: "Reception",
   patient: "Patient portal",
   doctor: "Doctor workspace",
   admin: "Admin workspace",

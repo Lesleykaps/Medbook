@@ -14,7 +14,7 @@ export default async function SwitchWorkspace({
     <WorkspaceGate>
       <h1>Switch workspace</h1>
       <p>You’re in the {actor.role} workspace.</p>
-      {actor.demo && Object.hasOwn(roleHome, role) && (
+      {actor.demo && role !== 'receptionist' && Object.hasOwn(roleHome, role) && (
         <form action={switchView}>
           <input type="hidden" name="view" value={role} />
           <input type="hidden" name="next" value={params.next ?? "/"} />

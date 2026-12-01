@@ -1,0 +1,56 @@
+{
+  "capturedAt": "2026-11-30T17:43:58.654Z",
+  "branch": "codex/ux2-doctor-discovery",
+  "baseCommit": "808222ad36127f18136af513182b41979e03fe92",
+  "candidate": "local uncommitted working tree",
+  "buildId": "Q0BomUkWJp5JalBUwhrj8",
+  "runtimeFiles": 326,
+  "runtimeFilesSha256": "803645d64d05d33ba2e460e5b1c2eceb9cd81d6c1ff1fb488123742bd813cd68",
+  "fingerprint": "Sorted project-relative path, NUL, byte length, NUL and raw file bytes for app, components, db, lib, public, scripts, manifests and build configuration; excludes local credentials and screenshots.",
+  "node": "v24.19.0",
+  "suites": {
+    "databaseAndApplication": 80,
+    "publicHomepage": 1,
+    "discoveryAndPatientRoutes": 2,
+    "practice": 1,
+    "billing": 1,
+    "platform": 1,
+    "loadAndRestore": 1,
+    "taggedPilotUpgrade": 1
+  },
+  "automatedTestsPassed": 88,
+  "runtimeDependencyAudit": {
+    "before": {
+      "info": 0,
+      "low": 0,
+      "moderate": 3,
+      "high": 4,
+      "critical": 0,
+      "total": 7
+    },
+    "after": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    }
+  },
+  "earlierLoadObservations": [
+    {
+      "observedAt": "2026-11-30T17:24:55.616Z",
+      "scenario": "36 reads per route, empty patient diaries",
+      "directoryP95Ms": 813,
+      "appointmentsP95Ms": 408,
+      "bookingP95Ms": 753
+    },
+    {
+      "observedAt": "2026-11-30T17:32:32.869Z",
+      "scenario": "36 reads per route, empty patient diaries",
+      "directoryP95Ms": 590,
+      "appointmentsP95Ms": 520,
+      "bookingP95Ms": 691
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+.operator-gate {
+  min-height: 100dvh;
+  background: var(--canvas);
+  color: var(--text-primary);
+  font-family: var(--body);
+}
+.operator-mast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 4.5rem;
+  padding: 0.75rem max(var(--gutter), calc((100% - 72rem) / 2));
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.operator-mast a,
+.operator-entry a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.operator-entry {
+  width: min(calc(100% - 2 * var(--gutter)), 29rem);
+  margin: clamp(2rem, 8vh, 6rem) auto;
+}
+.operator-progress {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+.operator-progress li {
+  flex: 1;
+  border-top: 3px solid var(--border);
+  padding: 0.55rem 0.125rem 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.operator-progress [aria-current] {
+  border-color: var(--brand-700);
+  color: var(--brand-900);
+}
+.operator-progress [data-complete] {
+  border-color: var(--brand-400);
+}
+.operator-entry section {
+  background: var(--surface);
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+}
+.operator-entry h1 {
+  margin: 0;
+  font-family: var(--heading);
+  font-size: clamp(1.65rem, 4vw, 2.1rem);
+  line-height: 1.16;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+}
+.operator-entry section > p {
+  margin: 0.65rem 0 0;
+  font-size: 1rem;
+  color: var(--text-secondary);
+}
+.operator-entry .access-form {
+  margin-bottom: 0.2rem;
+}
+.operator-entry .ui-field input {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+.operator-entry .ui-button {
+  min-height: 44px;
+}
+.operator-entry section > a {
+  margin-top: 0.5rem;
+}
+.operator-local {
+  margin: 1rem 0 0;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}

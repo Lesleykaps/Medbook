@@ -1,0 +1,199 @@
+{
+  "observedAt": "2026-11-30T15:46:23.943Z",
+  "screens": {
+    "settings-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": []
+    },
+    "settings-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": []
+    },
+    "settings-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": []
+    },
+    "settings-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": []
+    },
+    "settings-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": []
+    },
+    "billing-overview-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": []
+    },
+    "billing-overview-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": []
+    },
+    "billing-overview-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": []
+    },
+    "billing-overview-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": []
+    },
+    "billing-overview-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": []
+    },
+    "paid-invoice-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": []
+    },
+    "paid-invoice-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": []
+    },
+    "paid-invoice-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": []
+    },
+    "paid-invoice-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": []
+    },
+    "paid-invoice-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": []
+    },
+    "payment-receipt-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": []
+    },
+    "payment-receipt-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": []
+    },
+    "payment-receipt-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": []
+    },
+    "payment-receipt-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": []
+    },
+    "payment-receipt-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": []
+    },
+    "open-invoice-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": []
+    },
+    "open-invoice-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": []
+    },
+    "open-invoice-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": []
+    },
+    "open-invoice-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": []
+    },
+    "open-invoice-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": []
+    },
+    "payment-reconciliation-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": []
+    },
+    "payment-reconciliation-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": []
+    },
+    "payment-reconciliation-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": []
+    },
+    "payment-reconciliation-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": []
+    },
+    "payment-reconciliation-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": []
+    }
+  },
+  "checks": [
+    "At phone width the owner reached billing from the existing practice workspace using the keyboard.",
+    "The owner opened a settled invoice and its receipt using the keyboard. The receipt matched the invoice number and total, and the settled invoice showed zero balance.",
+    "Print receipt invoked the browser print function. Print media retained the branded receipt and hid staff navigation and interactive actions.",
+    "Refreshing a pending invoice returned the same balance and payment status.",
+    "The open invoice had no receipt link, and opening its receipt URL directly did not produce a payment receipt.",
+    "The owner could view their billing records and could not open the financial reviewer workspace.",
+    "The reviewer saw a pending transfer and blank independent statement fields. Their sign-in did not grant access to the practice owner's invoice.",
+    "After the finance reviewer signed out, browser Back required sign-in before reopening reconciliation.",
+    "The patient, receptionist, practitioner and non-owner clinic manager could not read the subscription, invoice, receipt or reconciliation workspace.",
+    "Signed-out requests to billing, invoice, receipt and reconciliation routes required sign-in.",
+    "Firefox exposed the labelled invoice table and opened its settled invoice and verified receipt.",
+    "iPhone WebKit exposed the labelled invoice table and opened its settled invoice and verified receipt."
+  ]
+}

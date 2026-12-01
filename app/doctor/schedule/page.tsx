@@ -6,6 +6,7 @@ export const metadata = { title: "My schedule | MedBook Pro" };
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ ref?: string }> }) {
   const actor = await requireRole("doctor");
-  const [data, params] = await Promise.all([workspaceFor(actor), searchParams]);
+  const params=await searchParams;
+  const data=await workspaceFor(actor,params.ref);
   return <DoctorSchedule key={params.ref} data={data} focus={params.ref} />;
 }

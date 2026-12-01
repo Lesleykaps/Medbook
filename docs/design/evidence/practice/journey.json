@@ -1,0 +1,18 @@
+{
+  "checks": [
+    "The owner, practitioner and patient opened the same booking through the calendar and patient receipt.",
+    "A branch receptionist activated a private invitation and opened the same appointment. Editing the next invitation concealed the previous code.",
+    "Audited print and CSV used the same four fields and omitted the patient name and fee. The patient could not export the diary.",
+    "The manager created a branch, added a US$48.50 service and published special hours. The patient booked at 13:00 and both staff dashboards showed the same new fee.",
+    "Revocation ended the receptionist’s existing session and their next calendar request required sign-in."
+  ],
+  "auditedEvents": [
+    "access_revoked",
+    "branch_created",
+    "diary_csv",
+    "diary_print",
+    "exception_hours_updated",
+    "service_added",
+    "staff_invited"
+  ]
+}

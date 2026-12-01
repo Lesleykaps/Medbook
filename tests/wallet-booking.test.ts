@@ -149,8 +149,16 @@ test("a cancelled wallet outcome is distinct from a cancelled appointment and fo
   );
 });
 
-test("wallet simulation requires a local demo and validates checkout before reserving a slot", async () => {
+test("wallet simulation requires a local demo and validates checkout before reserving a slot", async (t) => {
   const { slot, patient } = await setup();
+  assert.equal(walletModeFor(patient), "simulator");
+  assert.equal(walletModeFor({ ...patient, demo: false }), "unavailable");
+  const oldMode = process.env.PAYNOW_MODE;
+  t.after(() => {
+    if (oldMode === undefined) delete process.env.PAYNOW_MODE;
+    else process.env.PAYNOW_MODE = oldMode;
+  });
+  process.env.PAYNOW_MODE = "simulator";
   assert.equal(walletModeFor(patient), "simulator");
   assert.equal(walletModeFor({ ...patient, demo: false }), "unavailable");
   await assert.rejects(

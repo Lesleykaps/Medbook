@@ -1,0 +1,79 @@
+{
+  "observedAt": "2026-11-30T17:35:08.301Z",
+  "environment": "Disposable loopback PostgreSQL, optimized Next.js and Chromium. Fictional practices using pay at clinic.",
+  "workload": {
+    "practices": 3,
+    "authenticatedPatients": 6,
+    "maxSimultaneousRequests": 6,
+    "warmupWaves": 2,
+    "readWaves": 30,
+    "appointmentsPerPatientDuringReads": 1,
+    "bookingWaves": 4,
+    "method": "Warm HTTP reads through the final response body. Booking POST received to response finish, excluding the subsequent receipt navigation."
+  },
+  "initialReads": {
+    "/doctors": {
+      "samples": 6,
+      "medianMs": 109,
+      "p95Ms": 459,
+      "maxMs": 459
+    },
+    "/appointments": {
+      "samples": 6,
+      "medianMs": 207,
+      "p95Ms": 453,
+      "maxMs": 453
+    }
+  },
+  "reads": {
+    "/doctors": {
+      "samples": 90,
+      "medianMs": 98,
+      "p95Ms": 118,
+      "maxMs": 197
+    },
+    "/appointments": {
+      "samples": 90,
+      "medianMs": 157,
+      "p95Ms": 202,
+      "maxMs": 252
+    }
+  },
+  "writes": {
+    "samples": 24,
+    "medianMs": 372,
+    "p95Ms": 1171,
+    "maxMs": 1266
+  },
+  "allReceiptReferencesDistinct": true,
+  "lostAcknowledgementRecovered": true,
+  "visits": 25,
+  "payments": 25,
+  "confirmations": 25,
+  "recovery": {
+    "version": "pg_dump (PostgreSQL) 18.7",
+    "format": "PostgreSQL custom archive",
+    "separatePostgresCluster": true,
+    "dumpMs": 721,
+    "archiveBytes": 257394,
+    "recoveryThroughRoleReadMs": 12924,
+    "tablesCompared": 67,
+    "nonemptyTables": 38,
+    "sequencesCompared": 8,
+    "constraintsCompared": 714,
+    "migrations": 15,
+    "restoredAppointments": 25,
+    "restoredPayments": 25,
+    "restoredNotices": 50,
+    "restoredInvoices": 1,
+    "restoredProofs": 1,
+    "restoredAudits": 5,
+    "authorizedEvidenceReadWithSeparateKey": true,
+    "patientDoctorAdminReadSameVisit": true,
+    "postSnapshotBookingAbsentFromRecoveredCopy": true
+  },
+  "targets": {
+    "readP95Under500ms": true,
+    "bookingWriteP95Under1000ms": false
+  }
+}

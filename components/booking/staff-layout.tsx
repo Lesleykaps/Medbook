@@ -1,5 +1,6 @@
 "use client";
 
+import { PrivatePageRefresh } from "./private-page-refresh";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useTransition } from "react";
@@ -10,6 +11,8 @@ import {
   ChartNoAxesCombined,
   ChevronDown,
   ClipboardList,
+  ShieldCheck,
+  Headset,
   Settings2,
   Stethoscope,
   UserRound,
@@ -26,6 +29,11 @@ import "@/app/staff-design.css";
 
 const navigation = {
   doctor: [
+    {
+      href: "/practice/calendar",
+      label: "Practice calendar",
+      icon: CalendarDays,
+    },
     { href: "/doctor/schedule", label: "My schedule", icon: CalendarDays },
     {
       href: "/doctor/availability",
@@ -34,12 +42,43 @@ const navigation = {
     },
     { href: "/doctor/earnings", label: "Earnings", icon: Wallet },
     { href: "/doctor/settings", label: "Settings", icon: Settings2 },
+    { href: "/practice/verification", label: "Credential submissions", icon: ShieldCheck },
+    { href: "/practice/support", label: "Help and complaints", icon: Headset },
+  ],
+  receptionist: [
+    {
+      href: "/practice/calendar",
+      label: "Practice calendar",
+      icon: CalendarDays,
+    },
+    { href: "/reception", label: "Daily queue", icon: ClipboardList },
+    { href: "/practice/support", label: "Help and complaints", icon: Headset },
+    { href: "/reception/new", label: "New appointment", icon: CalendarDays },
+    {
+      href: "/reception/messages",
+      label: "Message follow-up",
+      icon: CalendarClock,
+    },
   ],
   admin: [
+    { href: "/practice/onboarding", label: "Practice setup", icon: ClipboardList },
+    {
+      href: "/practice/calendar",
+      label: "Practice calendar",
+      icon: CalendarDays,
+    },
+    { href: "/practice/staff", label: "Staff and access", icon: ShieldCheck },
+    { href: "/practice/settings", label: "Practice settings", icon: Settings2 },
+    { href: "/practice/verification", label: "Credential submissions", icon: ShieldCheck },
+    { href: "/practice/support", label: "Help and complaints", icon: Headset },
+    { href: "/practice/billing", label: "Subscription and billing", icon: Wallet },
+    { href: "/finance/subscriptions", label: "Payment reconciliation", icon: ClipboardList },
+    { href: "/admin/reminders", label: "Reminder timing", icon: CalendarClock },
     { href: "/admin/appointments", label: "Appointments", icon: ClipboardList },
     { href: "/admin/availability", label: "Availability", icon: CalendarClock },
+    { href: "/admin/data-requests", label: "Data requests", icon: ShieldCheck },
     { href: "/admin/doctors", label: "Doctors", icon: Stethoscope },
-    { href: "/admin/analytics", label: "Analytics", icon: ChartNoAxesCombined },
+    { href: "/admin/analytics", label: "Practice reports", icon: ChartNoAxesCombined },
   ],
 };
 
@@ -123,37 +162,67 @@ export function StaffLayout({
   actor,
   clinic,
   pro,
+  billing,
+  governance=false,
+  reports=false,
   children,
 }: {
   actor: Actor;
   clinic: string | null;
   pro: boolean;
+  billing?: {owner:boolean;reviewer:boolean;onboarding?:boolean};
+  governance?: boolean;
+  reports?: boolean;
   children: React.ReactNode;
 }) {
   const path = usePathname();
-  const role = actor.role === "admin" ? "admin" : "doctor";
-  const note = previewNotes[path];
-  const links = navigation[role].filter(
-    ({ href }) => actor.demo || !previewNotes[href],
-  );
+  const role =
+    actor.role === "receptionist"
+      ? "receptionist"
+      : actor.role === "admin"
+        ? "admin"
+        : "doctor";
+  const note = actor.demo ? previewNotes[path] : undefined;
+  const links = navigation[role].filter(({ href }) => {
+    if (href==="/admin/analytics") return actor.demo || reports;
+    if (href==="/practice/onboarding") return billing?.onboarding;
+    if (href==="/practice/verification") return governance && !actor.demo && (actor.role==="doctor" || billing?.owner);
+    if (href==="/practice/support") return governance && !actor.demo;
+    if (href === "/practice/billing") return billing?.owner;
+    if (href === "/finance/subscriptions") return billing?.reviewer;
+    return href.startsWith("/practice/") ? !actor.demo : actor.demo || !previewNotes[href];
+  });
+  if (!actor.demo) links.push({href:"/access/security",label:"Sign-in security",icon:ShieldCheck});
   const nav = links.map(({ href, label, icon: Icon }) => (
     <Link
       key={href}
       href={href}
-      aria-current={path === href ? "page" : undefined}
+      prefetch={role === "receptionist" ? false : undefined}
+      aria-current={path === href || href === "/practice/billing" && path.startsWith(href+"/") ? "page" : undefined}
     >
       <Icon size={19} aria-hidden="true" />
       {label}
     </Link>
   ));
-  const roleLabel = role === "admin" ? "Clinic administrator" : "Practitioner";
+  const roleLabel =
+    role === "receptionist"
+      ? "Receptionist"
+      : role === "admin"
+        ? "Clinic administrator"
+        : "Practitioner";
+  const activeChildren = (
+    <>
+      {!actor.demo && <PrivatePageRefresh />}
+      {children}
+    </>
+  );
   const content = note ? (
     <div className="staff-sample">
       <p className="staff-sample-note">{note}</p>
-      {children}
+      {activeChildren}
     </div>
   ) : (
-    children
+    activeChildren
   );
   if (!pro)
     return (

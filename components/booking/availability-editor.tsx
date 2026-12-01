@@ -90,7 +90,7 @@ export function AvailabilityEditor({ clinician, calendar, role }: {
         <section className="staff-panel">
           <header className="availability-panel-head">
             <Clock3 size={20} aria-hidden="true" />
-            <div><h2>Weekly hours</h2><p>Patients can book 30-minute visits within these hours for the next 28 days.</p></div>
+            <div><h2>Weekly hours</h2><p>Patients can book within these hours. Use separate periods for a break.</p></div>
           </header>
           {weekdays.map((label, i) => {
             const weekday = i + 1;
@@ -152,7 +152,7 @@ export function AvailabilityEditor({ clinician, calendar, role }: {
         {(dirty || date) && !stale && <button type="button" disabled={pending} className="availability-add" onClick={() => { resetDraft(saved); clearFeedback(); }}>Discard changes</button>}
         <span role="status">{message || ((dirty || date) && !error ? "Unsaved changes" : "")}</span>
         {error && <p role="alert">{error}</p>}
-        {stale && <a href={role === "admin" ? "/admin/availability?doctor=" + encodeURIComponent(clinician) : "/doctor/availability"}>Reload saved availability</a>}
+        {stale && <a href={role === "admin" ? "/admin/availability?doctor=" + encodeURIComponent(clinician) : "/doctor/availability?doctor=" + encodeURIComponent(clinician)}>Reload saved availability</a>}
       </div>
       {saved.conflicts.length > 0 && (
         <section className="availability-conflicts" aria-label="Appointments outside hours">

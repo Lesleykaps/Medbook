@@ -3,13 +3,29 @@ import { randomUUID } from "node:crypto";
 import { after, test } from "node:test";
 import { availabilityFor, CalendarChanged, saveAvailability } from "../lib/booking/availability";
 import type { AvailabilityDraft } from "../lib/booking/calendar";
+import { checkoutCalendar } from "../lib/booking/checkout-calendar";
 import { closePool, db, transaction } from "../lib/booking/database";
 import { provisionClinic } from "../lib/booking/provision";
 import { actorFor, book, cancel, changePreviewRole, directoryFor, newPreview, reschedule, setBlocked, slotsFor, visitsFor } from "../lib/booking/store";
-import { timeLabel, type Actor } from "../lib/booking/types";
+import { timeLabel, type Actor, type Slot } from "../lib/booking/types";
 import roster from "../scripts/pilot-clinic.example.json";
 
 after(closePool);
+
+test("checkout groups times at Harare midnight and preserves each slot's identity and availability", () => {
+  const slots: Slot[] = [
+    { id: "19", visit_type_id: "visit", starts_at: "2026-11-30T21:30:00.000Z", state: "booked" },
+    { id: "20", visit_type_id: "visit", starts_at: "2026-11-30T22:00:00.000Z", state: "blocked" },
+    { id: "21", visit_type_id: "visit", starts_at: "2026-11-30T22:30:00.000Z", state: "open" },
+  ];
+  const days = checkoutCalendar(slots);
+  assert.deepEqual(days.map((day) => day.label), ["30 Nov 2026", "01 Dec 2026"]);
+  assert.deepEqual(days.map((day) => day.slots.map((slot) => slot.id)), [["19"], ["20", "21"]]);
+  assert.deepEqual(days.flatMap((day) => day.slots), slots.map((slot) => ({
+    id: slot.id, startsAt: Date.parse(slot.starts_at), state: slot.state,
+  })));
+  assert.deepEqual(checkoutCalendar([]), []);
+});
 
 async function roles() {
   const token = await newPreview();

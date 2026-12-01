@@ -1,34 +1,57 @@
 import { Pool, type PoolClient } from "pg";
 
-const globalDb = globalThis as typeof globalThis & { medbookPool?: Pool };
+const state = globalThis as typeof globalThis & {
+  medbookPools?: Map<string, Pool>;
+};
 
-export function db() {
-  if (!process.env.DATABASE_URL)
-    throw new Error(
-      "MedBook requires DATABASE_URL. For local development run npm run dev.",
-    );
-  return (globalDb.medbookPool ??= new Pool({
-    connectionString: process.env.DATABASE_URL,
-    max: 8,
-  }));
+export function poolFor(url: string | undefined): Pool {
+  if (!url) throw new Error("MedBook database connection is not configured.");
+  const pools = (state.medbookPools ??= new Map<string, Pool>());
+  let pool = pools.get(url);
+  if (!pool) {
+    pool = new Pool({ connectionString: url, max: 8 });
+    pools.set(url, pool);
+  }
+  return pool;
 }
+
+// Raw connection for migration/fixture tools. Request handlers use clinic-database
+// or an explicitly identified cross-practice service.
+export const db = () => poolFor(process.env.DATABASE_URL);
 
 export async function closePool() {
-  await globalDb.medbookPool?.end();
-  delete globalDb.medbookPool;
+  const pools = state.medbookPools;
+  delete state.medbookPools;
+  await Promise.all(Array.from(pools?.values() ?? [], (pool) => pool.end()));
 }
 
-export async function transaction<T>(fn: (client: PoolClient) => Promise<T>) {
-  const client = await db().connect();
+export async function transactionOn<T>(
+  pool: Pool,
+  fn: (client: PoolClient) => Promise<T>,
+  readSnapshot = false,
+) {
+  const client = await pool.connect();
+  let discard = false;
   try {
-    await client.query("BEGIN");
+    await client.query(
+      readSnapshot
+        ? "BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY"
+        : "BEGIN",
+    );
     const result = await fn(client);
     await client.query("COMMIT");
     return result;
-  } catch (err) {
-    await client.query("ROLLBACK");
-    throw err;
+  } catch (error) {
+    try {
+      await client.query("ROLLBACK");
+    } catch {
+      discard = true;
+    }
+    throw error;
   } finally {
-    client.release();
+    client.release(discard);
   }
 }
+
+export const transaction = <T>(fn: (client: PoolClient) => Promise<T>) =>
+  transactionOn(db(), fn);

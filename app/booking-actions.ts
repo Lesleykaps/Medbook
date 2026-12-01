@@ -1,11 +1,14 @@
 "use server";
+import {moveTimes} from "@/lib/booking/move-times";
 import { cookies, headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { signalBookingWorker } from "@/lib/booking/queue";
 import { redirect } from "next/navigation";
 import {
   BookingError,
+  SlotUnavailable,
   cancel,
+  decideRequest,
   changePreviewRole,
   reschedule,
   reviewPayment,
@@ -14,6 +17,7 @@ import {
 import {
   cookieName,
   currentActor,
+  sessionActor,
   localPreview,
   patientDestination,
 } from "@/lib/booking/session";
@@ -34,7 +38,7 @@ export async function switchView(form: FormData) {
   const actor = await currentActor();
   const target = String(form.get("view")) as Role;
   if (
-    !actor.demo ||
+    !actor.demo || target === 'receptionist' ||
     !Object.hasOwn(roleHome, target) ||
     !localPreview((await headers()).get("host"))
   )
@@ -53,6 +57,8 @@ export async function switchView(form: FormData) {
 }
 export type MutationResult = {
   error?: string;
+  slotUnavailable?: boolean;
+  signIn?: string;
   reference?: string;
   payment?: PaymentStatus;
 };
@@ -61,10 +67,43 @@ export async function moveVisit(
   reference: string,
   slot: string,
   revision: number,
+  operationKey?: string,
 ): Promise<MutationResult> {
-  const actor = await currentActor();
+  const actor = await sessionActor();
+  if (!actor)
+    return {
+      signIn:
+        "/access?next=" +
+        encodeURIComponent(
+          patientDestination("/appointments/" + reference + "/reschedule"),
+        ),
+    };
   try {
-    await reschedule(actor, reference, slot, revision);
+    await reschedule(actor, reference, slot, revision, operationKey);
+    await signalBookingWorker();
+    revalidatePath("/", "layout");
+    return { reference };
+  } catch (error) {
+    if (error instanceof BookingError)
+      return {
+        error: error.message,
+        slotUnavailable: error instanceof SlotUnavailable,
+      };
+    throw error;
+  }
+}
+
+export async function reviewBookingRequest(
+  reference: string,
+  revision: number,
+  decision: "approve" | "decline",
+  reason: string | null,
+  key: string,
+): Promise<MutationResult> {
+  const actor = await sessionActor();
+  if (!actor) return { signIn: "/access" };
+  try {
+    await decideRequest(actor, reference, revision, decision, reason, key);
     await signalBookingWorker();
     revalidatePath("/", "layout");
     return { reference };
@@ -73,7 +112,6 @@ export async function moveVisit(
     throw error;
   }
 }
-
 export async function acknowledgePayment(
   reference: string,
   attempt: string,
@@ -93,13 +131,30 @@ export async function updateBooking(
   id: string,
   profileSlug?: string,
   checkout: Checkout = { method: "clinic" },
+  expectedRevision?: number,
 ): Promise<MutationResult> {
-  const actor = await currentActor();
+  const actor = await sessionActor();
+  if (!actor)
+    return {
+      signIn:
+        "/access?next=" +
+        encodeURIComponent(
+          patientDestination(
+            kind === "book"
+              ? "/doctors/" + profileSlug + "/book"
+              : "/appointments",
+          ),
+        ),
+    };
   try {
     let reference: string | undefined;
     if (kind === "book")
-      reference = await bookWithPayment(actor, id, profileSlug ?? "", checkout);
-    else if (kind === "cancel") await cancel(actor, id);
+      reference = await bookWithPayment(actor, id, profileSlug ?? "", {
+        ...checkout,
+        expectedBookingPolicy: checkout.expectedBookingPolicy ?? "instant",
+      });
+    else if (kind === "cancel")
+      await cancel(actor, id, expectedRevision, checkout.operationKey);
     else if (kind === "block" || kind === "open")
       await setBlocked(actor, id, kind === "block");
     else return { error: "Unknown action." };
@@ -107,9 +162,24 @@ export async function updateBooking(
     revalidatePath("/", "layout");
     return { reference };
   } catch (error) {
+    if (error instanceof SlotUnavailable) {
+      revalidatePath("/doctors", "layout");
+      return { error: error.message, slotUnavailable: true };
+    }
     if (error instanceof BookingError) return { error: error.message };
     throw error;
   }
+}
+
+export async function confirmAppointment(
+  slot: string,
+  profileSlug: string,
+  checkout: Checkout,
+): Promise<MutationResult> {
+  const result = await updateBooking("book", slot, profileSlug, checkout);
+  if (result.reference)
+    redirect("/appointments?ref=" + encodeURIComponent(result.reference));
+  return result;
 }
 
 export async function refreshPayment(
@@ -149,4 +219,8 @@ export async function retryPayment(
     if (error instanceof BookingError) return { error: error.message };
     throw error;
   }
+}
+export async function doctorMoveChoices(reference:string){
+ const actor=await sessionActor();if(!actor || actor.role!=="doctor" || !/^MB-[A-Z0-9]{1,32}$/.test(reference))return [];
+ return (await moveTimes(actor,reference)).map(t=>t.id);
 }

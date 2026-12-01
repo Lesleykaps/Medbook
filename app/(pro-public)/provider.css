@@ -1,0 +1,376 @@
+.pro-public {
+  background: var(--surface);
+  color: var(--text-primary);
+  font-family: var(--body);
+  min-height: 100vh;
+}
+.pro-wrap {
+  width: min(100% - clamp(2rem, 8vw, 8rem), 72rem);
+  margin-inline: auto;
+}
+.pro-header,
+.pro-footer {
+  background: var(--surface);
+  border-block-end: 1px solid var(--border);
+}
+.pro-header .pro-wrap,
+.pro-footer .pro-wrap,
+.pro-header nav,
+.pro-footer a,
+.pro-login,
+.pro-more,
+.pro-actions,
+.pro-section-head {
+  display: flex;
+  align-items: center;
+}
+.pro-header .pro-wrap,
+.pro-footer .pro-wrap,
+.pro-section-head {
+  justify-content: space-between;
+  gap: 1rem;
+}
+.pro-header .pro-wrap {
+  min-height: 4.75rem;
+}
+.pro-header nav {
+  gap: clamp(0.75rem, 3vw, 2rem);
+}
+.pro-header nav a,
+.pro-footer a,
+.pro-more {
+  color: var(--brand-800);
+  font-weight: 650;
+  text-decoration: none;
+  font-size: 0.92rem;
+  min-height: 44px;
+  align-content: center;
+}
+.pro-login,
+.pro-more,
+.pro-footer a {
+  gap: 0.45rem;
+}
+.pro-login {
+  padding: 0 0.9rem;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-control);
+}
+.pro-more:hover,
+.pro-header nav a:hover,
+.pro-footer a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.24em;
+}
+.pro-public :is(h1, h2, h3),
+.setup-surface :is(h1, h2, h3) {
+  font-family: var(--heading);
+  color: var(--text-primary);
+  font-weight: 650;
+  margin: 0;
+  text-wrap: balance;
+}
+.pro-public h1 {
+  font-size: clamp(2.5rem, 5.4vw, 4.75rem);
+  line-height: 1.05;
+  letter-spacing: -0.064em;
+}
+.pro-public h2 {
+  font-size: clamp(1.65rem, 3.2vw, 2.65rem);
+  line-height: 1.13;
+  letter-spacing: -0.05em;
+}
+.pro-public h3 {
+  font-size: 1.08rem;
+  line-height: 1.4;
+  letter-spacing: -0.025em;
+}
+.pro-public p,
+.pro-public dd {
+  line-height: 1.6;
+}
+.pro-kicker {
+  color: var(--brand-800);
+  font-size: 0.76rem;
+  line-height: 1.4;
+  letter-spacing: 0.09em;
+  font-weight: 750;
+  text-transform: uppercase;
+  margin: 0 0 1.05rem;
+}
+.pro-hero {
+  background: var(--brand-50);
+  border-bottom: 1px solid var(--brand-200);
+}
+.pro-hero-grid {
+  display: grid;
+  grid-template-columns: 1fr 0.95fr;
+  align-items: center;
+  gap: clamp(2rem, 6vw, 6.5rem);
+  padding-block: clamp(3.5rem, 7vw, 6.6rem);
+}
+.pro-lede {
+  font-size: clamp(1rem, 1.65vw, 1.16rem);
+  max-width: 57ch;
+  color: var(--text-secondary);
+  margin: 1.35rem 0 1.8rem;
+}
+.pro-actions {
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+.pro-public .ui-button {
+  gap: 0.6rem;
+}
+.pro-product {
+  margin: 0;
+  background: var(--brand-900);
+  border-radius: var(--radius-editorial);
+  padding: clamp(1rem, 2.25vw, 2.25rem);
+  border: 1px solid var(--brand-800);
+}
+.pro-product-window {
+  background: var(--surface-muted);
+  overflow: hidden;
+  border-radius: 6px;
+  max-width: 487px;
+  margin-inline: auto;
+}
+.pro-product img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.pro-product figcaption {
+  color: var(--surface);
+  font-size: 0.76rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  margin-top: 0.85rem;
+}
+.pro-product figcaption span {
+  color: var(--brand-200);
+}
+.pro-sections {
+  display: grid;
+  gap: clamp(3rem, 6vw, 5.5rem);
+  padding-block: clamp(3rem, 6vw, 5.5rem);
+}
+.pro-workflow,
+.pro-faq,
+.pro-terms {
+  display: grid;
+  grid-template-columns: 0.8fr 1fr;
+  gap: clamp(2rem, 9vw, 8rem);
+  align-items: start;
+}
+.pro-workflow ul,
+.pro-plans {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.pro-workflow li {
+  display: flex;
+  gap: 1.1rem;
+  padding: 1.2rem 0;
+  border-top: 1px solid var(--border);
+}
+.pro-workflow li:first-child {
+  border-top: 2px solid var(--brand-700);
+}
+.pro-workflow li svg {
+  color: var(--brand-700);
+  flex: none;
+  margin-top: 0.2rem;
+}
+.pro-workflow li p,
+.pro-plans li p,
+.pro-faq details p,
+.pro-terms dd {
+  margin: 0.35rem 0 0;
+  color: var(--text-secondary);
+}
+.pro-section-head {
+  align-items: end;
+  flex-wrap: wrap;
+  margin-bottom: 1.4rem;
+}
+.pro-plan-note {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  margin: 0.85rem 0;
+}
+.pro-plans {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-block: 1px solid var(--brand-200);
+  background: var(--canvas);
+}
+.pro-plans li {
+  min-width: 0;
+  padding: clamp(1rem, 2vw, 1.65rem);
+  border-inline-end: 1px solid var(--border);
+}
+.pro-plans li:last-child {
+  border: 0;
+}
+.pro-plans h3 {
+  color: var(--brand-800);
+}
+.pro-plans li p {
+  font-size: 0.9rem;
+}
+.pro-plans li .pro-price {
+  font: 650 clamp(1.3rem, 2.4vw, 1.85rem)/1.25 var(--heading);
+  letter-spacing: -0.045em;
+  color: var(--text-primary);
+  margin: 0.85rem 0;
+}
+.pro-faq details,
+.pro-terms dl > div {
+  border-block-start: 1px solid var(--border);
+  padding: 0.75rem 0;
+}
+.pro-faq summary,
+.pro-terms dt {
+  font-weight: 650;
+}
+.pro-faq summary {
+  padding: 0.65rem 0;
+  cursor: pointer;
+}
+.pro-faq details p {
+  margin: 0 0 0.65rem;
+}
+.pro-footer {
+  border-block: 1px solid var(--border);
+  background: var(--canvas);
+}
+.pro-footer .pro-wrap {
+  padding-block: 1.1rem;
+  flex-wrap: wrap;
+}
+.pro-pricing {
+  padding-block: 2rem clamp(3rem, 6vw, 6rem);
+  display: grid;
+  gap: 2.8rem;
+}
+.pro-pricing header {
+  max-width: 54rem;
+}
+.pro-pricing .pro-lede {
+  margin-bottom: 0;
+}
+.pro-pricing section > h2 {
+  font-size: 1.5rem;
+}
+.pro-terms dl {
+  margin: 0;
+}
+.pro-terms .ui-button {
+  margin-top: 1rem;
+}
+.pro-form-page {
+  width: min(100% - 2rem, 34rem);
+  margin-inline: auto;
+  padding-block: clamp(2.25rem, 6vw, 5rem);
+}
+.pro-form-page h1 {
+  font-size: clamp(2.1rem, 5vw, 3.25rem);
+}
+.pro-form-page > .pro-more {
+  display: inline-flex;
+  margin-bottom: 1.35rem;
+}
+.pro-form-page > p:not(.pro-kicker) {
+  color: var(--text-secondary);
+}
+.pro-form,
+.setup-form {
+  display: grid;
+  gap: 1rem;
+  margin-block: 1.35rem;
+}
+.pro-form :is(.ui-button, button),
+.setup-form .ui-button {
+  justify-self: start;
+}
+.pro-check {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+.pro-check input {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+.pro-form > a,
+.pro-check {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+@media (max-width: 760px) {
+  .pro-hero-grid,
+  .pro-workflow,
+  .pro-faq,
+  .pro-terms {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  .pro-hero-grid {
+    padding-block: 2.75rem;
+  }
+  .pro-product {
+    max-width: 34rem;
+  }
+  .pro-plans {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pro-plans li:nth-child(2) {
+    border-inline-end: 0;
+  }
+  .pro-plans li:nth-child(n + 3) {
+    border-block-start: 1px solid var(--border);
+  }
+  .pro-section-head {
+    align-items: start;
+  }
+  .pro-lede {
+    margin: 1rem 0 1.45rem;
+  }
+}
+@media (max-width: 395px) {
+  .pro-header .pro-wrap {
+    gap: 0.45rem;
+  }
+  .pro-header nav {
+    gap: 0.4rem;
+  }
+  .pro-login {
+    padding: 0 0.55rem;
+  }
+  .pro-header .brand-lockup {
+    font-size: 1.06rem;
+    gap: 0.3rem;
+  }
+  .pro-header .brand-lockup img {
+    width: 26px;
+    height: auto;
+  }
+  .pro-plans li {
+    padding: 0.75rem;
+  }
+  .pro-footer .pro-wrap {
+    align-items: flex-start;
+  }
+  .pro-actions {
+    gap: 0.75rem;
+  }
+}

@@ -1,10 +1,32 @@
 # Release evidence and acceptance decision
 
-The owner approved the UX-1 identity for local implementation. The release decision in this document applies to the audited pilot baseline. The new report records which UX-1 checks passed and which clinic and release gates still require work. [Local UX-1 report](ux1-foundations.md)
+The local provider acquisition package adds a public Pro overview and plan comparison, verified owner signup, and a private setup checklist connected to existing credential decisions and bookable hours. It is available for product review. [Implementation, limits and test evidence](provider-onboarding.md)
+
+## Stage 3D decision · 30 November 2026
+
+The redesigned candidate is ready for an observed clinic rehearsal with fictional appointments. Real-patient onboarding and a production release are on hold. The current matrix records all 25 functional scenarios, 20 redesign checks and 11 launch decisions, including which conclusions need an independent reviewer or the clinic. The worksheet can be filled on screen or printed. [Current release assessment](release-qa.md) · [Rehearsal worksheet](../../output/pdf/clinic-release-rehearsal.pdf)
+
+The facilitator can start a private, dated practice with nine participant cards. The technical walkthrough followed one US$35 visit from patient checkout through reception, practitioner and owner views. Arrival and completion reached all four roles. A repeat check found the original visit, one payment, one confirmation and empty diaries for all five participants. In two six-patient runs, the revised booking response met the one-second local p95 target at 513 ms and 755 ms. The clinic’s observed session and release decisions are pending. [Facilitator guide](clinic-session.md) · [Verification record](evidence/clinic-session/verification.json)
+
+## Original audit decision
+
+The owner approved the UX-1 identity for local implementation. The baseline and package history below show the original findings and subsequent implementation evidence. [Local UX-1 report](ux1-foundations.md)
 
 **Audit baseline only · 29 November 2026 · commit b70eba8.** Continue fictional local rehearsals. **No-go for real-patient marketplace launch, paid SaaS rollout or production deployment.** Unmet gates include verified listings, tenant/branch privileges and MFA, repeat-safe booking, real reception, clinic approval of policies/recovery, and audited subscription/admin operations.
 
 ## Executed checks
+
+Package 3C adds local operator MFA, provider and facility credential decisions, private evidence, scoped operations and finance, support, and an audit trail. Its evidence covers T05, T06, T15, T20 and T25 on fictional records. Live operator enrollment, registry review and scanning remain launch decisions. [Governance candidate and evidence](platform-governance.md)
+
+Package 3B adds local subscription invoicing, independent transfer review, receipts and server-enforced plan limits. The rehearsal covers mismatches, duplicate verification, expiry and a downgrade with active practitioners. [Billing candidate and evidence](practice-billing.md)
+
+Package 3A has a local candidate for practice calendars, branch settings, staff authority and daily exports. It includes an isolated four-account browser rehearsal and database tests for concurrent reservations at two branches. [Practice operations and evidence](practice-operations.md)
+
+Package 2D adds the local reception and messaging candidate. Its release notes distinguish the fictional end-to-end rehearsal, scoped database checks, accessibility scans and cold mobile measurements. [Reception release evidence](reception-and-messaging.md)
+
+The UX-3 local candidate adds patient account and privacy controls, clinic-specific change rules, repeat-safe checkout, calendar export, and email verification and recovery. The three-role rehearsal used local fictional records. Clinic approval of booking policies, identity mail delivery and human usability testing remain release decisions. [Patient candidate, measurements and review limits](ux3-patient-portal.md)
+
+The local UX-2 discovery candidate adds a completed guest-to-booking rehearsal, role-by-role screenshots, publication checks and mobile lab measurements. The results apply to the isolated fictional directory. A real listing still needs clinic verification and a separate release decision. [Local UX-2 verification](ux2-home-discovery.md#verification)
 
 | Command or check | Observed result | Scope |
 |---|---|---|

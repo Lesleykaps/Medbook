@@ -1,0 +1,168 @@
+.billing-page {
+  max-width: 70rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.billing-page :where(.billing-overview, .billing-section, .billing-paper) {
+  margin-block: var(--space-24);
+  min-width: 0;
+}
+.billing-overview {
+  display: grid;
+  grid-template-columns: minmax(13rem, .9fr) minmax(0, 1.35fr);
+  gap: var(--space-24) var(--space-40);
+  align-items: start;
+  padding: clamp(1.1rem, 3vw, 2rem);
+  background: var(--brand-50);
+  border: 1px solid var(--brand-200);
+  border-inline-start: .25rem solid var(--brand-700);
+  border-radius: var(--radius-panel);
+}
+.billing-plan > :is(h2, strong) {
+  display: block;
+  margin-block: .3rem;
+  color: var(--brand-900);
+  font: 700 clamp(1.55rem, 3vw, 2rem)/1.2 var(--font-display);
+  letter-spacing: -.035em;
+}
+.billing-overview > .practice-notice { grid-column: 1 / -1; }
+.billing-page .billing-context {
+  margin: 0 0 .55rem;
+  color: var(--brand-800);
+  font-size: .875rem;
+  font-weight: 600;
+}
+.billing-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+  gap: var(--space-16) var(--space-24);
+  align-self: center;
+  margin: 0;
+}
+.billing-summary > div { min-width: 0; }
+.billing-summary dt, .billing-usage small { color: var(--text-secondary); }
+.billing-summary dd { margin: .15rem 0 0; font-weight: 650; }
+.billing-section {
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+}
+.billing-section > :is(header, h2, h3) { margin-block-end: var(--space-16); }
+.billing-section > :is(p, details, form, a) + :is(p, details, form, a),
+.billing-section > :is(ul, table) + p,
+.billing-section details > :is(p, form) { margin-block-start: 1rem; }
+.billing-section > p, .billing-section details > p { max-width: 76ch; }
+.billing-section > header, .billing-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .65rem 1rem;
+}
+.billing-section > header { justify-content: space-between; }
+.billing-actions > * { min-width: 0; }
+.billing-actions > a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  font-weight: 600;
+}
+.billing-page .billing-status {
+  display: inline-flex;
+  align-items: center;
+  width: max-content;
+  max-width: 100%;
+  gap: .4rem;
+  padding: .2rem .65rem;
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  color: var(--text-secondary);
+  background: var(--surface-muted);
+  font-size: .875rem;
+  font-weight: 650;
+}
+.billing-status[data-tone="success"] { background: var(--success-bg); color: var(--success); border-color: currentColor; }
+.billing-status[data-tone="warning"] { background: var(--warning-bg); color: var(--warning); border-color: currentColor; }
+.billing-status[data-tone="danger"] { background: var(--danger-bg); color: var(--danger); border-color: currentColor; }
+.billing-page .billing-usage {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+  gap: 1rem;
+}
+.billing-usage > * { padding-inline-start: 1rem; border-inline-start: 2px solid var(--brand-200); }
+.billing-usage :is(strong, small) { display: block; }
+.billing-usage > li > strong {
+  font: 650 1.45rem/1.35 var(--font-display);
+  margin-top: .2rem;
+}
+.billing-usage > li > div + div { margin-top: .65rem; }
+.billing-table { width: 100%; border-collapse: collapse; }
+.billing-table :is(th,td) { padding: .7rem .65rem; vertical-align: middle; }
+.billing-table :is(td,th):first-child { padding-inline-start: 0; }
+.billing-table a, .billing-page :where(a[href]) { text-underline-offset: .2em; }
+.billing-page .billing-table a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  font-weight: 650;
+}
+.billing-paper {
+  max-width: 57rem;
+  padding: clamp(1.1rem, 4vw, 3rem);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-block-start: .25rem solid var(--brand-700);
+  border-radius: var(--radius-panel);
+}
+.billing-paper > * + * { margin-block-start: var(--space-20); }
+.billing-paper h2 { margin-bottom: .55rem; }
+.billing-document-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  margin-block-end: .6rem;
+  color: var(--brand-900);
+  font: 700 1rem/1.35 var(--font-display);
+}
+.billing-document-brand img { width: 1.45rem; height: 1.45rem; }
+.billing-paper > :is(h2, .billing-table + dl) { padding-top: 1rem; border-top: 1px solid var(--border); }
+.billing-paper .billing-table + dl dd { font: 650 1.25rem/1.4 var(--font-display); }
+.billing-page .billing-form { max-width: 48rem; }
+.billing-page .billing-form:has(input[name="amount"]) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+.billing-form:has(input[name="amount"]) > :is(button, [role="alert"], [role="status"]) { grid-column: 1 / -1; }
+.billing-page summary { text-align: start; }
+
+@media (max-width: 759px) {
+  .billing-overview { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .billing-summary { grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); }
+  .billing-page .billing-usage:has(> li > span) { grid-template-columns: repeat(auto-fit, minmax(min(8.5rem, 100%), 1fr)); }
+  .billing-paper { padding: 1rem; }
+  .billing-page .billing-table:has(td[data-label]) tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .5rem 1rem;
+    padding-block: .75rem;
+  }
+  .billing-page .billing-table td[data-label] { min-width: 0; padding: 0; }
+  .billing-page .billing-form:has(input[name="amount"]) { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 760px) {
+  .billing-table:has(td[data-label="Amount"]) :is(th, td):last-child { text-align: end; }
+}
+@media (forced-colors: active) {
+  .billing-status { border: 1px solid CanvasText; }
+}
+@media print {
+  body:has(.billing-page > .billing-paper) :is(.work-rail, .work-top, .work-foot, .billing-actions, .billing-page form, .billing-page > .billing-section, .billing-paper > p:has(.practice-control)) { display: none; }
+  body:has(.billing-page > .billing-paper) :is(.work-shell, .work-column, .work-main) { display: block; padding: 0; background: white; }
+  .billing-page:has(.billing-paper) { max-width: none; padding: 0; }
+  .billing-page .billing-paper { max-width: none; margin: 0; padding: .5rem; border: 0; }
+  .billing-paper :is(tr, dl) { break-inside: avoid; }
+}

@@ -1,3 +1,5 @@
+import { SpecialHours } from "./special-hours";
+import "@/app/practice/practice.css";
 import { Clock3, MapPin } from "lucide-react";
 import { notFound } from "next/navigation";
 import { availabilityFor } from "@/lib/booking/availability";
@@ -16,8 +18,8 @@ export async function StaffAvailability({ actor, doctor }: { actor: Actor; docto
         </div>
         <span className="staff-timezone"><Clock3 size={15} aria-hidden="true" /> Harare time (CAT)</span>
       </header>
-      {actor.role === "admin" && clinicians.length > 1 && (
-        <form className="availability-picker" action="/admin/availability">
+      {clinicians.length > 1 && (
+        <form className="availability-picker" action={actor.role==="doctor" ? "/doctor/availability" : "/admin/availability"}>
           <label htmlFor="calendar-doctor">Doctor</label>
           <select id="calendar-doctor" name="doctor" defaultValue={clinician?.id}>
             {clinicians.map((d) => <option key={d.id} value={d.id}>{d.name} · {d.clinic}</option>)}
@@ -26,7 +28,7 @@ export async function StaffAvailability({ actor, doctor }: { actor: Actor; docto
         </form>
       )}
       {clinician && calendar
-        ? <AvailabilityEditor key={clinician.id} clinician={clinician.id} calendar={calendar} role={actor.role === "admin" ? "admin" : "doctor"} />
+        ? <><AvailabilityEditor key={clinician.id+"-"+calendar.revision} clinician={clinician.id} calendar={calendar} role={actor.role === "admin" ? "admin" : "doctor"} />{!actor.demo&&<SpecialHours actor={actor} id={clinician.id} revision={calendar.revision}/>}</>
         : <p>No doctors have been added to this clinic yet.</p>}
     </>
   );

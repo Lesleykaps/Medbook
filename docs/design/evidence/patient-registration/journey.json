@@ -1,0 +1,266 @@
+{
+  "observedAt": "2026-11-30T22:11:18.908Z",
+  "headings": {
+    "booking-entry": "Continue your booking",
+    "register": "Create a patient account",
+    "email-sent": "Create a patient account",
+    "manual-code": "Finish your patient account",
+    "verify": "Finish your patient account",
+    "second-clinic": "Book at Jacaranda Review Rooms",
+    "my-appointments": "My appointments"
+  },
+  "screens": {
+    "booking-entry-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "booking-entry-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "booking-entry-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "booking-entry-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "booking-entry-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "register-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "register-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "register-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "register-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "register-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "email-sent-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "email-sent-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "email-sent-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "email-sent-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "email-sent-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "manual-code-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "manual-code-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "manual-code-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "manual-code-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "manual-code-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "verify-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "verify-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "verify-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "verify-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "verify-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "second-clinic-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "second-clinic-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "second-clinic-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "second-clinic-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "second-clinic-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "my-appointments-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "my-appointments-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "my-appointments-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "my-appointments-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "my-appointments-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    }
+  },
+  "outcomes": [
+    "Two independent clinics share the same practitioner slug and internal IDs.",
+    "Two new patients verified private local email links in separate browser sessions and booked their chosen doctor.",
+    "One patient also booked at the other clinic using the original login and switched back in My appointments.",
+    "Each clinic's doctor, receptionist and administrator could read only that clinic's records.",
+    "Calendar downloads were allowed for the patient's current clinic record and denied for other clinics and other patients."
+  ]
+}

@@ -1,0 +1,56 @@
+[
+  {
+    "route": "/",
+    "lcp": 2132,
+    "cls": 0.0003887210529862312,
+    "gzipJs": 176650
+  },
+  {
+    "route": "/find-care?speciality=dentistry",
+    "lcp": 1520,
+    "cls": 0,
+    "gzipJs": 176580
+  },
+  {
+    "route": "/clinics/borrowdale-dental-practice",
+    "lcp": 1420,
+    "cls": 0,
+    "gzipJs": 176650
+  },
+  {
+    "route": "/",
+    "lcp": 2072,
+    "cls": 0.0003887210529862312,
+    "gzipJs": 176650
+  },
+  {
+    "route": "/find-care?speciality=dentistry",
+    "lcp": 1484,
+    "cls": 0,
+    "gzipJs": 176580
+  },
+  {
+    "route": "/clinics/borrowdale-dental-practice",
+    "lcp": 1432,
+    "cls": 0,
+    "gzipJs": 176650
+  },
+  {
+    "route": "/",
+    "lcp": 2080,
+    "cls": 0.0003887210529862312,
+    "gzipJs": 176650
+  },
+  {
+    "route": "/find-care?speciality=dentistry",
+    "lcp": 1520,
+    "cls": 0,
+    "gzipJs": 176580
+  },
+  {
+    "route": "/clinics/borrowdale-dental-practice",
+    "lcp": 1464,
+    "cls": 0,
+    "gzipJs": 176650
+  }
+]

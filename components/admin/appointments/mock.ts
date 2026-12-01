@@ -22,18 +22,18 @@ export type AdminAppt = {
 };
 
 const PATIENTS: { name: string; phone: string; email?: string }[] = [
-  { name: "Rumbi Chikwanha", phone: "+263 772 145 388", email: "rumbi.c@gmail.com" },
+  { name: "Rumbi Chikwanha", phone: "+263 772 145 388", email: "rumbi.c@example.test" },
   { name: "Farai Madzonga", phone: "+263 778 902 411", email: "farai.m@yahoo.com" },
   { name: "Tatenda Nyoni", phone: "+263 712 558 109" },
-  { name: "Chipo Mureza", phone: "+263 772 661 240", email: "chipo.m@gmail.com" },
+  { name: "Chipo Mureza", phone: "+263 772 661 240", email: "chipo.m@example.test" },
   { name: "Simba Katsande", phone: "+263 778 332 581" },
   { name: "Memory Banda", phone: "+263 772 110 904", email: "memory.b@hotmail.com" },
   { name: "Tinashe Moyo", phone: "+263 712 884 226" },
   { name: "Nyasha Hove", phone: "+263 772 226 718" },
-  { name: "Brian Ncube", phone: "+263 778 411 003", email: "bncube@gmail.com" },
+  { name: "Brian Ncube", phone: "+263 778 411 003", email: "bncube@example.test" },
   { name: "Vimbai Sibanda", phone: "+263 772 005 992" },
   { name: "Tapiwa Dzimati", phone: "+263 712 663 008" },
-  { name: "Ruvarashe Tafara", phone: "+263 778 449 220", email: "ruva@gmail.com" },
+  { name: "Ruvarashe Tafara", phone: "+263 778 449 220", email: "ruva@example.test" },
 ];
 
 const REASONS = [

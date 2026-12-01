@@ -4,17 +4,28 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Clock3, Mail, MessageSquare } from "lucide-react";
 import {
+  declineReasons,
   deliveryLabels,
   noticeKindLabels,
   visitTime,
   type Visit,
 } from "@/lib/booking/types";
 
-export function BookingUpdatesRefresh({ visits }: { visits: Visit[] }) {
+export function BookingUpdatesRefresh({
+  visits,
+  monitor = false,
+}: {
+  visits: Visit[];
+  monitor?: boolean;
+}) {
   const router = useRouter();
   useEffect(() => {
     const deadlines: number[] = [];
     for (const visit of visits) {
+      if (visit.status === "pending_review" && visit.request_deadline)
+        deadlines.push(
+          Math.min(Date.now() + 30_000, Date.parse(visit.request_deadline)),
+        );
       if (visit.status === "awaiting_payment" && visit.hold_until)
         deadlines.push(Date.parse(visit.hold_until));
       for (const notice of visit.notices) {
@@ -27,6 +38,7 @@ export function BookingUpdatesRefresh({ visits }: { visits: Visit[] }) {
     const refresh = () => {
       if (!document.hidden) router.refresh();
     };
+    const interval = monitor ? window.setInterval(refresh, 60_000) : undefined;
     const next = Math.min(...deadlines);
     const timer = Number.isFinite(next)
       ? window.setTimeout(
@@ -37,13 +49,44 @@ export function BookingUpdatesRefresh({ visits }: { visits: Visit[] }) {
     document.addEventListener("visibilitychange", refresh);
     return () => {
       window.clearTimeout(timer);
+      window.clearInterval(interval);
       document.removeEventListener("visibilitychange", refresh);
     };
-  }, [visits, router]);
+  }, [visits, router, monitor]);
   return null;
 }
 
 export function HoldNotice({ visit }: { visit: Visit }) {
+  if (visit.status === "pending_review" && visit.request_deadline)
+    return (
+      <p className="visit-hold">
+        <Clock3 size={16} aria-hidden="true" />
+        <span>
+          Awaiting a decision by{" "}
+          <strong>{visitTime(visit.request_deadline)}</strong>. This time is
+          held until then.
+        </span>
+      </p>
+    );
+  if (visit.status === "declined" && visit.decline_reason)
+    return <p className="visit-hold">{declineReasons[visit.decline_reason]}</p>;
+  if (visit.status === "request_expired")
+    return (
+      <p className="visit-hold">
+        The review window ended before a decision was recorded. The time was
+        released.
+      </p>
+    );
+  if (
+    visit.status === "cancelled" &&
+    visit.request_deadline &&
+    !visit.reviewed_at
+  )
+    return (
+      <p className="visit-hold">
+        The request was withdrawn and the time was released.
+      </p>
+    );
   if (visit.status === "awaiting_payment" && visit.hold_until)
     return (
       <p className="visit-hold">

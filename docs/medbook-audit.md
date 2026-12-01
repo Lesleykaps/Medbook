@@ -1,6 +1,8 @@
 # MedBook Zimbabwe · Product and engineering audit
 
-The UX-0 findings below describe the audited pilot release. The local UX-1 follow-up records the appointment-link fixes, implementation and repeat measurements. [UX-1 acceptance report](design/ux1-foundations.md)
+The [PRD v2 candidate handover](prd-v2-candidate.md) and [release checks](design/candidate-checks.md) update the findings below. The original audit describes the earlier pilot build.
+
+The UX-0 findings below describe the audited pilot release. The Stage 3D assessment records the current local candidate, full functional and redesign matrices, recovery drill, operational owners and remaining clinic decisions. [Current Stage 3D assessment](design/release-qa.md) · [UX-1 acceptance report](design/ux1-foundations.md)
 
 **Verdict, 29 November 2026.** MedBook has a working invitation-only, single-clinic scheduling pilot. It can keep one booking, fee, payment status and appointment reference consistent across patient, practitioner and clinic staff views. It is **not ready for a public healthcare marketplace, paid practice plans or real-patient onboarding under PRD v2**. First establish who may act for each practice and which provider data may be published. Harden the booking invariant in parallel. Then build guest discovery, patient self-service and reception around those controls.
 

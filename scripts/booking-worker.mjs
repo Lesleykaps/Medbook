@@ -1,6 +1,7 @@
 import pg from "pg";
 import { setTimeout as delay } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
+import { runMobileDeliveries } from "./mobile-delivery.mjs";
 import { matchesPilotInbox, resendPilotInbox } from "../lib/booking/email.mjs";
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", {
@@ -9,6 +10,10 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
   timeStyle: "short",
 });
 const subjects = {
+  request_received: "Appointment request received",
+  request_declined: "Appointment request declined",
+  request_expired: "Appointment request expired",
+  request_withdrawn: "Appointment request withdrawn",
   confirmation: "Appointment confirmed",
   reschedule: "Appointment rescheduled",
   reminder: "Appointment reminder",
@@ -104,8 +109,7 @@ async function processNotice(pool, env, fetcher, workspace) {
     );
     const { rows } = await client.query(
       `SELECT n.*,a.email_mode,a.notification_email,
-         (a.revision=n.revision AND ((n.kind='cancellation' AND a.status='cancelled')
-           OR (n.kind<>'cancellation' AND a.status='confirmed' AND s.starts_at=n.visit_at AND s.starts_at>clock_timestamp()))) AS current,
+         (a.revision=n.revision AND (s.starts_at=n.visit_at AND medbook_current_notice(n.kind,a.status,s.starts_at,a.request_deadline))) AS current,
          first_attempt_at<now()-interval '23 hours' AS retry_window_closed
        FROM appointment_notifications n JOIN appointments a USING(workspace_id,reference)
        JOIN schedule_slots s ON s.id=a.slot_id
@@ -123,12 +127,13 @@ async function processNotice(pool, env, fetcher, workspace) {
       else {
         try {
           outcome = await emailOutcome(notice, env, fetcher);
+          if (notice.provider_id && outcome.status === "accepted" && notice.retry_window_closed) outcome = { status: "failed" };
         } catch {
           // Accepted messages are polled only. An uncertain send reuses its key
           // inside the provider's 24-hour idempotency window.
           outcome = {
             status: notice.provider_id
-              ? "accepted"
+              ? (notice.retry_window_closed ? "failed" : "accepted")
               : notice.attempts >= 5
                 ? "failed"
                 : "scheduled",
@@ -156,6 +161,7 @@ async function processNotice(pool, env, fetcher, workspace) {
  * @param {import("pg").Pool} pool
  * @param {{env?: NodeJS.ProcessEnv, fetcher?: typeof fetch, workspace?: string | null}} [options]
  */
+/** @param {import("pg").Pool} pool @param {{env?:NodeJS.ProcessEnv,fetcher?:typeof fetch,workspace?:string|null}} [options] */
 export async function runBookingJobs(
   pool,
   { env = process.env, fetcher = fetch, workspace = null } = {},
@@ -166,9 +172,11 @@ export async function runBookingJobs(
     await pool.query("SELECT medbook_settle_simulator($1,'admin',NULL,NULL)", [
       workspace,
     ]);
+  if (env.MEDBOOK_WAITLIST === "1") await pool.query("SELECT medbook_refresh_waitlists($1,NULL)", [workspace]);
   for (let count = 0; count < 40; count++) {
     if (!(await processNotice(pool, env, fetcher, workspace))) break;
   }
+  await runMobileDeliveries(pool,env,fetcher,workspace);
 }
 
 export function startBookingWorker(url, env = process.env) {
@@ -203,7 +211,7 @@ if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(process.argv[1]).href
 ) {
-  const stop = startBookingWorker(process.env.DATABASE_URL);
+  const stop = startBookingWorker(process.env.MEDBOOK_WORKER_DATABASE_URL);
   process.once("SIGTERM", stop);
   process.once("SIGINT", stop);
 }

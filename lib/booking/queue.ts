@@ -1,5 +1,5 @@
 import { send } from "@vercel/queue";
-import { db } from "./database";
+import { poolFor } from "./database";
 import { runBookingJobs } from "../../scripts/booking-worker.mjs";
 
 const topic = "medbook-booking-jobs";
@@ -15,11 +15,11 @@ export async function signalBookingWorker() {
 }
 
 export async function processBookingQueue() {
-  const pool = db();
+  const pool = poolFor(process.env.MEDBOOK_WORKER_DATABASE_URL);
   await runBookingJobs(pool);
   const { rows } = await pool.query<{ due: Date | null }>(`
     SELECT least(
-      (SELECT min(hold_until) FROM appointments WHERE status='awaiting_payment'),
+      (SELECT min(hold_until) FROM appointments WHERE status IN ('awaiting_payment','pending_review')),
       (SELECT min(greatest(due_at,next_attempt_at)) FROM appointment_notifications
        WHERE status IN ('scheduled','sending','accepted'))
     ) AS due`);

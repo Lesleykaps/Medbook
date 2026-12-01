@@ -1,0 +1,97 @@
+{
+  "observedAt": "2026-11-30T17:32:47.696Z",
+  "browser": "158.0.8127.37",
+  "method": "Three cold navigations per route at 390 × 844. 150 ms simulated latency, 1.6 Mbps down, 0.75 Mbps up, 4× CPU slowdown. Event durations are observed laboratory interactions; the 16 ms reporting floor and small sample preclude field INP.",
+  "routes": [
+    {
+      "label": "Homepage",
+      "route": "/",
+      "runs": [
+        {
+          "lcpMs": 2216,
+          "cls": 0,
+          "longestObservedInteractionMs": 72,
+          "observedEvents": 17,
+          "gzipJsBytes": 177593
+        },
+        {
+          "lcpMs": 2012,
+          "cls": 0.0021,
+          "longestObservedInteractionMs": 96,
+          "observedEvents": 17,
+          "gzipJsBytes": 177593
+        },
+        {
+          "lcpMs": 2040,
+          "cls": 0,
+          "longestObservedInteractionMs": 56,
+          "observedEvents": 17,
+          "gzipJsBytes": 177593
+        }
+      ],
+      "p75LabLcpMs": 2216,
+      "p75LabCls": 0.0021,
+      "peakGzipJsBytes": 177593
+    },
+    {
+      "label": "Public directory",
+      "route": "/find-care",
+      "runs": [
+        {
+          "lcpMs": 2040,
+          "cls": 0,
+          "longestObservedInteractionMs": 312,
+          "observedEvents": 6,
+          "gzipJsBytes": 177600
+        },
+        {
+          "lcpMs": 2060,
+          "cls": 0,
+          "longestObservedInteractionMs": 344,
+          "observedEvents": 6,
+          "gzipJsBytes": 177600
+        },
+        {
+          "lcpMs": 2068,
+          "cls": 0.0014,
+          "longestObservedInteractionMs": 184,
+          "observedEvents": 6,
+          "gzipJsBytes": 177600
+        }
+      ],
+      "p75LabLcpMs": 2068,
+      "p75LabCls": 0.0014,
+      "peakGzipJsBytes": 177600
+    },
+    {
+      "label": "Patient checkout",
+      "route": "/doctors/dr-farai-mutasa/book",
+      "runs": [
+        {
+          "lcpMs": 1856,
+          "cls": 0,
+          "longestObservedInteractionMs": null,
+          "observedEvents": 0,
+          "gzipJsBytes": 188673
+        },
+        {
+          "lcpMs": 1776,
+          "cls": 0,
+          "longestObservedInteractionMs": 128,
+          "observedEvents": 3,
+          "gzipJsBytes": 188673
+        },
+        {
+          "lcpMs": 1848,
+          "cls": 0,
+          "longestObservedInteractionMs": 208,
+          "observedEvents": 3,
+          "gzipJsBytes": 188673
+        }
+      ],
+      "p75LabLcpMs": 1856,
+      "p75LabCls": 0,
+      "peakGzipJsBytes": 188673
+    }
+  ]
+}

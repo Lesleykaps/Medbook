@@ -1,0 +1,56 @@
+[
+  {
+    "route": "/doctors",
+    "lcpMs": 1832,
+    "cls": 0,
+    "gzipJs": 176548
+  },
+  {
+    "route": "/doctors/dr-farai-mutasa",
+    "lcpMs": 1828,
+    "cls": 0,
+    "gzipJs": 174979
+  },
+  {
+    "route": "/doctors/dr-farai-mutasa/book",
+    "lcpMs": 1648,
+    "cls": 0,
+    "gzipJs": 179714
+  },
+  {
+    "route": "/doctors",
+    "lcpMs": 1748,
+    "cls": 0,
+    "gzipJs": 176548
+  },
+  {
+    "route": "/doctors/dr-farai-mutasa",
+    "lcpMs": 1820,
+    "cls": 0,
+    "gzipJs": 174979
+  },
+  {
+    "route": "/doctors/dr-farai-mutasa/book",
+    "lcpMs": 1608,
+    "cls": 0,
+    "gzipJs": 179714
+  },
+  {
+    "route": "/doctors",
+    "lcpMs": 1724,
+    "cls": 0,
+    "gzipJs": 176548
+  },
+  {
+    "route": "/doctors/dr-farai-mutasa",
+    "lcpMs": 1824,
+    "cls": 0,
+    "gzipJs": 174979
+  },
+  {
+    "route": "/doctors/dr-farai-mutasa/book",
+    "lcpMs": 1648,
+    "cls": 0,
+    "gzipJs": 179714
+  }
+]

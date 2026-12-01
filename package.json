@@ -7,6 +7,9 @@
     "dev": "node scripts/local.mjs dev",
     "build": "next build --webpack",
     "start": "next start",
+    "review:discovery": "node scripts/local.mjs review --port 3476",
+    "rehearsal:clinic": "node scripts/local.mjs clinic-session --port 3477",
+    "rehearsal:check": "node --import tsx docs/design/evidence/clinic-session-check.cjs",
     "preview": "node scripts/local.mjs start",
     "paynow:callback": "node scripts/paynow-callback.mjs",
     "booking:worker": "node --env-file-if-exists=.env.local scripts/booking-worker.mjs",
@@ -14,12 +17,18 @@
     "lint": "eslint app components lib scripts tests",
     "typecheck": "tsc --noEmit",
     "test": "node scripts/local.mjs test",
+    "test:discovery": "node scripts/local.mjs test-discovery",
+    "test:candidate": "node scripts/local.mjs test-candidate",
+    "test:requests": "node scripts/local.mjs test-request-booking",
+    "test:patient-registration": "node scripts/local.mjs test-patient-registration",
+    "test:clinic-isolation": "node scripts/local.mjs test-clinic-isolation",
+    "test:onboarding": "node scripts/local.mjs test-onboarding",
     "db:migrate": "node scripts/migrate.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.2.0",
     "@fontsource/spectral": "^5.3.0",
-    "@hookform/resolvers": "^3.10.0",
+    "@hookform/resolvers": "^5.9.2",
     "@radix-ui/react-alert-dialog": "^1.2.1",
     "@radix-ui/react-dropdown-menu": "^2.2.1",
     "@vercel/queue": "^0.11.0",
@@ -36,8 +45,16 @@
     "react-hook-form": "^7.74.0",
     "recharts": "^2.13.0",
     "tailwind-merge": "^2.5.4",
-    "zod": "^3.25.76",
+    "zod": "^4.6.7",
     "zustand": "^4.5.5"
+  },
+  "overrides": {
+    "@vercel/queue": {
+      "minimatch": "11.0.1"
+    },
+    "@vercel/oidc": {
+      "@vercel/cli-config": "0.3.6"
+    }
   },
   "devDependencies": {
     "@types/node": "^22.7.4",

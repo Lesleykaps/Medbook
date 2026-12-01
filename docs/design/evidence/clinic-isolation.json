@@ -1,0 +1,77 @@
+{
+  "observedAt": "2026-11-30T23:03:21.201Z",
+  "environment": "Local PostgreSQL and a local optimized web build, using fictional patients and staff",
+  "databaseLogin": "medbook_local_clinic",
+  "databaseChecks": [
+    "every private base table readable by a clinic has row security",
+    "Fictional North Rooms admin reads, changes and exports",
+    "Fictional North Rooms doctor reads, changes and exports",
+    "Fictional North Rooms receptionist reads, changes and exports",
+    "Fictional South Rooms admin reads, changes and exports",
+    "Fictional South Rooms doctor reads, changes and exports",
+    "Fictional South Rooms receptionist reads, changes and exports",
+    "verified patient switches both ways and sees only personal visits",
+    "reused connection clears context after commit and rollback",
+    "the dedicated reminder worker processes both clinics and cannot read login credentials"
+  ],
+  "fullSuitePassed": 103,
+  "browserChecks": [
+    "Two independent clinics share the same practitioner slug and internal IDs.",
+    "Two new patients verified private local email links in separate browser sessions and booked their chosen doctor.",
+    "One patient also booked at the other clinic using the original login and switched back in My appointments.",
+    "Each clinic's doctor, receptionist and administrator could read only that clinic's records.",
+    "Both clinics exported their own daily diary as CSV and print, with foreign visits excluded for each staff role.",
+    "Calendar downloads were allowed for the patient's current clinic record and denied for other clinics and other patients."
+  ],
+  "screenChecks": 35,
+  "accessibilityViolations": 0,
+  "mobileProfile": "Three cold Chromium navigations at 390 Ã— 844, 4Ã— CPU slowdown, 150 ms latency and 1.6 Mbps down.",
+  "checkoutLcpMs": [
+    2128,
+    2052,
+    2216
+  ],
+  "pilotUpgrade": {
+    "tag": "v0.1.0-pilot.1",
+    "fromMigrations": 6,
+    "toMigrations": 19,
+    "confirmedAndCancelledVisits": 2,
+    "comparedNotificationRows": 5,
+    "repeatMigrationChecked": true
+  },
+  "cleanRestore": {
+    "tablesCompared": 71,
+    "restoredAppointments": 25,
+    "restoredPayments": 25,
+    "restoredNotices": 50,
+    "patientDoctorAdminReadSameVisit": true,
+    "postSnapshotBookingAbsentFromRecoveredCopy": true
+  },
+  "requestCheckoutLcpMs": [
+    2468,
+    2480,
+    2244
+  ],
+  "pilotLoad": {
+    "bookingP95TargetMs": 1000,
+    "readP95TargetMs": 500,
+    "runs": [
+      {
+        "concurrentPatients": 6,
+        "bookingSamples": 24,
+        "bookingP95Ms": 1002,
+        "directoryReadP95Ms": 198,
+        "appointmentReadP95Ms": 228,
+        "restoredAppointments": 25
+      },
+      {
+        "concurrentPatients": 6,
+        "bookingSamples": 24,
+        "bookingP95Ms": 1643,
+        "directoryReadP95Ms": 194,
+        "appointmentReadP95Ms": 205,
+        "restoredAppointments": 25
+      }
+    ]
+  }
+}

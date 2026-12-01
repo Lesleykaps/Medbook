@@ -1,0 +1,636 @@
+{
+  "observedAt": "2026-11-30T16:39:51.239Z",
+  "headings": {
+    "operator-sign-in": "Operator sign-in",
+    "operator-challenge": "Verify your identity",
+    "operator-overview": "Operations overview",
+    "verification-queue": "Verification queue",
+    "verification-case": "Dr. Nyasha Gondo",
+    "provider-directory": "Practitioners",
+    "practice-directory": "Practices",
+    "appointment-operations": "Appointment operations",
+    "subscriptions": "Subscription reconciliation",
+    "support": "Support and complaints",
+    "audit-trail": "Audit log",
+    "operator-settings": "Access settings",
+    "public-content": "Clinic information",
+    "operator-account": "My account",
+    "practice-verification": "Credential submissions",
+    "practice-support": "Help and complaints",
+    "patient-support": "Help and complaints"
+  },
+  "screens": {
+    "operator-sign-in-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "operator-sign-in-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "operator-sign-in-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "operator-sign-in-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "operator-sign-in-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "operator-challenge-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "operator-challenge-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "operator-challenge-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "operator-challenge-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "operator-challenge-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "operator-overview-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "operator-overview-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "operator-overview-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "operator-overview-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "operator-overview-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "verification-queue-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "verification-queue-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "verification-queue-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "verification-queue-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "verification-queue-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "verification-case-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "verification-case-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "verification-case-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "verification-case-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "verification-case-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "provider-directory-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "provider-directory-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "provider-directory-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "provider-directory-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "provider-directory-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "practice-directory-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "practice-directory-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "practice-directory-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "practice-directory-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "practice-directory-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "appointment-operations-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "appointment-operations-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "appointment-operations-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "appointment-operations-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "appointment-operations-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "subscriptions-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "subscriptions-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "subscriptions-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "subscriptions-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "subscriptions-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "support-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "support-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "support-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "support-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "support-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "audit-trail-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "audit-trail-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "audit-trail-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "audit-trail-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "audit-trail-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "operator-settings-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "operator-settings-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "operator-settings-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "operator-settings-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "operator-settings-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "public-content-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "public-content-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "public-content-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "public-content-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "public-content-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "operator-account-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "operator-account-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "operator-account-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "operator-account-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "operator-account-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "practice-verification-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "practice-verification-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "practice-verification-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "practice-verification-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "practice-verification-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "practice-support-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "practice-support-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "practice-support-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "practice-support-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "practice-support-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "patient-support-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "patient-support-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "patient-support-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "patient-support-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "patient-support-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    }
+  },
+  "checks": [
+    "A signed-out visitor and a password-only operator could not open verification. The named reviewer completed a real authenticator challenge.",
+    "On a phone-width screen, the reviewer opened the menu and selected Verification using the keyboard. The menu contained only that operator’s available workspaces.",
+    "A signed-in practice owner could open the submission area. Their clinic session alone could not open the private operator case.",
+    "The verification officer could not open restricted audit and subscription data.",
+    "Keyboard navigation opened a real case from the queue.",
+    "Chromium generated an A4 case printout from a phone-width view. It retained the submitted credential heading and hid decision forms and account controls.",
+    "A reviewer opened a fictional plain-text extract in the protected viewer. The response was sandboxed and marked private, no-store.",
+    "Firefox opened the verification queue and the same private case using an authenticated session.",
+    "emulated iPhone WebKit opened the verification queue and the same private case using an authenticated session.",
+    "After operator sign-out, browser Back required another sign-in before the case could be reopened."
+  ],
+  "print": {
+    "fromWidth": 390,
+    "paper": "A4",
+    "bytes": 221784
+  }
+}

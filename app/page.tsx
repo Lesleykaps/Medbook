@@ -1,93 +1,145 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, MapPin } from "lucide-react";
-import { checkRole, sessionActor } from "@/lib/booking/session";
-import { directoryFor } from "@/lib/booking/store";
-import { PatientFrame } from "@/components/booking/patient-frame";
 import {
-  DoctorFeature,
-  SearchForm,
-  Specialities,
-} from "@/components/booking/discovery";
+  ArrowRight,
+  CalendarCheck2,
+  CalendarDays,
+  MapPin,
+  Search,
+} from "lucide-react";
+import { PatientFrame } from "@/components/booking/patient-frame";
+import { DirectorySearch } from "@/components/booking/directory-search";
+import {
+  ClinicList,
+  DirectoryEmpty,
+  SpecialityLinks,
+} from "@/components/booking/clinic-directory";
+import { clinicsFrom, disciplinesFrom } from "@/lib/discovery/catalogue";
+import { discoveryContext, discoveryMetadata } from "@/lib/discovery/context";
 
-export const metadata = { title: "MedBook Zimbabwe | Find a doctor" };
+export async function generateMetadata() {
+  const { actor } = await discoveryContext();
+  return discoveryMetadata(
+    "MedBook Zimbabwe | Find a doctor",
+    "Browse clinics and specialities in Zimbabwe, compare consultation fees and choose an available appointment.",
+    "/",
+    !actor,
+  );
+}
+
+const bookingSteps = [
+  {
+    icon: Search,
+    title: "Find your doctor",
+    copy: "Compare doctors by speciality, location and fee.",
+  },
+  {
+    icon: CalendarDays,
+    title: "Choose a time",
+    copy: "Open a doctor’s profile to see the clinic’s available appointments.",
+  },
+  {
+    icon: CalendarCheck2,
+    title: "Confirm your visit",
+    copy: "Review the time and fee. Find your booking reference in My appointments.",
+  },
+];
 
 export default async function HomePage() {
-  const actor = await sessionActor();
-  if (actor) checkRole(actor, "patient");
-  const profiles = actor ? await directoryFor(actor) : null;
+  const { actor, profiles, scope, review } = await discoveryContext();
+  const clinics = clinicsFrom(profiles),
+    names = disciplinesFrom(profiles);
+  const cities = [...new Set(clinics.map((c) => c.city))].sort();
   return (
-    <PatientFrame actor={actor} section="Home">
-      <section
-        className="home-hero site-container"
-        aria-labelledby="care-home-title"
-      >
-        <div className="home-intro">
-          <p className="home-place">
-            <MapPin size={16} aria-hidden="true" /> Zimbabwe
-          </p>
-          <h1 id="care-home-title">
-            Find the right healthcare provider for you.
-          </h1>
-          <p className="home-lede">
-            Search your clinic’s doctors, compare consultation fees and choose a
-            time for your visit.
-          </p>
-          <SearchForm profiles={profiles} />
-        </div>
-        <div className="home-image">
-          <Image
-            src="/clinic-editorial.webp"
-            alt="A clinician listening to a patient during a consultation"
-            fill
-            priority
-            unoptimized
-            sizes="(min-width: 900px) 48vw, 100vw"
-          />
-        </div>
-      </section>
-      {profiles?.length ? (
-        <Specialities profiles={profiles} />
-      ) : (
-        !actor && (
-          <section
-            className="home-follow site-container"
-            aria-label="Manage your clinic visits"
-          >
-            <div>
-              <h2>Already with a clinic?</h2>
+    <PatientFrame actor={actor} section="Home" review={review}>
+      <div className="market-page">
+        <header className="market-hero">
+          <div className="market-wrap market-hero-grid">
+            <div className="market-intro">
+              <p className="market-place">
+                <MapPin size={16} aria-hidden="true" /> Healthcare in Zimbabwe
+              </p>
+              <h1 id="care-home-title">
+                Find care close
+                <br /> to home.
+              </h1>
               <p>
-                Activate your invitation or sign in to see your appointments.
+                Explore clinics, compare consultation fees and choose a time to
+                see a doctor.
               </p>
             </div>
-            <div>
-              <Link href="/access/activate" className="ui-link">
-                Activate an invitation
-              </Link>
-              <Link href="/appointments" className="ui-link" prefetch={false}>
-                My appointments <ArrowRight size={16} aria-hidden="true" />
-              </Link>
+            <div className="market-hero-photo">
+              <Image
+                src="/clinic-editorial.webp"
+                alt="A doctor and patient in conversation at a clinic"
+                fill
+                priority
+                unoptimized
+                sizes="(min-width: 830px) 48vw, 100vw"
+              />
             </div>
-          </section>
-        )
-      )}
-      {profiles && profiles.length > 0 && (
-        <section className="care-feature-section">
-          <div className="care-wrap">
-            <div className="care-section-head">
-              <h2>Meet the doctors</h2>
-              <Link href="/doctors" className="care-textlink">
-                All doctors <ArrowRight size={17} />
-              </Link>
-            </div>
-            <div className="care-feature-grid">
-              {profiles.slice(0, 3).map((p) => (
-                <DoctorFeature key={p.slug} p={p} />
-              ))}
-            </div>
+            <DirectorySearch cities={cities} scope={scope} />
           </div>
-        </section>
-      )}
+        </header>
+        <div className="market-wrap market-sections">
+          {names.length > 0 && (
+            <section aria-labelledby="home-specialities">
+              <div className="market-section-title">
+                <h2 id="home-specialities">Browse by speciality</h2>
+                <Link className="market-link" href="/specialties">
+                  All specialities <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+              </div>
+              <SpecialityLinks names={names.slice(0, 6)} scope={scope} />
+            </section>
+          )}
+          {clinics.length ? (
+            <section aria-labelledby="home-clinics">
+              <div className="market-section-title">
+                <h2 id="home-clinics">Explore clinics</h2>
+                <Link className="market-link" href="/clinics">
+                  All clinics <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+              </div>
+              <ClinicList clinics={clinics.slice(0, 3)} scope={scope} />
+            </section>
+          ) : (
+            <DirectoryEmpty scope={scope} />
+          )}
+          <section className="market-how" aria-labelledby="home-how">
+            <h2 id="home-how">How booking works</h2>
+            <ol>
+              {bookingSteps.map(({ icon: Icon, title, copy }) => (
+                <li key={title}>
+                  <Icon size={22} aria-hidden="true" />
+                  <h3>{title}</h3>
+                  <p>{copy}</p>
+                </li>
+              ))}
+            </ol>
+          </section>
+          {!actor && (
+            <section className="market-invite" aria-labelledby="home-practice">
+              <div><h2 id="home-practice">Run a practice?</h2><p>Bring your appointment diary, practitioners and front desk together.</p></div>
+              <Link className="market-link" href="/for-providers">Explore MedBook Pro <ArrowRight size={16} aria-hidden="true"/></Link>
+            </section>
+          )}
+          {!actor && (
+            <section className="market-invite" aria-labelledby="home-account">
+              <div>
+                <h2 id="home-account">Already with a clinic?</h2>
+                <p>
+                  Activate your invitation or sign in to manage an appointment.
+                </p>
+              </div>
+              <Link className="market-link" href="/access/activate">
+                Activate an invitation{" "}
+                <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            </section>
+          )}
+        </div>
+      </div>
     </PatientFrame>
   );
 }

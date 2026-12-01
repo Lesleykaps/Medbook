@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { db, transaction } from "../booking/database";
+import { transaction as serviceTransaction } from "../booking/service-database";
+import { db, transaction } from "../booking/clinic-database";
 import { book, BookingError } from "../booking/store";
 import { paymentMethodLabels, walletMethods } from "../booking/types";
 import type {
@@ -34,6 +35,8 @@ type Attempt = {
 };
 
 export function walletModeFor(actor: Actor): WalletMode {
+  if (process.env.PAYNOW_MODE === "simulator" && localSimulator(actor))
+    return "simulator";
   try {
     if (paynowTestConfig()) return "paynow-test";
     return localSimulator(actor) ? "simulator" : "unavailable";
@@ -60,8 +63,8 @@ function testScenario(value: TestScenario | undefined): TestScenario {
 const visiblePayment = `SELECT p.status, p.current_attempt, p.mode
   FROM payments p JOIN appointments a USING(workspace_id,reference)
   JOIN schedule_slots s ON (s.workspace_id,s.id)=(a.workspace_id,a.slot_id)
-  WHERE p.workspace_id=$1 AND p.reference=$2 AND
-    ($3='admin' OR ($3='patient' AND a.patient_id=$4) OR ($3='doctor' AND s.doctor_id=$4))`;
+  WHERE EXISTS(SELECT FROM accounts u WHERE u.workspace_id=$1 AND u.id=$4 AND u.role=$3 AND u.disabled_at IS NULL) AND p.workspace_id=$1 AND p.reference=$2 AND
+    ($3='admin' OR ($3='patient' AND a.patient_id=$4) OR ($3='doctor' AND EXISTS(SELECT FROM doctors d WHERE (d.workspace_id,d.id,d.practitioner_id)=(s.workspace_id,s.doctor_id,$4))))`;
 
 async function readPayment(actor: Actor, reference: string) {
   const { rows } = await db().query<{
@@ -92,7 +95,7 @@ async function applyUpdate(
 ): Promise<boolean> {
   if (!/^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i.test(id)) return false;
   try {
-    return await transaction(async (client) => {
+    return await (binding ? serviceTransaction : transaction)(async (client) => {
       const { rows } = await client.query(
         `SELECT a.workspace_id,a.reference,a.status,a.provider_reference,a.poll_url,a.dispatched_at,
                 p.current_attempt,p.amount_cents
@@ -270,7 +273,18 @@ export async function bookWithPayment(
   checkout: Checkout,
 ) {
   if (checkout?.method === "clinic")
-    return book(actor, slot, slug, undefined, checkout.email);
+    return book(
+      actor,
+      slot,
+      slug,
+      undefined,
+      checkout.email,
+      checkout.expectedFeeCents,
+      checkout.operationKey,
+      checkout.expectedPolicy,
+      checkout.expectedService,
+      checkout.expectedBookingPolicy,
+    );
   if (checkout?.method !== "ecocash" && checkout?.method !== "onemoney")
     throw new BookingError("Choose a payment method.");
   const { mode, methods } = walletAvailabilityFor(actor);
@@ -292,8 +306,15 @@ export async function bookWithPayment(
       scenario: testScenario(checkout.scenario),
     },
     checkout.email,
+    checkout.expectedFeeCents,
+    checkout.operationKey,
+    checkout.expectedPolicy,
+    checkout.expectedService,
+    checkout.expectedBookingPolicy,
   );
-  await advanceAttempt(actor, id);
+  const persisted = await readPayment(actor, reference);
+  if (persisted.current_attempt)
+    await advanceAttempt(actor, persisted.current_attempt);
   return reference;
 }
 

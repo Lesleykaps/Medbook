@@ -928,5 +928,19 @@
 .pf-email-updates input[type="email"] { border: 1px solid var(--control-border); border-radius: 3px; background: white; padding: 8px 10px; width: 100%; }
 .pf-email-updates small { display: block; color: var(--text-secondary); margin-top: 5px; }
 .pf-record > .visit-updates, .pf-record > .visit-hold { margin: 0 20px; padding-block: 12px; }
+.pf-record > .credential-followup {
+  display: grid;
+  justify-items: start;
+  gap: 0.35rem;
+  padding: 0.8rem 1rem;
+  border-inline-start: 3px solid var(--warning);
+  background: var(--warning-bg);
+}
+.credential-followup p { margin: 0; }
 .pf-record .pf-status.awaiting_payment { color: var(--warning); background: var(--warning-bg); }
 .pf-record .pf-status.expired { color: var(--text-secondary); background: var(--surface-muted); }
+
+.request-checkout-note { display: flex; align-items: flex-start; gap: .75rem; margin: 1rem 0 1.5rem; padding: 1rem; border-inline-start: 3px solid var(--brand-700); border-radius: .25rem; background: var(--brand-50); color: var(--brand-900); }
+.request-checkout-note svg { flex: none; }
+.request-checkout-note p { margin: .3rem 0 0; line-height: 1.5; }
+.dd-booking-policy { margin: .5rem 0; color: var(--text-secondary); font-size: .9rem; line-height: 1.45; }

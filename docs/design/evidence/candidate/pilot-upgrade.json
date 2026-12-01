@@ -1,0 +1,19 @@
+{
+  "observedAt": "2026-12-01T05:10:43.242Z",
+  "tag": "v0.1.0-pilot.1",
+  "tagCommit": "8a02d72135dda1be1fb9a39c4330928013c97b10",
+  "fromMigrations": 6,
+  "toMigrations": 25,
+  "upgradeMs": 1873,
+  "confirmedAndCancelledVisits": 2,
+  "comparedNotificationRows": 5,
+  "roleViewsMatched": [
+    "patient",
+    "doctor",
+    "admin"
+  ],
+  "historicalTermsMarkedInherited": true,
+  "onlyConfirmedVisitReserved": true,
+  "repeatMigrationChecked": true,
+  "fixture": "Two fictional pay-at-clinic visits on a new loopback database using the tagged SQL."
+}

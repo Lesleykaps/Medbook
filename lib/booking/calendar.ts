@@ -5,7 +5,7 @@ export type AvailabilityDraft = { weekly: WeeklyPeriod[]; daysOff: string[] };
 export type CalendarSnapshot = AvailabilityDraft & {
   today: string;
   revision: number;
-  conflicts: { reference: string; starts_at: string; status: "confirmed" | "awaiting_payment" }[];
+  conflicts: { reference: string; starts_at: string; status: "confirmed" | "awaiting_payment" | "pending_review" }[];
 };
 
 export function timeLabel(minute: number) {

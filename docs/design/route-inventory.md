@@ -1,5 +1,54 @@
 # Route, layout and workflow inventory
 
+## PRD v2 candidate additions
+
+| Route | Access | Connected action |
+| --- | --- | --- |
+| `/locations/[city]` | Public | Published practices in the selected city. Withdrawal removes an empty city from the sitemap. |
+| `/help`, `/contact`, `/complaints`, `/accessibility`, `/privacy`, `/terms`, `/verification` | Public | Booking guidance, clinic contact and account support, approved policy-document links when configured. Unknown URLs return 404. |
+| `/doctors/[slug]/book`, `/appointments` | Signed-in patient | Opt-in waitlist, openings, withdrawal and booking the selected slot. |
+| `/account/privacy/[id]/export` | Patient that owns the request | Download a private, clinic-specific JSON diary and record the download. |
+| `/admin/data-requests`, `/account/privacy` | Clinic admin or patient | Place, track and release retention holds and record outcomes. |
+| `/admin/analytics`, `/admin/analytics/[reference]` | Clinic admin | Diary and fee totals by reporting period, reference lookup and practice payment receipts. |
+| `/reception/visits/[reference]`, `/appointments/[reference]` | Assigned receptionist or owning patient | Shared collections and refunds, reviewed preparation instructions and repeat-booking link for completed visits. |
+| `/account/channels`, `/admin/reminders/channels` | Patient or clinic admin | Separate opt-ins, phone verification, withdrawal and delivery counts. |
+| `/access/security` | Named clinic staff | Authenticator enrollment, challenge, single-use recovery and owner enforcement. |
+
+## Patient registration from a booking
+
+| Route | Who uses it | Connected workflow |
+| --- | --- | --- |
+| `/clinics/[clinic]/[slug]/book`, `/access?next=…` | Visitor choosing a published offering | Shows the chosen doctor and clinic with registration and sign-in. A verified patient visiting a second practice can open a separate patient record there. |
+| `/access/register`, `/access/register/verify` | New patient with a public booking selection | A single-use email link carries the selection across browsers. The patient sets a name and password, returns to checkout and chooses a time. |
+| `/doctors`, `/find-care` | Signed-in patient | The clinic directory links to search across participating clinics. Marketplace accounts can book currently published offerings. |
+| `/appointments` | Patient with appointments in multiple practices | Switching clinics opens that practice’s appointment history. The server checks membership and rotates the session. |
+
+[Local registration walkthrough and evidence](patient-registration.md)
+
+## Provider acquisition and practice setup
+
+| Route | Who uses it | Connected workflow |
+| --- | --- | --- |
+| `/for-providers` | Guest or existing account | MedBook Pro overview, a fictional example of the working calendar, plan summary, FAQs and signup. The public marketplace links here. |
+| `/pricing` | Guest or existing account | Current plan catalogue, practitioner seats, branches, reception access and manual billing terms. Local pilot amounts are labelled as proposals. |
+| `/for-providers/signup`, `/for-providers/signup/verify` | Guest when contact verification is configured | One-time email challenge, owner account and optional trial. Both pages discourage indexing. |
+| `/practice/onboarding` | Signed-in owner of a self-service practice | Saved practice type, branch, practitioner, service, weekly hours, staff invitations and status of each credential. |
+| `/practice/onboarding/preview` | Same owner after saving a practitioner | Profile assembled from the same fields used for publication. Approved-field edits trigger the existing requirement for a fresh review. |
+
+[Provider setup walkthrough](provider-onboarding.md)
+
+## Stage 3D public indexing
+
+| Entry | Audience and contract |
+| --- | --- |
+| [`/robots.txt`](../../app/robots.ts) | Search crawlers receive the canonical sitemap for an approved public site. Local review and Vercel preview disallow crawling. Private appointment and staff routes remain protected by their session and role checks. |
+| [`/sitemap.xml`](../../app/sitemap.ts) | The canonical home, public Pro overview, pricing and indexable directory pages are eligible. Clinic and practitioner URLs come from the approved publication projection. Withdrawal removes a profile from the sitemap. Review environments return an empty set. |
+| [`/clinics/[clinic]`](<../../app/clinics/[clinic]/page.tsx>) and [`/clinics/[clinic]/[slug]`](<../../app/clinics/[clinic]/[slug]/page.tsx>) | Indexable clinic and practitioner profiles carry structured metadata derived from their public fields. The review screens with fictional records carry a no-index directive. |
+
+[Earlier route dispositions and remaining public pages](release-qa.md#2215-frontend-acceptance)
+
+## Initial inventory
+
 This is the pre-implementation route inventory. UX-1 adds the loopback-only component gallery and public metadata assets, and migrates the existing patient and staff layouts. The addendum identifies their guards and dependencies. [UX-1 route changes](ux1-foundations.md#routes-and-access)
 
 Baseline b70eba8, 29 November 2026. Each entry is an existing App Router route or fallback. File references lead to its actual implementation. Screen numbers refer to the [screenshot atlas](visual-qa.md). “HTTP” and arrows are nonvisual contracts. All redesign statuses are **baseline documented, implementation pending** unless explicitly deferred below. Authenticated routes always require server authorization.
@@ -33,6 +82,40 @@ Baseline b70eba8, 29 November 2026. Each entry is an existing App Router route o
 
 ## Layouts, actions and state contracts
 
+The following discovery routes were exercised in the local UX-2 candidate. The table above remains the audit baseline. [Candidate walkthrough and screenshots](ux2-home-discovery.md)
+
+| Candidate route | Who can open it | Source and destination |
+| --- | --- | --- |
+| `/`, `/specialties` | Guest or patient | Guests see approved directory records. Patients see their own clinic roster. Specialities lead to results with the filter applied. |
+| `/find-care` | Guest or patient | Public offerings only, with city, speciality, name, fee sorting, pagination and links to the clinic or doctor. |
+| `/clinics` | Guest or patient | Groups the applicable directory by clinic. City filters use the same clinics as the results. |
+| `/clinics/[clinic]`, `/clinics/[clinic]/[slug]` | Guest or patient | Current facility and offering approvals, fee and next bookable time. A return link restores the starting results. |
+| `/clinics/[clinic]/[slug]/book` | Patient sign-in required to continue | Resolves the listing again after authentication and checks the clinic membership before opening the existing checkout. |
+| `/clinics/workspace/[clinic]`, `/doctors`, `/doctors/[slug]`, `/doctors/[slug]/book` | Patient in that workspace | Private clinic roster, live bookable slots and existing booking action. A clinic can use its own diary before publishing a public listing. |
+
+The local UX-3 candidate adds the following patient and clinic routes. Times, fees, change rules and status come from the shared appointment. [Patient walkthrough](ux3-patient-portal.md)
+
+| Route | Who can use it | Behavior |
+| --- | --- | --- |
+| `/patient` | Signed-in patient | Default destination after patient sign-in. Shows next visit, recent history and delivered in-app updates. Explicit booking and appointment return links take priority. |
+| `/doctors/[slug]/book` | Patient at that clinic | Date and time, notification choice and review of the fee and change terms. A clinic can require verification of the enrolled email before confirmation. |
+| `/appointments`, `/appointments/[reference]` | Appointment owner | Register and durable private receipt. Existing confirmation links with `?ref=` continue to work. Unknown or other patients’ references expose no record. |
+| `/appointments/[reference]/reschedule` | Appointment owner within the clinic’s policy | Same doctor and service, published free times, explicit review, revision-checked update. The previous time remains booked if the new time is taken. |
+| `/appointments/[reference]/calendar` | Owner of a confirmed visit | Private, uncached calendar download. Signed-out requests get 401. Unavailable records get 404. |
+| `/account`, `/account/privacy` | Signed-in patient | Contact and notification preferences, consent history, session revocation and data-request tracking. |
+| `/access/activate`, `/access/recover`, `/access/reset`, `/account/verify` | Invited account or eligible patient | Activation and email-linked recovery or verification. A signed-out verification form exposes no account details. |
+| `/admin/data-requests` | Clinic admin | Reviews and completes requests from patients in the same workspace. The patient can follow their own request. |
+
+| Reception route | Who can open it | Contract |
+| --- | --- | --- |
+| `/reception` | Named receptionist assigned to one clinic | Daily groups and practitioner/date filters. Links open that clinic’s appointment. |
+| `/reception/new` | Same receptionist | Search existing clinic contacts by POST, confirm a match or enter a minimal contact, choose a published time and review the pay-at-clinic fee. |
+| `/reception/visits/[reference]` | Same receptionist, scoped reference | Check-in, attendance, move and cancellation use diary revision checks. The detail shows the intake source and staff member when recorded. |
+| `/reception/messages` | Same receptionist | Current email exceptions, safe retry, manual follow-up and escalation. |
+| `/admin/reminders` | Clinic administrator | Save clinic-specific reminder timing and resolve escalations. |
+
+[Reception workflow, images and checks](reception-and-messaging.md)
+
 | Source | Current contract | Migration check |
 |---|---|---|
 | [Root layout](../../app/layout.tsx) | English markup, font imports, three global stylesheet imports and default metadata. Public and private pages share this root. | Add neutral tokens and shared accessibility defaults. Set indexability by published scope and private no-store separately. |
@@ -60,3 +143,43 @@ Paths below are proposals. Each row identifies the principal action, access, fai
 | /403, expired session, /offline, maintenance, route error boundaries and loading fallbacks | Any actor recovers safely | Auth failure taxonomy, incident owner and retryable server results | Public-only offline page. Retain safe search context. Require server confirmation for mutations. | UX-1/3/6 / T17, T18, UX12 |
 
 Fixture-only screens, inaccessible handlers and unauthenticated projections are distinct in the [component inventory](component-inventory.md). Each proposed screen inherits shell loading, no-results, validation, dependency failure, offline and permission handling from the [component contracts](component-catalog.md). Public browsing is a new disclosure boundary. Switching off the existing directory guard cannot safely deliver it.
+
+## Package 3A practice routes
+
+| Entry | Access and behavior |
+| --- | --- |
+| `/practice/calendar` | Named staff, validated branch and practitioner scope. Day, week, month and agenda use the same bookings. |
+| `POST /practice/calendar/export` | Same facility and practitioner scope. Audited daily CSV or print projection with four fields. |
+| `/practice/staff` | Practice managers. Invitation, revocation, receptionist reassignment, ownership transfer and audit. Ownership actions require the named owner or intended successor. |
+| `/practice/settings` | Practice managers. Branch identity, change policies, services, fees, duration, buffers and booking horizon. |
+| `/doctor/availability`, `/admin/availability` | Scope-checked branch offering, recurring hours, special dates and bookable-time preview. |
+
+[Local practice walkthrough and evidence](practice-operations.md)
+
+## Package 3B billing routes
+
+| Route | Audience and behavior |
+| --- | --- |
+| `/practice/billing` | Named practice owner. Enroll, review plan and usage, request a manual invoice, schedule a downgrade or cancellation, and browse history. |
+| `/practice/billing/invoices/[number]` | Owning practice only. Read the issued price, submit transfer details, review exceptions, withdraw an unpaid invoice or open a verified receipt. |
+| `/practice/billing/invoices/[number]/receipt` | Owning practice only. Branded, printable receipt for an independently verified transfer. |
+| `/finance/subscriptions` | Separately assigned finance reviewer. Validate payment details against an independent statement. Assigned supervisors can suspend and restore a subscription with a reason. |
+| `GET /api/billing/subscription`, `POST /api/billing/checkout` | Named owner, private responses. Checkout uses an idempotency key and a server-derived price to return an invoice. |
+
+[Subscription rehearsal and evidence](practice-billing.md)
+
+## Package 3C platform routes
+
+| Route | Scope and purpose |
+| --- | --- |
+| `/platform/access`, `/platform/access/challenge`, POST `/platform/access/session`, `/platform/account` | Separate operator password and authenticator, recovery code, expiry, step-up and session revocation. |
+| `/platform` | Overview limited to assigned responsibilities and practices. |
+| `/practice/verification` | Named owner or responsible clinician submits, resumes or renews credentials and follows up affected visits. |
+| `/platform/verification`, `/platform/verification/[id]`, POST/GET `/platform/verification/[id]/evidence` | Verification reviewer filters cases, claims a submission, requests a restricted one-time evidence view and records a decision. |
+| `/platform/practices`, `/platform/providers`, `/platform/appointments` | Operations staff review branch, practitioner and appointment metadata within their assignments. |
+| `/platform/subscriptions` | Finance operator reviews subscription totals, independent statement entries and adjustments. The legacy finance URL redirects here when governance is enabled. |
+| `/account/support`, `/practice/support`, `/platform/support` | Named patient or staff member files a categorized report. A support operator claims, escalates and resolves it. |
+| `/platform/content` | An operations colleague reviews versioned clinic FAQs for publication. |
+| `/platform/audit`, POST `/platform/audit/export`, `/platform/settings` | Scoped audit search and CSV, security oversight, operator assignments and session revocation. |
+
+[Operator walkthrough and evidence](platform-governance.md)

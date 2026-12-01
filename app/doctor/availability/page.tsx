@@ -3,6 +3,7 @@ import { requireRole } from "@/lib/booking/session";
 
 export const metadata = { title: "My availability | MedBook Pro" };
 
-export default async function Page() {
-  return <StaffAvailability actor={await requireRole("doctor")} />;
+export default async function Page({searchParams}:{searchParams:Promise<{doctor?:string}>}) {
+  const [actor,params]=await Promise.all([requireRole("doctor"),searchParams]);
+  return <StaffAvailability actor={actor} doctor={params.doctor} />;
 }
