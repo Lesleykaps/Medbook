@@ -136,12 +136,13 @@ test(
       await p.setViewportSize({ width: 390, height: 844 });
     };
     await open(page, base, "/");
+    await page.getByRole("button", { name: "Open navigation" }).click();
     await page
-      .getByRole("navigation", { name: "Public navigation" })
+      .getByRole("dialog", { name: "Navigation" })
       .getByRole("link", { name: "For providers" })
       .click();
     await page
-      .getByRole("heading", { name: "A shared diary for your practice." })
+      .getByRole("heading", { name: /Less administration/ })
       .waitFor();
     await screenshot(page, "for-providers");
     const perfPage = await newPage(browser, base);
@@ -162,7 +163,7 @@ test(
       });
     }
     await perfPage.context().close();
-    await page.getByRole("link", { name: "Compare plans" }).click();
+    await page.getByRole("link", { name: "Full pricing details" }).click();
     await page.getByText("Proposed pilot prices", { exact: false }).waitFor();
     await screenshot(page, "pricing");
     await page.getByRole("link", { name: "Set up your practice" }).click();
@@ -416,7 +417,8 @@ test(
       try {
         const p = await newPage(other, base, options);
         await open(p, base, "/for-providers");
-        await p.getByRole("link", { name: "Compare plans" }).click();
+        await p.getByRole("link", { name: "Full pricing details" }).click();
+        await p.waitForURL(url => url.pathname === "/pricing");
         await p.getByRole("link", { name: "Set up your practice" }).click();
         await p.getByLabel("Work email address").waitFor();
         audit.browsers[name] = other.version();

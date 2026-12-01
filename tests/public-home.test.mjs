@@ -33,7 +33,7 @@ test("a visitor can open the homepage and must sign in for clinic routes", async
   assert.doesNotMatch(html, /href="\/doctors\?speciality=/);
   assert.match(html, /Activate an invitation/);
   const pro=await fetch(origin+"/for-providers");
-  assert.equal(pro.status,200);assert.match(await pro.text(),/A shared diary for your practice/);
+  assert.equal(pro.status,200);assert.match(await pro.text(),/Less administration/);
   const signup=await fetch(origin+"/for-providers/signup");
   assert.equal(signup.status,200);assert.match(await signup.text(),/Practice signup is paused/);
   assert.match(html, /href="\/for-providers"/);

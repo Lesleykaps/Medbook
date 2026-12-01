@@ -22,8 +22,8 @@ export default async function ProviderLanding() {
       <section className="pro-hero">
         <div className="pro-wrap pro-hero-grid">
           <div>
-            <p className="pro-kicker">For Zimbabwean practices</p>
-            <h1>A shared diary for your practice.</h1>
+            <p className="pro-kicker">Practice management for Zimbabwe</p>
+            <h1>Less administration.<br /><em>More time for patient care.</em></h1>
             <p className="pro-lede">
               Give patients a time they can book and your front desk a calendar
               it can trust. Manage your practice from the first appointment to
@@ -31,7 +31,7 @@ export default async function ProviderLanding() {
             </p>
             <div className="pro-actions">
               <SetupLink available={available} />
-              <MoreLink href="/pricing">Compare plans</MoreLink>
+              <MoreLink href="#capabilities">Explore features</MoreLink>
             </div>
           </div>
           <figure className="pro-product">
@@ -46,16 +46,18 @@ export default async function ProviderLanding() {
               />
             </div>
             <figcaption>
-              MedBook Pro calendar <span>Fictional practice</span>
+              MedBook Pro calendar <span>Demo · Fictional practice</span>
             </figcaption>
           </figure>
         </div>
       </section>
       <div className="pro-wrap pro-sections">
-        <section className="pro-workflow">
+        <section id="capabilities" className="pro-workflow">
           <div>
             <p className="pro-kicker">Practice operations</p>
             <h2>From the diary to the front desk.</h2>
+            <Image className="practice-editorial" src="/clinic-consultation.webp" alt="" width={640} height={350} sizes="(max-width: 767px) 90vw, 36vw" />
+
           </div>
           <ul>
             {[
@@ -95,6 +97,14 @@ export default async function ProviderLanding() {
           </div>
           <PublicPlans compact />
         </section>
+        <section className="practice-onboarding">
+          <h2>Bring your clinic online</h2>
+          <ol>
+            <li><h3>Open your workspace</h3><p>{available ? "Start practice setup with your work email." : "Use the invitation from your clinic to activate your account."}</p></li>
+            <li><h3>Prepare the diary</h3><p>Set consultation fees, visit lengths and weekly hours for each practitioner.</p></li>
+            <li><h3>Submit for review</h3><p>Public booking links become available after the practice and practitioner listings are approved.</p></li>
+          </ol>
+        </section>
         <section className="pro-faq">
           <div>
             <h2>Before you join</h2>
@@ -109,12 +119,15 @@ export default async function ProviderLanding() {
               </p>
             </details>
             <details>
-              <summary>Can I set up on my own?</summary>
+              <summary>Can an individual practitioner join?</summary>
               <p>
-                Yes. Choose individual practice and set up your own practitioner
+                An individual practice can have its own practitioner
                 diary. You can return to the setup checklist each time you sign
                 in.
               </p>
+            </details>
+            <details>
+              <summary>How do I manage clinic closures?</summary><p>Use the availability calendar to add days off alongside recurring weekly hours.</p>
             </details>
             <details>
               <summary>Is the subscription part of a consultation fee?</summary>
@@ -126,6 +139,7 @@ export default async function ProviderLanding() {
             </details>
           </div>
         </section>
+        <section className="practice-invitation"><h2>Ready to organise your practice?</h2><SetupLink available={available} /></section>
       </div>
     </>
   );

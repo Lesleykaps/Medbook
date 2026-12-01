@@ -1,0 +1,83 @@
+{
+  "states": [
+    "empty /",
+    "empty /find-care",
+    "empty /clinics",
+    "empty /for-providers",
+    "offline",
+    "directory failure and retry control",
+    "200% equivalent reflow with forced colors and reduced motion /",
+    "200% equivalent reflow with forced colors and reduced motion /find-care",
+    "200% equivalent reflow with forced colors and reduced motion /clinics",
+    "200% equivalent reflow with forced colors and reduced motion /for-providers"
+  ],
+  "roles": [
+    "patient",
+    "doctor",
+    "admin",
+    "receptionist",
+    "platform verification"
+  ],
+  "mobile": [
+    {
+      "route": "/",
+      "lcp": 2232,
+      "cls": 0
+    },
+    {
+      "route": "/",
+      "lcp": 2256,
+      "cls": 0
+    },
+    {
+      "route": "/",
+      "lcp": 2096,
+      "cls": 0
+    },
+    {
+      "route": "/find-care",
+      "lcp": 1564,
+      "cls": 0
+    },
+    {
+      "route": "/find-care",
+      "lcp": 1612,
+      "cls": 0
+    },
+    {
+      "route": "/find-care",
+      "lcp": 1584,
+      "cls": 0
+    },
+    {
+      "route": "/clinics",
+      "lcp": 1760,
+      "cls": 0
+    },
+    {
+      "route": "/clinics",
+      "lcp": 1680,
+      "cls": 0
+    },
+    {
+      "route": "/clinics",
+      "lcp": 1608,
+      "cls": 0
+    },
+    {
+      "route": "/for-providers",
+      "lcp": 1968,
+      "cls": 0
+    },
+    {
+      "route": "/for-providers",
+      "lcp": 1916,
+      "cls": 0
+    },
+    {
+      "route": "/for-providers",
+      "lcp": 2140,
+      "cls": 0
+    }
+  ]
+}

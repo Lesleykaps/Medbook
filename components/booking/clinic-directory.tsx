@@ -95,6 +95,7 @@ export function ClinicList({
                   <MapPin size={14} aria-hidden="true" />
                   {c.city}
                 </p>
+                <p className="clinic-services">{[...new Set(c.providers.map(p => p.discipline))].join(" · ")}</p>
               </div>
             </div>
             <div className="market-clinic-detail">

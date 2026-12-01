@@ -1,0 +1,664 @@
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("/fonts/instrument-serif-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("/fonts/instrument-serif-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+.care-footer {
+  background: var(--forest-dark);
+  color: var(--surface);
+  padding: clamp(40px, 6vw, 84px) var(--gutter);
+}
+.care-footer-grid {
+  margin: auto;
+  max-width: var(--measure);
+  display: grid;
+  grid-template-columns: 1.7fr repeat(4, 1fr);
+  gap: 32px;
+}
+.care-footer a,
+.care-footer .brand-lockup {
+  color: var(--surface);
+}
+.care-footer .brand-lockup img {
+  background: var(--surface);
+  border-radius: 8px;
+}
+.care-footer p,
+.care-footer small {
+  color: var(--brand-200);
+}
+.care-footer p {
+  margin: 16px 0 4px;
+}
+.care-footer nav {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+}
+.care-footer nav h2 {
+  font: 650 1rem/1.4 var(--body);
+  color: var(--surface);
+  margin: 0 0 12px;
+}
+.care-footer nav a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.92rem;
+}
+.care-footer a:hover {
+  text-decoration: underline;
+}
+.care-footer :focus-visible,
+.pro-hero :focus-visible {
+  outline-color: var(--lime);
+}
+.mobile-navigation {
+  display: none;
+}
+.site-account {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mobile-navigation button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--surface);
+  color: var(--brand-900);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--control-border);
+}
+.mobile-navigation dialog {
+  inset: 0 0 0 auto;
+  margin: 0;
+  max-height: none;
+  height: 100dvh;
+  background: var(--ivory);
+  border: 0;
+  width: min(88vw, 350px);
+  max-width: 100%;
+}
+.mobile-navigation dialog::backdrop {
+  background: rgb(9 46 39 / 45%);
+}
+html:has(.mobile-navigation dialog[open]) {
+  overflow: hidden;
+}
+.menu-panel {
+  padding: 24px;
+}
+.menu-panel button {
+  margin-inline-start: auto;
+}
+.menu-panel nav,
+.pro-header .menu-panel nav {
+  display: grid;
+  margin-top: 24px;
+  gap: 8px;
+}
+.menu-panel nav a {
+  border-bottom: 1px solid var(--border);
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+}
+.site-mast .mast-content {
+  justify-content: space-between;
+}
+.site-mast .site-account {
+  margin-left: 0;
+}
+.site-shell .market-hero {
+  background: var(--ivory);
+  overflow: clip;
+}
+.site-shell .market-hero-grid {
+  position: relative;
+  padding-block: clamp(48px, 5vw, 88px);
+  gap: 32px;
+  min-height: 480px;
+}
+.market-hero-grid .market-intro h1,
+.modern-directory .dd-intro-copy h1,
+.modern-clinics .market-index-head h1,
+.pro-public .pro-hero h1 {
+  font: 400 clamp(3rem, 6vw, 5.5rem)/1 var(--editorial);
+  letter-spacing: -0.028em;
+}
+.market-intro h1 em {
+  display: inline-block;
+}
+.market-intro .market-place,
+.modern-directory .dd-region,
+.modern-clinics .market-place {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+}
+.market-intro .market-place::before {
+  content: "";
+  width: 28px;
+  height: 3px;
+  background: var(--brand-800);
+}
+.market-intro .market-place svg {
+  display: none;
+}
+.market-hero-grid .market-hero-photo {
+  align-self: stretch;
+  margin-block: calc(-1 * clamp(48px, 5vw, 88px));
+  margin-inline-end: min(-1 * var(--gutter), calc((1180px - 100vw) / 2));
+  border-radius: 52% 0 0 10%;
+  border-inline-start: clamp(12px, 2.5vw, 40px) solid var(--brand-200);
+}
+.market-hero-grid .market-search,
+.market-hero-grid .market-search:has(.market-search-field:only-of-type) {
+  z-index: 1;
+  width: min(70vw, 900px);
+  padding: 18px;
+  background: var(--surface);
+  border-radius: 18px;
+  box-shadow: var(--shadow-search);
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+}
+.market-hero-grid .market-search:has(.market-search-field:only-of-type) {
+  grid-template-columns: 1fr auto;
+}
+.market-search .market-cta {
+  min-height: 48px;
+}
+.market-page .market-section-title h2,
+.market-how h2,
+.market-invite h2,
+.pro-public .pro-sections h2 {
+  font: 400 clamp(2rem, 3.4vw, 3rem)/1.1 var(--editorial);
+  letter-spacing: -0.025em;
+}
+.market-page .market-specialities {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 12px;
+  border: 0;
+}
+.market-specialities li a {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 8px;
+  height: 112px;
+  padding: 16px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--brand-50);
+}
+.market-specialities li a:hover {
+  background: var(--brand-200);
+}
+.market-specialities li svg:last-child {
+  display: none;
+}
+.community-grid {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 16px;
+}
+.community-grid a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--ivory);
+  padding: 28px 20px;
+}
+.community-grid a svg:last-child {
+  margin-left: auto;
+}
+.market-how ol {
+  counter-reset: booking-step;
+}
+.market-how li {
+  counter-increment: booking-step;
+}
+.market-how li::before {
+  content: counter(booking-step, decimal-leading-zero);
+  display: block;
+  font: 400 2rem/1 var(--editorial);
+  color: var(--brand-800);
+}
+.market-how li > svg {
+  display: none;
+}
+.market-page .market-invite:has(a[href="/for-providers"]),
+.practice-invitation {
+  background: var(--forest-dark);
+  color: var(--surface);
+  padding: clamp(24px, 4vw, 64px);
+  border-radius: 24px;
+}
+.market-invite:has(a[href="/for-providers"]) :is(h2, p),
+.pro-public .practice-invitation h2 {
+  color: var(--surface);
+}
+.market-invite a[href="/for-providers"],
+.practice-invitation a,
+.pro-public .pro-actions .ui-button {
+  background: var(--lime);
+  color: var(--forest-dark);
+  border: 0;
+  border-radius: 12px;
+  padding: 14px 20px;
+}
+.market-invite a[href="/for-providers"]:hover,
+.practice-invitation a:hover,
+.pro-public .pro-actions .ui-button:hover {
+  background: var(--lime-hover);
+}
+.modern-directory .dd-directory-header,
+.modern-clinics .market-index-head {
+  background: var(--ivory);
+  overflow: clip;
+}
+.modern-directory .dd-directory-header .dd-wrap,
+.modern-clinics .market-index-head .market-wrap:first-child {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  grid-template-areas: "intro photo" "search photo";
+  gap: 18px 28px;
+  padding-block: 40px;
+}
+.modern-directory .dd-directory-header .dd-wrap::after {
+  content: "";
+  grid-area: photo;
+  border-radius: 120px 24px 24px 20px;
+  border-left: 12px solid var(--brand-200);
+  background: var(--brand-50) url("/care-consultation.webp") center 39% / cover;
+  min-height: 215px;
+}
+.modern-clinics .market-index-head .market-wrap:first-child {
+  display: block;
+  padding-right: min(49%, 580px);
+  min-height: 280px;
+  align-content: center;
+}
+.clinic-hero-photo {
+  position: absolute;
+  inset: 24px 0 24px 54%;
+  overflow: hidden;
+  border-radius: 120px 24px 24px 20px;
+  border-left: 12px solid var(--brand-200);
+}
+.clinic-hero-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.modern-directory .dd-intro-copy h1,
+.modern-clinics .market-index-head h1 {
+  font-size: clamp(2.5rem, 4.4vw, 3.8rem);
+}
+.dd-search-row .dd-search {
+  position: relative;
+  margin-top: 22px;
+}
+.directory-label {
+  position: absolute;
+  bottom: calc(100% + 5px);
+  left: 0;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+.modern-directory .dd-result {
+  border-radius: 20px;
+  background: var(--surface);
+}
+.modern-directory .dd-result h3 {
+  font-size: clamp(1.15rem, 2vw, 1.45rem);
+}
+.modern-directory .dd-result .care-portrait {
+  width: clamp(76px, 9vw, 120px);
+  height: clamp(76px, 9vw, 120px);
+  border-radius: 16px;
+  flex-shrink: 0;
+}
+.modern-clinics .market-city-filter {
+  align-items: end;
+  flex-wrap: wrap;
+}
+.market-city-filter label {
+  display: grid;
+  gap: 4px;
+}
+.market-city-filter input {
+  min-height: 44px;
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-control);
+}
+.pro-public .pro-header,
+.pro-public .pro-hero {
+  background: var(--forest-dark);
+  color: var(--surface);
+}
+.pro-public .pro-header nav a,
+.pro-public .pro-header .brand-lockup,
+.pro-public .pro-header .brand-edition,
+.pro-public .pro-hero :is(h1, .pro-lede, .pro-more) {
+  color: var(--surface);
+}
+.pro-public .pro-header .brand-lockup img {
+  background: var(--surface);
+  border-radius: 8px;
+}
+.pro-public .pro-hero :is(.pro-kicker, em) {
+  color: var(--lime);
+}
+.pro-public .pro-product-window {
+  border: 8px solid var(--brand-800);
+  border-radius: 20px;
+  background: var(--surface);
+}
+.pro-public .pro-product figcaption,
+.pro-public .pro-product figcaption span {
+  background: var(--forest-dark);
+  color: var(--brand-200);
+}
+.pro-public .pro-sections {
+  padding-block: 64px;
+}
+.pro-public .pro-workflow li {
+  background: var(--brand-50);
+  padding: 20px;
+  border: 0;
+  border-radius: 16px;
+}
+.pro-public .pro-workflow ul {
+  display: grid;
+  gap: 12px;
+}
+.pro-public .practice-invitation {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+}
+.access-shell {
+  background: var(--ivory);
+}
+.access-shell .access-panel {
+  background: var(--surface);
+  padding: clamp(20px, 4vw, 40px);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  width: min(100%, 480px);
+}
+@media (max-width: 767px) {
+  .care-footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .care-footer-grid > div {
+    grid-column: 1/-1;
+  }
+  .site-shell .site-mast .mast-content,
+  .pro-public .pro-header .pro-wrap {
+    display: flex;
+    min-height: 64px;
+    flex-wrap: nowrap;
+  }
+  .mast-content > .site-nav,
+  .pro-public .pro-header .pro-wrap > nav {
+    display: none;
+  }
+  .mobile-navigation {
+    display: block;
+  }
+  .pro-public .menu-panel nav a {
+    color: var(--brand-900);
+  }
+  .market-hero .market-hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "intro" "search" "photo";
+    min-height: 0;
+    padding-block: 32px;
+    gap: 20px;
+  }
+  .market-hero-grid .market-intro h1 {
+    font-size: clamp(2.8rem, 10vw, 3.4rem);
+  }
+  .market-hero-grid .market-intro h1 br {
+    display: block;
+  }
+  .market-hero-grid .market-search,
+  .market-hero-grid .market-search:has(.market-search-field:only-of-type) {
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 14px;
+  }
+  .market-search .market-cta {
+    width: 100%;
+  }
+  .market-hero-grid .market-hero-photo {
+    margin: 0;
+    height: clamp(180px, 44vw, 280px);
+    border-radius: 80px 18px 18px;
+  }
+  .market-page .market-specialities {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .modern-directory .dd-directory-header .dd-wrap {
+    grid-template-columns: 1fr;
+    grid-template-areas: "intro" "search";
+  }
+  .modern-directory .dd-directory-header .dd-wrap::after {
+    display: none;
+  }
+  .modern-clinics .market-index-head .market-wrap:first-child {
+    padding: 32px 0;
+    min-height: 0;
+  }
+  .modern-clinics .market-index-head .market-wrap:first-child {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .clinic-hero-photo {
+    position: static;
+    order: 1;
+    margin-top: 10px;
+    height: 130px;
+  }
+  .modern-clinics .market-city-filter {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+}
+
+.directory-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pro-public .practice-editorial {
+  margin-top: 24px;
+  border-radius: 20px 80px 20px 20px;
+  width: 100%;
+  aspect-ratio: 1.9;
+  object-fit: cover;
+}
+.dd-directory:not(:has(.dd-rail)) {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "count" "results";
+}
+@media (max-width: 767px) {
+  .directory-actions > a {
+    flex: 1 1 auto;
+  }
+}
+.clinic-search-band {
+  background: var(--ivory);
+}
+.modern-clinics .clinic-search-strip {
+  display: block;
+  padding: 0 0 24px;
+}
+.clinic-search-strip .market-city-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: end;
+  background: var(--surface);
+  padding: 16px;
+  border-radius: 18px;
+  box-shadow: var(--shadow-search);
+  width: fit-content;
+  max-width: 100%;
+}
+.clinic-search-strip .market-secondary {
+  background: var(--action-bg);
+  color: var(--surface);
+}
+.modern-clinics .market-clinics {
+  display: grid;
+  border: none;
+  gap: 14px;
+  overflow: visible;
+}
+.modern-clinics .market-clinics li {
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 20px;
+}
+.modern-clinics .market-facility-icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  background: var(--brand-50);
+  border-radius: 16px;
+}
+.clinic-services {
+  margin-top: 6px;
+}
+.market-invite:has(.home-product) {
+  display: grid;
+  grid-template-columns: 1fr minmax(160px, 0.65fr);
+  column-gap: clamp(24px, 6vw, 96px);
+}
+.market-invite:has(.home-product) > a {
+  justify-self: start;
+}
+.home-product {
+  grid-column: 2;
+  grid-row: 1/3;
+  margin: 0;
+}
+.home-product img {
+  border-radius: 12px;
+}
+.home-product figcaption {
+  margin-top: 8px;
+  color: var(--brand-200);
+  font-size: 0.8rem;
+}
+@media (min-width: 1200px) {
+  .modern-directory .dd-result {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+  }
+  .modern-directory .dd-result-data {
+    display: grid;
+    border: none;
+    gap: 12px;
+    padding-block: 18px;
+  }
+}
+@media (max-width: 650px) {
+  .clinic-search-strip .market-city-filter {
+    display: grid;
+    width: 100%;
+  }
+  .market-invite:has(.home-product) {
+    grid-template-columns: 1fr;
+  }
+  .home-product {
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: 12px;
+  }
+}
+.community-grid small {
+  display: block;
+  margin-top: 4px;
+  color: var(--text-secondary);
+  font: 400 0.875rem/1.5 var(--body);
+}
+.header-invite {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0 12px;
+  color: var(--brand-900);
+  font-weight: 600;
+}
+.pro-mobile-account {
+  display: none;
+}
+.pro-public .practice-onboarding ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  list-style: decimal-leading-zero inside;
+  margin-top: 24px;
+}
+.practice-onboarding li {
+  border-top: 2px solid var(--brand-200);
+  padding-top: 16px;
+}
+.practice-onboarding li::marker {
+  color: var(--brand-800);
+  font-weight: 650;
+}
+.practice-onboarding li h3 {
+  display: inline;
+}
+.practice-onboarding li p {
+  margin-top: 8px;
+}
+@media (max-width: 767px) {
+  .header-invite {
+    display: none;
+  }
+  .pro-mobile-account {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .pro-mobile-account > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--surface);
+  }
+  .pro-public .practice-onboarding ol {
+    grid-template-columns: 1fr;
+  }
+}

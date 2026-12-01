@@ -5,8 +5,8 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "MedBook",
     start_url: "/",
     display: "browser",
-    background_color: "#F7F9F8",
-    theme_color: "#103B3D",
+    background_color: "#F7F6F0",
+    theme_color: "#103D35",
     icons: [192, 512].map((size) => ({
       src: `/brand/icon-${size}.png`,
       sizes: `${size}x${size}`,

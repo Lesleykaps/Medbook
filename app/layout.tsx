@@ -7,6 +7,7 @@ import "./discovery.css";
 import "./foundations.css";
 import "./marketplace.css";
 import "./patient-portal.css";
+import "./modern-care.css";
 
 const shareHost =
   process.env.VERCEL_ENV === "production"
@@ -31,7 +32,7 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
 };
 export const viewport: Viewport = {
-  themeColor: "#103B3D",
+  themeColor: "#103D35",
   colorScheme: "light",
 };
 export default function RootLayout({

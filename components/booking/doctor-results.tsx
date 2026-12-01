@@ -40,6 +40,8 @@ export function DoctorResult({
   inClinic?: boolean;
   href: string;
 }) {
+  const [profilePath, query] = href.split("?");
+  const bookingHref = profilePath + "/book" + (query ? "?" + query : "");
   return (
     <article
       className="dd-result"
@@ -91,6 +93,7 @@ export function DoctorResult({
             </dd>
           </div>
         </dl>
+        <div className="directory-actions">
         <Link
           prefetch={false}
           className="dd-button dd-profile-link"
@@ -99,6 +102,8 @@ export function DoctorResult({
           View profile <ArrowRight size={16} aria-hidden="true" />
           <span className="sr-only"> for {p.doctor}</span>
         </Link>
+          {p.next_open && <Link prefetch={false} className="dd-button dd-primary" href={bookingHref}>Choose a time<span className="sr-only"> with {p.doctor}</span></Link>}
+        </div>
       </div>
     </article>
   );
@@ -124,14 +129,14 @@ export function DoctorResults({
   const base = scope === "public" ? "/find-care" : "/doctors";
   return (
     <PatientFrame actor={actor} section="Find a doctor" review={review}>
-      <div className="dd-page">
+      <div className={scope === "public" ? "dd-page modern-directory" : "dd-page"}>
         <header className="dd-directory-header">
           <div className="dd-wrap">
             <div className="dd-intro-copy">
               <p className="dd-region">
                 <MapPin size={15} aria-hidden="true" /> Zimbabwe
               </p>
-              <h1>Find a doctor</h1>
+              <h1>{scope === "public" ? <>Find a doctor <em>for your needs.</em></> : "Find a doctor"}</h1>
               <p className="dd-lede">
                 {browseAll
                   ? "Browse doctors available through your clinic."
@@ -155,7 +160,7 @@ export function DoctorResults({
                 role="search"
                 aria-label="Doctor search"
               >
-                <label htmlFor="dd-search" className="sr-only">
+                <label htmlFor="dd-search" className="directory-label">
                   Doctor, speciality or clinic
                 </label>
                 <Search size={21} aria-hidden="true" />
@@ -224,6 +229,7 @@ async function FilteredResults({ profiles: listings, scope, fields, requestedPag
     .map((label) => ({ value: specialityKey(label), label }));
   return (
     <div className="dd-wrap dd-directory">
+      {profiles.length > 0 && <>
       <DoctorFilters
         scope={scope}
         key={url(fields)}
@@ -238,7 +244,8 @@ async function FilteredResults({ profiles: listings, scope, fields, requestedPag
         specialities={specialities}
       />
       <DoctorSort scope={scope} fields={fields} />
-      <div className="dd-results-title">
+      </>}
+      <div className="dd-results-title" aria-live="polite">
         <h2 id="dd-results-title">
           {matches.length} {matches.length === 1 ? "doctor" : "doctors"}{" "}
           found

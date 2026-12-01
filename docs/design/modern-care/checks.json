@@ -1,0 +1,318 @@
+[
+  {
+    "engine": "Chrome",
+    "route": "/",
+    "width": 320,
+    "overflow": 0
+  },
+  {
+    "engine": "Chrome",
+    "route": "/",
+    "width": 360,
+    "overflow": 0
+  },
+  {
+    "engine": "Chrome",
+    "route": "/",
+    "width": 390,
+    "overflow": 0,
+    "accessibility": []
+  },
+  {
+    "engine": "Chrome",
+    "route": "/",
+    "width": 768,
+    "overflow": 0,
+    "accessibility": []
+  },
+  {
+    "engine": "Chrome",
+    "route": "/",
+    "width": 1024,
+    "overflow": 0,
+    "accessibility": []
+  },
+  {
+    "engine": "Chrome",
+    "route": "/",
+    "width": 1280,
+    "overflow": 0
+  },
+  {
+    "engine": "Chrome",
+    "route": "/",
+    "width": 1440,
+    "overflow": 0,
+    "accessibility": []
+  },
+  {
+    "engine": "Chrome",
+    "route": "/",
+    "width": 1920,
+    "overflow": 0
+  },
+  {
+    "engine": "Chrome",
+    "route": "/find-care",
+    "width": 320,
+    "overflow": 0
+  },
+  {
+    "engine": "Chrome",
+    "route": "/find-care",
+    "width": 360,
+    "overflow": 0
+  },
+  {
+    "engine": "Chrome",
+    "route": "/find-care",
+    "width": 390,
+    "overflow": 0,
+    "accessibility": []
+  },
+  {
+    "engine": "Chrome",
+    "route": "/find-care",
+    "width": 768,
+    "overflow": 0,
+    "accessibility": []
+  },
+  {
+    "engine": "Chrome",
+    "route": "/find-care",
+    "width": 1024,
+    "overflow": 0,
+    "accessibility": []
+  },
+  {
+    "engine": "Chrome",
+    "route": "/find-care",
+    "width": 1280,
+    "overflow": 0
+  },
+  {
+    "engine": "Chrome",
+    "route": "/find-care",
+    "width": 1440,
+    "overflow": 0,
+    "accessibility": []
+  },
+  {
+    "engine": "Chrome",
+    "route": "/find-care",
+    "width": 1920,
+    "overflow": 0
+  },
+  {
+    "engine": "Chrome",
+    "route": "/clinics",
+    "width": 320,
+    "overflow": 0
+  },
+  {
+    "engine": "Chrome",
+    "route": "/clinics",
+    "width": 360,
+    "overflow": 0
+  },
+  {
+    "engine": "Chrome",
+    "route": "/clinics",
+    "width": 390,
+    "overflow": 0,
+    "accessibility": []
+  },
+  {
+    "engine": "Chrome",
+    "route": "/clinics",
+    "width": 768,
+    "overflow": 0,
+    "accessibility": []
+  },
+  {
+    "engine": "Chrome",
+    "route": "/clinics",
+    "width": 1024,
+    "overflow": 0,
+    "accessibility": []
+  },
+  {
+    "engine": "Chrome",
+    "route": "/clinics",
+    "width": 1280,
+    "overflow": 0
+  },
+  {
+    "engine": "Chrome",
+    "route": "/clinics",
+    "width": 1440,
+    "overflow": 0,
+    "accessibility": []
+  },
+  {
+    "engine": "Chrome",
+    "route": "/clinics",
+    "width": 1920,
+    "overflow": 0
+  },
+  {
+    "engine": "Chrome",
+    "route": "/for-providers",
+    "width": 320,
+    "overflow": 0
+  },
+  {
+    "engine": "Chrome",
+    "route": "/for-providers",
+    "width": 360,
+    "overflow": 0
+  },
+  {
+    "engine": "Chrome",
+    "route": "/for-providers",
+    "width": 390,
+    "overflow": 0,
+    "accessibility": []
+  },
+  {
+    "engine": "Chrome",
+    "route": "/for-providers",
+    "width": 768,
+    "overflow": 0,
+    "accessibility": []
+  },
+  {
+    "engine": "Chrome",
+    "route": "/for-providers",
+    "width": 1024,
+    "overflow": 0,
+    "accessibility": []
+  },
+  {
+    "engine": "Chrome",
+    "route": "/for-providers",
+    "width": 1280,
+    "overflow": 0
+  },
+  {
+    "engine": "Chrome",
+    "route": "/for-providers",
+    "width": 1440,
+    "overflow": 0,
+    "accessibility": []
+  },
+  {
+    "engine": "Chrome",
+    "route": "/for-providers",
+    "width": 1920,
+    "overflow": 0
+  },
+  {
+    "engine": "Chrome",
+    "menuAndSearch": "passed"
+  },
+  {
+    "engine": "Firefox",
+    "route": "/",
+    "width": 390,
+    "overflow": 0
+  },
+  {
+    "engine": "Firefox",
+    "route": "/",
+    "width": 1440,
+    "overflow": 0
+  },
+  {
+    "engine": "Firefox",
+    "route": "/find-care",
+    "width": 390,
+    "overflow": 0
+  },
+  {
+    "engine": "Firefox",
+    "route": "/find-care",
+    "width": 1440,
+    "overflow": 0
+  },
+  {
+    "engine": "Firefox",
+    "route": "/clinics",
+    "width": 390,
+    "overflow": 0
+  },
+  {
+    "engine": "Firefox",
+    "route": "/clinics",
+    "width": 1440,
+    "overflow": 0
+  },
+  {
+    "engine": "Firefox",
+    "route": "/for-providers",
+    "width": 390,
+    "overflow": 0
+  },
+  {
+    "engine": "Firefox",
+    "route": "/for-providers",
+    "width": 1440,
+    "overflow": 0
+  },
+  {
+    "engine": "Firefox",
+    "menuAndSearch": "passed"
+  },
+  {
+    "engine": "WebKit",
+    "route": "/",
+    "width": 390,
+    "overflow": 0
+  },
+  {
+    "engine": "WebKit",
+    "route": "/",
+    "width": 1440,
+    "overflow": 0
+  },
+  {
+    "engine": "WebKit",
+    "route": "/find-care",
+    "width": 390,
+    "overflow": 0
+  },
+  {
+    "engine": "WebKit",
+    "route": "/find-care",
+    "width": 1440,
+    "overflow": 0
+  },
+  {
+    "engine": "WebKit",
+    "route": "/clinics",
+    "width": 390,
+    "overflow": 0
+  },
+  {
+    "engine": "WebKit",
+    "route": "/clinics",
+    "width": 1440,
+    "overflow": 0
+  },
+  {
+    "engine": "WebKit",
+    "route": "/for-providers",
+    "width": 390,
+    "overflow": 0
+  },
+  {
+    "engine": "WebKit",
+    "route": "/for-providers",
+    "width": 1440,
+    "overflow": 0
+  },
+  {
+    "engine": "WebKit",
+    "menuAndSearch": "passed"
+  }
+]

@@ -634,23 +634,6 @@
   min-height: 44px;
 }
 @media (max-width: 767px) {
-  .mast-content:has(.site-nav) .site-nav[aria-label="Patient navigation"] {
-    display: flex;
-    width: 100%;
-    justify-content: space-between;
-    gap: 2px;
-    flex-wrap: nowrap;
-  }
-  .site-nav[aria-label="Patient navigation"] a {
-    justify-content: center;
-    white-space: nowrap;
-  }
-  .site-nav .nav-long {
-    display: none;
-  }
-  .site-nav .nav-short {
-    display: inline;
-  }
   .portal-wrap .portal-card-stack .pf-record-body {
     column-gap: 14px;
   }

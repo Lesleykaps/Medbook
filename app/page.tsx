@@ -11,10 +11,11 @@ import {
 import { PatientFrame } from "@/components/booking/patient-frame";
 import { DirectorySearch } from "@/components/booking/directory-search";
 import {
-  ClinicList,
+
   DirectoryEmpty,
   SpecialityLinks,
 } from "@/components/booking/clinic-directory";
+import { locationKey } from "@/lib/discovery/locations";
 import { clinicsFrom, disciplinesFrom } from "@/lib/discovery/catalogue";
 import { discoveryAudience, discoveryContext, discoveryMetadata } from "@/lib/discovery/context";
 
@@ -41,8 +42,8 @@ const bookingSteps = [
   },
   {
     icon: CalendarCheck2,
-    title: "Confirm your visit",
-    copy: "Review the time and fee. Find your booking reference in My appointments.",
+    title: "Review your visit",
+    copy: "Check your time and fee. Track the confirmation or clinic review in My appointments.",
   },
 ];
 
@@ -58,7 +59,7 @@ async function homeListings() {
 }
 
 async function FeaturedClinics({ listings }: { listings: ReturnType<typeof homeListings> }) {
-  const { names, clinics, scope } = await listings;
+  const { names, clinics, cities, scope } = await listings;
   return (
     <>
       {names.length > 0 && (
@@ -75,12 +76,18 @@ async function FeaturedClinics({ listings }: { listings: ReturnType<typeof homeL
       {clinics.length ? (
         <section aria-labelledby="home-clinics">
           <div className="market-section-title">
-            <h2 id="home-clinics">Explore clinics</h2>
+            <h2 id="home-clinics">Healthcare in your community</h2>
             <Link className="market-link" href="/clinics">
               All clinics <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
-          <ClinicList clinics={clinics.slice(0, 3)} scope={scope} />
+          <ul className="community-grid">{cities.slice(0,3).map(city => (
+            <li key={city}><Link href={scope === "public" && locationKey(city) ? "/locations/"+locationKey(city) : "/clinics?city="+encodeURIComponent(city)}>
+              <MapPin aria-hidden="true" />
+              <span><strong>{city}</strong><small>{clinics.filter(clinic => clinic.city === city).slice(0, 2).map(clinic => clinic.name).join(" · ")}</small></span>
+              <ArrowRight aria-hidden="true" />
+            </Link></li>
+          ))}</ul>
         </section>
       ) : (
         <DirectoryEmpty scope={scope} />
@@ -106,12 +113,10 @@ export default async function HomePage() {
                 <MapPin size={16} aria-hidden="true" /> Healthcare in Zimbabwe
               </p>
               <h1 id="care-home-title">
-                Find care close
-                <br /> to home.
+                Better healthcare.<br /> <em>Closer to you.</em>
               </h1>
               <p>
-                Explore clinics, compare consultation fees and choose a time to
-                see a doctor.
+                Explore participating clinics, compare consultation fees and find out how to book your next visit.
               </p>
             </div>
             <div className="market-hero-photo">
@@ -152,8 +157,9 @@ export default async function HomePage() {
           </section>
           {!actor && (
             <section className="market-invite" aria-labelledby="home-practice">
-              <div><h2 id="home-practice">Run a practice?</h2><p>Bring your appointment diary, practitioners and front desk together.</p></div>
+              <div><h2 id="home-practice">Bring your practice to MedBook Pro.</h2><p>Bring your appointment diary, practitioners and front desk together.</p></div>
               <Link className="market-link" href="/for-providers">Explore MedBook Pro <ArrowRight size={16} aria-hidden="true"/></Link>
+              <figure className="home-product"><Image src="/brand/pro-diary.webp" width={487} height={344} alt="A week in the MedBook Pro practice calendar" /><figcaption>Demo calendar · Fictional practice</figcaption></figure>
             </section>
           )}
           {!actor && (

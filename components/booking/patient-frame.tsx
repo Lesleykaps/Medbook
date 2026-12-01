@@ -7,6 +7,9 @@ import { DemoPatientMenu } from "./demo-patient-menu";
 import { PrivatePageRefresh } from "./private-page-refresh";
 import { SignedInAccount } from "./signed-in-account";
 
+import { CareFooter } from "./care-footer";
+import { MobileNavigation } from "./mobile-navigation";
+
 const publicLinks = [
   { href: "/", label: "Home" },
   { href: "/doctors", label: "Find a doctor" },
@@ -25,14 +28,8 @@ export function PatientFrame({
   children: ReactNode;
   review?: boolean;
 }) {
-  return (
-    <div className="site-shell care-shell mb-shell">
-      <SkipLink />
-      {actor && <PrivatePageRefresh />}
-      <header className="site-mast">
-        <div className="site-container mast-content">
-          <MedbookBrand />
-          <nav
+  const navigation = (
+    <nav
             className="site-nav"
             aria-label={actor ? "Patient navigation" : "Public navigation"}
           >
@@ -67,16 +64,29 @@ export function PatientFrame({
               </Link>
             ))}
           </nav>
+  );
+  return (
+    <div className="site-shell care-shell mb-shell">
+      <SkipLink />
+      {actor && <PrivatePageRefresh />}
+      <header className="site-mast">
+        <div className="site-container mast-content">
+          <MedbookBrand />
+          {navigation}
           <div className="site-account">
             {!actor ? (
+              <>
+              <Link href="/access/activate" className="header-invite" prefetch={false}>Activate invitation</Link>
               <ActionLink href="/access" prefetch={false}>
                 Sign in
               </ActionLink>
+              </>
             ) : actor.demo ? (
               <DemoPatientMenu name={actor.name} />
             ) : (
               <SignedInAccount name={actor.name} />
             )}
+            <MobileNavigation>{navigation}</MobileNavigation>
           </div>
         </div>
       </header>
@@ -88,13 +98,7 @@ export function PatientFrame({
         )}
         {children}
       </main>
-      <footer className="site-foot">
-        <div className="site-container">
-          <MedbookBrand />
-          <nav className="patient-footer-links" aria-label="Help and policies"><Link href="/help">Booking help</Link><Link href="/contact">Contact</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/accessibility">Accessibility</Link></nav>
-          <span>Zimbabwe · Central Africa Time (UTC+2)</span>
-        </div>
-      </footer>
+      <CareFooter />
     </div>
   );
 }
