@@ -1,0 +1,75 @@
+{
+  "method": "Three cold 390 × 844 navigations per screen in Chromium, 4× CPU slowdown, 150 ms latency and 1.6 Mbps down.",
+  "checkoutLcpBudgetMs": 2500,
+  "runs": [
+    {
+      "run": 1,
+      "screen": "Patient checkout",
+      "lcp": 1348,
+      "cls": 0,
+      "availableTimesRenderedMs": 1674,
+      "lcpElement": "p",
+      "ttfb": 159,
+      "fcp": 1348,
+      "documentBytes": 9097,
+      "gzipJs": 154384
+    },
+    {
+      "run": 2,
+      "screen": "Patient checkout",
+      "lcp": 1336,
+      "cls": 0,
+      "lcpElement": "p",
+      "availableTimesRenderedMs": 2119,
+      "ttfb": 158,
+      "fcp": 1336,
+      "documentBytes": 9097,
+      "gzipJs": 154384
+    },
+    {
+      "run": 3,
+      "screen": "Patient checkout",
+      "lcp": 1364,
+      "cls": 0,
+      "lcpElement": "p",
+      "availableTimesRenderedMs": 2191,
+      "ttfb": 157,
+      "fcp": 1364,
+      "documentBytes": 9097,
+      "gzipJs": 154384
+    },
+    {
+      "run": 1,
+      "screen": "Practitioner review",
+      "lcp": 1688,
+      "cls": 0,
+      "lcpElement": "h1",
+      "ttfb": 293,
+      "fcp": 1688,
+      "documentBytes": 8356,
+      "gzipJs": 237680
+    },
+    {
+      "run": 2,
+      "screen": "Practitioner review",
+      "lcp": 1512,
+      "cls": 0,
+      "lcpElement": "h1",
+      "ttfb": 213,
+      "fcp": 1512,
+      "documentBytes": 8356,
+      "gzipJs": 237680
+    },
+    {
+      "run": 3,
+      "screen": "Practitioner review",
+      "lcp": 1548,
+      "cls": 0,
+      "lcpElement": "h1",
+      "ttfb": 158,
+      "fcp": 1548,
+      "documentBytes": 8356,
+      "gzipJs": 237680
+    }
+  ]
+}

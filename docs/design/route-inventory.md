@@ -7,6 +7,7 @@
 | `/locations/[city]` | Public | Published practices in the selected city. Withdrawal removes an empty city from the sitemap. |
 | `/help`, `/contact`, `/complaints`, `/accessibility`, `/privacy`, `/terms`, `/verification` | Public | Booking guidance, clinic contact and account support, approved policy-document links when configured. Unknown URLs return 404. |
 | `/doctors/[slug]/book`, `/appointments` | Signed-in patient | Opt-in waitlist, openings, withdrawal and booking the selected slot. |
+| `/practice/calendar`, `/clinics/[clinic]/[slug]/booking-qr` | Assigned staff share an approved offering. Anyone with the link can download its QR. | The QR opens that provider’s existing booking and sign-in flow. Withdrawing the listing also withdraws the download and booking destination. |
 | `/account/privacy/[id]/export` | Patient that owns the request | Download a private, clinic-specific JSON diary and record the download. |
 | `/admin/data-requests`, `/account/privacy` | Clinic admin or patient | Place, track and release retention holds and record outcomes. |
 | `/admin/analytics`, `/admin/analytics/[reference]` | Clinic admin | Diary and fee totals by reporting period, reference lookup and practice payment receipts. |

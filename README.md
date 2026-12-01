@@ -1,8 +1,20 @@
 # MedBook Zimbabwe
 
-Patients can book a clinic visit and choose pay at clinic or an enabled test wallet. MedBook supports EcoCash and OneMoney on USD test carts that have those wallets active. My appointments, the treating doctor's schedule and the admin appointment register all read the same booking and payment from PostgreSQL. Each local workspace starts with fictional patient Tariro Ndlovu’s 30-minute consultation with Dr. Tendai Moyo at Acacia Family Clinic. Its reference is **MB-2048** and US$35 is due at the clinic.
+MedBook connects patients in Zimbabwe with participating healthcare practices. Patients can compare published providers and fees, find a time and book or request an appointment. MedBook Pro gives the practice a shared appointment diary, reception, availability, collections and billing. The patient, assigned practitioner and clinic see the same appointment reference and authorized payment information.
 
-## Run the preview
+## Review the PRD v2 candidate
+
+Use Node.js 22.13+ or 24 LTS. Run the following commands from the checkout.
+
+```sh
+npm ci
+npm run build
+npm run review:discovery
+```
+
+Open [the local review app](http://localhost:3476). Search for a provider, open their fee and next available appointment, then book using a fictional patient account. The launcher creates separate staff and patient accounts in the ignored `.medbook/design-review/` folder. In the practice calendar, **Share booking links** provides a printable QR for an approved service. [Release handover and open launch gates](docs/prd-v2-candidate.md) · [Browser, mobile and recovery evidence](docs/design/candidate-checks.md) · [Review walkthrough](docs/design/ux2-home-discovery.md)
+
+## Run the original single-workspace demo
 
 Use Node.js 22.13+ or 24 LTS and npm. From this checkout run:
 
@@ -19,14 +31,17 @@ The launcher runs local PostgreSQL on a private loopback port and keeps its data
 
 | Entry | Purpose |
 | --- | --- |
-| `/` | Public homepage. Visitors can start a doctor search and sign in to see results from their clinic. |
-| `/doctors` | Filter the live directory and compare prices and next available times |
-| `/doctors/[slug]` | Read the doctor’s profile, select a slot and choose a payment method |
+| `/`, `/find-care`, `/clinics` | Public homepage and directory of approved listings, with filters, fees and next available times |
+| `/clinics/[clinic]/[slug]` | Public practitioner profile, consultation fee, booking policy and entry to registration or sign-in |
+| `/doctors`, `/doctors/[slug]/book` | The patient’s active clinic directory and authenticated checkout |
 | `/appointments` | View or cancel the signed-in patient’s visits |
 | `/doctor/schedule` | View the current doctor's visits and open or block unbooked hours |
 | `/admin/appointments` | Search the workspace’s records by reference or name |
+| `/reception`, `/practice/calendar` | Assigned staff manage visits, arrivals, scheduling and branch-scoped booking links |
+| `/practice/billing`, `/admin/analytics` | Authorized staff review practice subscription invoices and consultation collections in their separate ledgers |
+| `/platform` | Separate operator workspace for verification, governance and support |
 
-The directory, profile and checkout share one workspace-scoped catalogue. The second migration adds eight fictional profiles to demo workspaces. The loopback demo also has illustrative secondary staff pages. Signed-in pilot staff use the live schedule or appointment register.
+Public search reads a separate projection of approved clinic and practitioner listings. An authenticated patient books through the selected clinic’s catalogue. The original loopback demo includes fictional profiles and illustrative staff pages. Named clinic staff use the practice calendar and appointment register.
 
 The migration in `db/001-booking.sql` defines workspaces, accounts, sessions, doctors, clinics, visit types, working slots, appointments, and payment records. Times are stored as instants and displayed in Africa/Harare. The server locks the chosen slot and creates its booking and payment in one transaction. A database uniqueness constraint prevents double booking.
 
@@ -36,12 +51,12 @@ The server resolves each account from an HTTP-only cookie with an opaque, random
 
 Open `/access` to sign in. The clinic operator gives each participant a private seven-day activation link. The participant sets a password and can sign in again with their email. The browser receives a secure cookie on HTTPS. Signing out revokes that session. A new invitation redeemed for an existing member replaces their password and revokes their other sessions.
 
-1. Set `DATABASE_URL` for the dedicated pilot database and run `npm run db:migrate`.
+1. On an approved isolated database, run `npm run db:migrate` with its migration owner. Configure the web app and workers with the separate restricted logins documented in the [database setup](docs/design/clinic-isolation.md).
 2. Use `scripts/pilot-clinic.example.json` for a fictional rehearsal. For clinic onboarding, copy it into the ignored `.medbook/` folder and supply the clinic details, a new workspace UUID, one clinician, the patient and admin roster, USD fee, and working hours. The weekdays use Monday = 1 and the times are in Harare.
 3. Run `npm run pilot:provision -- --roster scripts/pilot-clinic.example.json --origin https://your-pilot.example` with that database in the environment. The command writes new activation links to an operator-only file in `.medbook/invitations/`. Give each person only their own link. To replace a lost invitation or password, add `--reissue member@example.org`.
 4. Use separate browser profiles for the patient, clinician and admin. Book in the patient profile, move the visit in the doctor schedule, then search the original reference in Admin appointments. All three display the same time, fee and payment status.
 
-The roster sets the initial weekly hours. Doctors can edit their own calendar under **Availability**. Clinic admins can manage a doctor's calendar from the same tab in their workspace. Add weekly time periods (including split shifts) and individual days off, then choose **Save availability**. Patients can book 30-minute visits up to 28 days ahead in Harare time. The booking window advances automatically. Single-slot blocks are retained. If a new closure overlaps an existing appointment or active payment hold, the editor links to it for staff review. Re-running roster provisioning preserves staff changes.
+The roster sets the initial weekly hours. Doctors can edit their own calendar under **Availability**. Clinic admins can manage a doctor's calendar from the same tab in their workspace. Add weekly time periods (including split shifts) and individual days off, then choose **Save availability**. The example roster offers 30-minute visits up to 28 days ahead in Harare time. The practice can configure service duration, booking horizon and lead time. The booking window advances automatically. Single-slot blocks are retained. If a new closure overlaps an existing appointment or active payment hold, the editor links to it for staff review. Re-running roster provisioning preserves staff changes.
 
 The Vercel staging project runs the web app and a queue-triggered booking worker against one Neon database. Set `MEDBOOK_WORKER_MODE=queue` and a random `CRON_SECRET` in that project. Booking changes wake the worker, which reads its next deadline from PostgreSQL and schedules a delayed wake. A daily authenticated recovery job picks up interrupted work. The queue messages contain no patient or booking details. The standalone `booking:worker` command remains available for a long-running host. [Vercel Queues](https://vercel.com/docs/queues)
 

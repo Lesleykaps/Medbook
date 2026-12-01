@@ -1,0 +1,334 @@
+{
+  "scope": "Synthetic accounts, isolated local PostgreSQL, optimized Next build",
+  "headings": {
+    "help": "Booking help",
+    "city": "Clinics in Harare",
+    "waitlist": "My appointments",
+    "clinic-receipt": "MB-1A6D35B3CA56",
+    "reports": "Practice reports",
+    "retained-diary": "Privacy and data requests",
+    "permissions": "Communication permissions",
+    "staff-security": "Sign-in security",
+    "share-booking": "Practice calendar"
+  },
+  "screens": {
+    "help-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "help-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "help-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "help-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "help-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "city-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "city-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "city-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "city-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "city-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "waitlist-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "waitlist-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "waitlist-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "waitlist-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "waitlist-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "clinic-receipt-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "clinic-receipt-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "clinic-receipt-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "clinic-receipt-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "clinic-receipt-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "reports-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "reports-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "reports-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "reports-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "reports-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "retained-diary-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "retained-diary-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "retained-diary-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "retained-diary-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "retained-diary-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "permissions-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "permissions-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "permissions-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "permissions-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "permissions-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "staff-security-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "staff-security-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "staff-security-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "staff-security-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "staff-security-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "share-booking-320": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "share-booking-390": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "share-booking-768": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 44,
+      "small": [],
+      "readability": []
+    },
+    "share-booking-1440": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    },
+    "share-booking-1920": {
+      "overflow": 0,
+      "violations": [],
+      "minimumControl": 36,
+      "small": [],
+      "readability": []
+    }
+  },
+  "appointmentReferenceShared": true,
+  "bookingQrDecodedAndWithdrawalVerified": true,
+  "checkedAt": "2026-12-01T06:20:13.639Z"
+}

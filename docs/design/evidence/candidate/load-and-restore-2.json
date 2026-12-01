@@ -1,0 +1,111 @@
+{
+  "observedAt": "2026-12-01T05:23:43.281Z",
+  "environment": "Disposable loopback PostgreSQL, optimized Next.js and Chromium. Fictional practices using pay at clinic.",
+  "workload": {
+    "practices": 3,
+    "authenticatedPatients": 6,
+    "maxSimultaneousRequests": 6,
+    "warmupWaves": 2,
+    "readWaves": 30,
+    "appointmentsPerPatientDuringReads": 1,
+    "bookingWaves": 4,
+    "method": "Warm HTTP reads through the final response body. Booking POST received to response finish, excluding the subsequent receipt navigation."
+  },
+  "initialReads": {
+    "/doctors": {
+      "samples": 6,
+      "medianMs": 418,
+      "p95Ms": 889,
+      "maxMs": 889
+    },
+    "/appointments": {
+      "samples": 6,
+      "medianMs": 410,
+      "p95Ms": 891,
+      "maxMs": 891
+    }
+  },
+  "reads": {
+    "/doctors": {
+      "samples": 90,
+      "medianMs": 194,
+      "p95Ms": 252,
+      "maxMs": 373
+    },
+    "/appointments": {
+      "samples": 90,
+      "medianMs": 189,
+      "p95Ms": 233,
+      "maxMs": 265
+    }
+  },
+  "writes": {
+    "samples": 24,
+    "medianMs": 497,
+    "p95Ms": 872,
+    "maxMs": 980
+  },
+  "bookingResponses": {
+    "minBytes": 12453,
+    "maxBytes": 16330,
+    "minSlotRecords": 0,
+    "maxSlotRecords": 0
+  },
+  "bookingWaveTimings": [
+    {
+      "samples": 6,
+      "medianMs": 817,
+      "p95Ms": 980,
+      "maxMs": 980
+    },
+    {
+      "samples": 6,
+      "medianMs": 421,
+      "p95Ms": 433,
+      "maxMs": 433
+    },
+    {
+      "samples": 6,
+      "medianMs": 469,
+      "p95Ms": 531,
+      "maxMs": 531
+    },
+    {
+      "samples": 6,
+      "medianMs": 497,
+      "p95Ms": 525,
+      "maxMs": 525
+    }
+  ],
+  "allReceiptReferencesDistinct": true,
+  "lostAcknowledgementRecovered": true,
+  "visits": 25,
+  "payments": 25,
+  "confirmations": 25,
+  "recovery": {
+    "version": "pg_dump (PostgreSQL) 18.7",
+    "format": "PostgreSQL custom archive",
+    "separatePostgresCluster": true,
+    "dumpMs": 661,
+    "archiveBytes": 538285,
+    "recoveryThroughRoleReadMs": 13993,
+    "tablesCompared": 81,
+    "nonemptyTables": 38,
+    "sequencesCompared": 10,
+    "constraintsCompared": 877,
+    "migrations": 25,
+    "restoredAppointments": 25,
+    "restoredPayments": 25,
+    "restoredNotices": 50,
+    "restoredInvoices": 1,
+    "restoredProofs": 1,
+    "restoredAudits": 5,
+    "authorizedEvidenceReadWithSeparateKey": true,
+    "patientDoctorAdminReadSameVisit": true,
+    "postSnapshotBookingAbsentFromRecoveredCopy": true
+  },
+  "targets": {
+    "readP95Under500ms": true,
+    "bookingWriteP95Under1000ms": true
+  }
+}

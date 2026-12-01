@@ -1,0 +1,42 @@
+{
+  "method": "Three cold Chromium navigations at 390 × 844, 4× CPU slowdown, 150 ms latency and 1.6 Mbps down.",
+  "checkoutLcpBudgetMs": 2500,
+  "runs": [
+    {
+      "run": 1,
+      "screen": "New patient checkout",
+      "lcp": 1348,
+      "cls": 0,
+      "lcpElement": "h1",
+      "availableTimesRenderedMs": 2401,
+      "ttfb": 207,
+      "fcp": 1348,
+      "documentBytes": 9075,
+      "gzipJs": 154384
+    },
+    {
+      "run": 2,
+      "screen": "New patient checkout",
+      "lcp": 1296,
+      "cls": 0,
+      "lcpElement": "h1",
+      "availableTimesRenderedMs": 2105,
+      "ttfb": 164,
+      "fcp": 1296,
+      "documentBytes": 9075,
+      "gzipJs": 154384
+    },
+    {
+      "run": 3,
+      "screen": "New patient checkout",
+      "lcp": 1264,
+      "cls": 0,
+      "availableTimesRenderedMs": 1568,
+      "lcpElement": "h1",
+      "ttfb": 156,
+      "fcp": 1264,
+      "documentBytes": 9075,
+      "gzipJs": 154384
+    }
+  ]
+}

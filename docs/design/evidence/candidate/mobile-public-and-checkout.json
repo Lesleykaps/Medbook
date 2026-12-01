@@ -1,0 +1,118 @@
+{
+  "observedAt": "2026-12-01T06:18:19.892Z",
+  "browser": "158.0.8127.37",
+  "method": "Three cold navigations per route at 390 × 844. 150 ms simulated latency, 1.6 Mbps down, 0.75 Mbps up, 4× CPU slowdown. Event durations are observed laboratory interactions; the 16 ms reporting floor and small sample preclude field INP.",
+  "routes": [
+    {
+      "label": "Homepage",
+      "route": "/",
+      "runs": [
+        {
+          "hero": {
+            "file": "/clinic-editorial-small.webp",
+            "bytes": 15642
+          },
+          "lcpMs": 1964,
+          "lcpElement": "img",
+          "cls": 0,
+          "longestObservedInteractionMs": 80,
+          "observedEvents": 17,
+          "gzipJsBytes": 149519
+        },
+        {
+          "hero": {
+            "file": "/clinic-editorial-small.webp",
+            "bytes": 15642
+          },
+          "lcpMs": 1716,
+          "lcpElement": "img",
+          "cls": 0,
+          "longestObservedInteractionMs": 64,
+          "observedEvents": 17,
+          "gzipJsBytes": 149519
+        },
+        {
+          "hero": {
+            "file": "/clinic-editorial-small.webp",
+            "bytes": 15642
+          },
+          "lcpMs": 1636,
+          "lcpElement": "img",
+          "cls": 0,
+          "longestObservedInteractionMs": 64,
+          "observedEvents": 17,
+          "gzipJsBytes": 149519
+        }
+      ],
+      "p75LabLcpMs": 1964,
+      "p75LabCls": 0,
+      "peakGzipJsBytes": 149519
+    },
+    {
+      "label": "Public directory",
+      "route": "/find-care",
+      "runs": [
+        {
+          "lcpMs": 1248,
+          "lcpElement": "p",
+          "cls": 0,
+          "longestObservedInteractionMs": 328,
+          "observedEvents": 6,
+          "gzipJsBytes": 149336
+        },
+        {
+          "lcpMs": 1232,
+          "lcpElement": "p",
+          "cls": 0,
+          "longestObservedInteractionMs": 200,
+          "observedEvents": 6,
+          "gzipJsBytes": 149336
+        },
+        {
+          "lcpMs": 1228,
+          "lcpElement": "p",
+          "cls": 0,
+          "longestObservedInteractionMs": 264,
+          "observedEvents": 6,
+          "gzipJsBytes": 149336
+        }
+      ],
+      "p75LabLcpMs": 1248,
+      "p75LabCls": 0,
+      "peakGzipJsBytes": 149336
+    },
+    {
+      "label": "Patient checkout",
+      "route": "/doctors/dr-farai-mutasa/book",
+      "runs": [
+        {
+          "lcpMs": 1400,
+          "lcpElement": "h1",
+          "cls": 0,
+          "longestObservedInteractionMs": null,
+          "observedEvents": 0,
+          "gzipJsBytes": 154384
+        },
+        {
+          "lcpMs": 1288,
+          "lcpElement": "h1",
+          "cls": 0,
+          "longestObservedInteractionMs": 80,
+          "observedEvents": 3,
+          "gzipJsBytes": 154384
+        },
+        {
+          "lcpMs": 1288,
+          "lcpElement": "h1",
+          "cls": 0,
+          "longestObservedInteractionMs": 96,
+          "observedEvents": 3,
+          "gzipJsBytes": 154384
+        }
+      ],
+      "p75LabLcpMs": 1400,
+      "p75LabCls": 0,
+      "peakGzipJsBytes": 154384
+    }
+  ]
+}

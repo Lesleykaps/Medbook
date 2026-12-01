@@ -225,6 +225,12 @@ async function main() {
         p75LabCls,
       })),
     );
+    if (!provider) {
+      for (const { label, p75LabLcpMs, p75LabCls } of report.routes) {
+        assert.ok(p75LabLcpMs <= 2500, label + " exceeded the 2.5-second lab LCP target");
+        assert.ok(p75LabCls <= 0.1, label + " exceeded the 0.1 layout-shift target");
+      }
+    }
   } finally {
     await browser.close();
   }

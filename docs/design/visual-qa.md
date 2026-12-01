@@ -1,5 +1,9 @@
 # Visual, accessibility and performance baseline
 
+## PRD v2 review candidate
+
+The subsequent release adds phone and desktop captures for waitlists, consultation receipts, practice reporting, retention reviews, messaging preferences, staff security and printable booking links. The current verification report includes five viewport widths, browser journeys and cold mobile timings. [Candidate results](candidate-checks.md) · [Candidate screenshots](evidence/candidate) · [Earlier practice calendar](evidence/practice/calendar-week-390.png)
+
 ## Stage 3D candidate
 
 The release sweep adds full-page tablet captures and measures reflow and automated accessibility across the public marketplace, verified checkout, patient appointments, practitioner, receptionist, owner and operator workspaces. Earlier phone and desktop before-and-after captures remain available in each package guide. The current release assessment distinguishes emulated journeys from observed use on clinic devices. [Current assessment](release-qa.md) · [Current tablet images and browser results](evidence/release)

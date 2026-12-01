@@ -69,6 +69,8 @@ A primary button uses white text across normal, hover and pressed. Links have an
 
 ## Typography, spacing and surfaces
 
+The self-hosted Inter and Plus Jakarta Sans faces use optional font loading. On a slow first visit the browser can display the system fallback immediately and use the brand fonts when available on a later navigation. The mobile homepage also serves a 15,642-byte version of the clinic photograph at the same aspect ratio as the original. [Font definitions](../../app/foundations.css) · [Responsive photograph](../../public/clinic-editorial-small.webp)
+
 | Role | Desktop / phone | Weight and leading |
 |---|---|---|
 | Public H1 | 52–56 / 32–36 px | 650–700, 1.12–1.2 |
