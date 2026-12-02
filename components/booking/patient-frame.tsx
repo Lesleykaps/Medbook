@@ -30,40 +30,40 @@ export function PatientFrame({
 }) {
   const navigation = (
     <nav
-            className="site-nav"
-            aria-label={actor ? "Patient navigation" : "Public navigation"}
-          >
-            {(actor
-              ? [
-                  { href: "/patient", label: "Overview" },
-                  { href: "/doctors", label: "Find a doctor" },
-                  { href: "/appointments", label: "My appointments" },
-                  { href: "/account", label: "Account" },
-                ]
-              : publicLinks
-            ).map(({ href, label }) => (
-              <Link
-                key={href}
-                href={!actor && href === "/doctors" ? "/find-care" : href}
-                prefetch={false}
-                aria-current={label === section ? "page" : undefined}
-              >
-                {actor && href === "/appointments" ? (
-                  <>
-                    <span className="nav-long">My appointments</span>
-                    <span className="nav-short">Appointments</span>
-                  </>
-                ) : actor && href === "/doctors" ? (
-                  <>
-                    <span className="nav-long">Find a doctor</span>
-                    <span className="nav-short">Find care</span>
-                  </>
-                ) : (
-                  label
-                )}
-              </Link>
-            ))}
-          </nav>
+      className="site-nav"
+      aria-label={actor ? "Patient navigation" : "Public navigation"}
+    >
+      {(actor
+        ? [
+            { href: "/patient", label: "Overview" },
+            { href: "/doctors", label: "Find a doctor" },
+            { href: "/appointments", label: "My appointments" },
+            { href: "/account", label: "Account" },
+          ]
+        : publicLinks
+      ).map(({ href, label }) => (
+        <Link
+          key={href}
+          href={!actor && href === "/doctors" ? "/find-care" : href}
+          prefetch={false}
+          aria-current={label === section ? "page" : undefined}
+        >
+          {actor && href === "/appointments" ? (
+            <>
+              <span className="nav-long">My appointments</span>
+              <span className="nav-short">Appointments</span>
+            </>
+          ) : actor && href === "/doctors" ? (
+            <>
+              <span className="nav-long">Find a doctor</span>
+              <span className="nav-short">Find care</span>
+            </>
+          ) : (
+            label
+          )}
+        </Link>
+      ))}
+    </nav>
   );
   return (
     <div className="site-shell care-shell mb-shell">
@@ -76,10 +76,16 @@ export function PatientFrame({
           <div className="site-account">
             {!actor ? (
               <>
-              <Link href="/access/activate" className="header-invite" prefetch={false}>Activate invitation</Link>
-              <ActionLink href="/access" prefetch={false}>
-                Sign in
-              </ActionLink>
+                <Link
+                  href="/access/activate"
+                  className="header-invite"
+                  prefetch={false}
+                >
+                  Staff invitation
+                </Link>
+                <ActionLink href="/access" prefetch={false}>
+                  Sign in
+                </ActionLink>
               </>
             ) : actor.demo ? (
               <DemoPatientMenu name={actor.name} />

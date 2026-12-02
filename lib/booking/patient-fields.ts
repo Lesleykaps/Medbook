@@ -32,6 +32,7 @@ export type PatientPreferences = {
   language: string;
   email_by_default: boolean;
   revision: number;
+  guest: boolean;
 };
 export function patientPhone(raw: string) {
   const clean = raw.trim().replace(/[\s()-]/g, "");

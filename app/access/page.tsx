@@ -1,23 +1,11 @@
 import Link from "next/link";
-import { headers } from "next/headers";
 import { WorkspaceGate } from "@/components/booking/workspace-gate";
-import {
-  ActionLink,
-  Button,
-  Notice,
-  TextField,
-} from "@/components/ui/foundations";
+import { Button, Notice, TextField } from "@/components/ui/foundations";
 import {
   patientDestination,
   practiceDestination,
   receptionDestination,
 } from "@/lib/booking/session";
-import { patientSignupMail } from "@/lib/booking/patient-registration";
-import { directoryMode } from "@/lib/discovery/context";
-import {
-  publicBookingChoice,
-  publishedBookingTarget,
-} from "@/lib/discovery/publications";
 
 export const metadata = {
   title: "Sign in | MedBook",
@@ -38,36 +26,13 @@ export default async function AccessPage({
     practiceDestination(next ?? null) ??
     receptionDestination(next ?? null) ??
     patientDestination(next ?? "/patient");
-  const choice = publicBookingChoice(destination);
-  const booking =
-    choice && patientSignupMail((await headers()).get("host"))
-      ? await publishedBookingTarget(
-          await directoryMode(),
-          choice.clinic,
-          choice.slug,
-        )
-      : null;
   return (
     <WorkspaceGate>
-      {booking && choice ? (
-        <>
-          <h1>Continue your booking</h1>
-          <p>
-            {booking.doctor} · {booking.clinic}
-          </p>
-          <ActionLink
-            href={"/access/register?next=" + encodeURIComponent(choice.path)}
-          >
-            Create a patient account
-          </ActionLink>
-          <h2 className="access-existing">Already registered? Sign in</h2>
-        </>
-      ) : (
-        <>
-          <h1>Sign in to MedBook</h1>
-          <p>Use your registered MedBook email and password.</p>
-        </>
-      )}
+      <h1>Sign in to MedBook</h1>
+      <p>
+        Returning patients and clinic staff can sign in with their MedBook
+        email and password.
+      </p>
       {verified === "1" && (
         <Notice tone="success">Email verified. Sign in to continue.</Notice>
       )}
@@ -110,12 +75,21 @@ export default async function AccessPage({
         </Link>
         <Button type="submit">Sign in</Button>
       </form>
-      <Link
-        className="ui-link"
-        href={"/access/activate?next=" + encodeURIComponent(destination)}
-      >
-        Activate a clinic invitation
-      </Link>
+      <p className="access-help">
+        New patient? <Link href="/find-care">Find a doctor</Link> and book as
+        a guest, or choose to create an account while booking.
+      </p>
+      <div className="access-actions">
+        <Link
+          className="ui-link"
+          href={"/access/activate?next=" + encodeURIComponent(destination)}
+        >
+          Activate a staff invitation
+        </Link>
+        <Link className="ui-link" href="/for-providers/signup">
+          Set up a new clinic
+        </Link>
+      </div>
     </WorkspaceGate>
   );
 }

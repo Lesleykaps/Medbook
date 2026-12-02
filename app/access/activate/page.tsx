@@ -2,10 +2,14 @@ import Link from "next/link";
 import { InviteField } from "@/components/booking/invite-field";
 import { WorkspaceGate } from "@/components/booking/workspace-gate";
 import { Button, Notice, TextField } from "@/components/ui/foundations";
-import { patientDestination, practiceDestination, receptionDestination } from "@/lib/booking/session";
+import {
+  patientDestination,
+  practiceDestination,
+  receptionDestination,
+} from "@/lib/booking/session";
 
 export const metadata = {
-  title: "Activate your account | MedBook",
+  title: "Activate a staff invitation | MedBook",
   referrer: "same-origin" as const,
   robots: { index: false, follow: false },
 };
@@ -15,11 +19,18 @@ export default async function ActivatePage({
   searchParams: Promise<{ error?: string; next?: string }>;
 }) {
   const { error, next } = await searchParams;
-  const destination = practiceDestination(next??null) ?? receptionDestination(next??null) ?? patientDestination(next ?? "/patient");
+  const destination =
+    practiceDestination(next ?? null) ??
+    receptionDestination(next ?? null) ??
+    patientDestination(next ?? "/patient");
   return (
     <WorkspaceGate>
-      <h1>Activate your account</h1>
-      <p>Open your clinic invitation or enter the code you received.</p>
+      <h1>Activate a staff invitation</h1>
+      <p>
+        A clinic administrator creates this invitation from the private Staff
+        workspace for a practitioner, receptionist or practice manager. Open the
+        emailed link or enter the code you received.
+      </p>
       <form action="/access/session" method="post" className="access-form">
         <input type="hidden" name="mode" value="activate" />
         <input type="hidden" name="next" value={destination} />
@@ -45,12 +56,17 @@ export default async function ActivatePage({
         )}
         <Button type="submit">Activate and sign in</Button>
       </form>
-      <Link
-        className="ui-link"
-        href={"/access?next=" + encodeURIComponent(destination)}
-      >
-        Back to sign in
-      </Link>
+      <div className="access-actions">
+        <Link
+          className="ui-link"
+          href={"/access?next=" + encodeURIComponent(destination)}
+        >
+          Back to sign in
+        </Link>
+        <Link className="ui-link" href="/for-providers/signup">
+          Set up a new clinic instead
+        </Link>
+      </div>
     </WorkspaceGate>
   );
 }

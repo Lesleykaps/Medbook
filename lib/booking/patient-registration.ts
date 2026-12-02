@@ -18,6 +18,7 @@ import {
   resolvePublicBooking,
   type PublicationMode,
 } from "../discovery/publications";
+import { patientPhone } from "./patient-fields";
 
 export const patientSignupMail = (host: string | null) =>
   process.env.MEDBOOK_PATIENT_SIGNUP === "1" ? identityMailMode(host) : null;
@@ -28,6 +29,103 @@ const patientName = z
   .min(2)
   .max(100)
   .regex(/^[^\p{Cc}\p{Cf}]+$/u);
+
+export type GuestBookingInput = {
+  next: string;
+  name: string;
+  email: string;
+  phone: string;
+  password?: string;
+};
+
+export async function beginGuestBooking(
+  input: GuestBookingInput,
+  mode: PublicationMode,
+) {
+  const choice = publicBookingChoice(input.next);
+  const name = patientName.safeParse(input.name);
+  const email = input.email.trim().toLowerCase();
+  const phone = patientPhone(input.phone);
+  const password = input.password ?? "";
+  if (!choice || !name.success || (!email && !phone) || (password && !email)) return null;
+  if (email && !registrationEmail.safeParse(email).success) return null;
+  if (phone === null || (password && !validNewPassword(password))) return null;
+  return transaction(async (c) => {
+    const target = await resolvePublicBooking(mode, choice.clinic, choice.slug, c);
+    if (!target) return null;
+    const loginEmail = email || `guest-${randomUUID()}@guest.medbook.invalid`;
+    const {
+      rows: [existing],
+    } = await c.query<{
+      workspace_id: string;
+      account_id: string;
+      password_hash: string | null;
+      role: string;
+    }>(
+      `SELECT l.workspace_id,l.account_id,l.password_hash,a.role FROM pilot_logins l
+       JOIN accounts a ON (a.workspace_id,a.id)=(l.workspace_id,l.account_id)
+       WHERE l.email=$1 AND a.disabled_at IS NULL FOR UPDATE OF l`,
+      [loginEmail],
+    );
+    if (existing?.role !== undefined && (existing.role !== "patient" || existing.password_hash))
+      return null;
+    const loginWorkspace = existing?.workspace_id ?? target.workspace_id;
+    const loginAccount = existing?.account_id ?? randomUUID();
+    let account = loginAccount;
+    if (!existing) {
+      await c.query(
+        "INSERT INTO accounts(workspace_id,id,role,name) VALUES($1,$2,'patient',$3)",
+        [target.workspace_id, account, name.data],
+      );
+      await c.query(
+        "INSERT INTO pilot_logins(workspace_id,account_id,email,password_hash,email_verified_at) VALUES($1,$2,$3,$4,NULL)",
+        [loginWorkspace, loginAccount, loginEmail, password ? await encodePassword(password) : null],
+      );
+      await c.query(
+        "INSERT INTO patient_clinic_memberships(login_workspace,login_account,workspace_id,account_id,entry_clinic_id,review_fixture) VALUES($1,$2,$1,$2,$3,$4)",
+        [loginWorkspace, loginAccount, target.clinic_id, mode === "review"],
+      );
+    } else {
+      const {
+        rows: [membership],
+      } = await c.query<{ account_id: string }>(
+        `SELECT account_id FROM patient_login_scope
+         WHERE login_workspace=$1 AND login_account=$2 AND workspace_id=$3`,
+        [loginWorkspace, loginAccount, target.workspace_id],
+      );
+      account = membership?.account_id ?? randomUUID();
+      if (!membership) {
+        await c.query(
+          "INSERT INTO accounts(workspace_id,id,role,name) VALUES($1,$2,'patient',$3)",
+          [target.workspace_id, account, name.data],
+        );
+        await c.query(
+          "INSERT INTO patient_clinic_memberships(login_workspace,login_account,workspace_id,account_id,entry_clinic_id,review_fixture) VALUES($1,$2,$3,$4,$5,$6)",
+          [loginWorkspace, loginAccount, target.workspace_id, account, target.clinic_id, mode === "review"],
+        );
+      }
+      if (password) {
+        await c.query(
+          "UPDATE pilot_logins SET password_hash=$3 WHERE workspace_id=$1 AND account_id=$2 AND password_hash IS NULL",
+          [loginWorkspace, loginAccount, await encodePassword(password)],
+        );
+      }
+    }
+    if (phone) {
+      await c.query(
+        `INSERT INTO patient_preferences(workspace_id,account_id,phone) VALUES($1,$2,$3)
+         ON CONFLICT(workspace_id,account_id) DO UPDATE SET phone=excluded.phone,revision=patient_preferences.revision+1`,
+        [target.workspace_id, account, phone],
+      );
+    }
+    const session = await newSession(c, {
+      workspace_id: target.workspace_id,
+      account_id: account,
+      role: "patient",
+    });
+    return { token: session.token, next: choice.path };
+  });
+}
 
 export async function issuePatientSignup(
   input: string,
@@ -62,7 +160,10 @@ export async function issuePatientSignup(
     const code = randomBytes(32).toString("hex");
     const result = await c.query(
       `INSERT INTO patient_signup_links(digest,email,workspace_id,clinic_id,doctor_id,visit_type_id,clinic_slug,provider_slug,expires_at)
-       SELECT $1,$2,$3,$4,$5,$6,$7,$8,now()+interval '30 minutes' WHERE NOT EXISTS(SELECT FROM pilot_logins WHERE email=$2)
+       SELECT $1,$2,$3,$4,$5,$6,$7,$8,now()+interval '30 minutes' WHERE NOT EXISTS(
+         SELECT FROM pilot_logins l JOIN accounts a ON (a.workspace_id,a.id)=(l.workspace_id,l.account_id)
+         WHERE l.email=$2 AND (a.role<>'patient' OR l.password_hash IS NOT NULL OR l.invite_hash IS NOT NULL OR a.disabled_at IS NOT NULL)
+       )
        ON CONFLICT(email,workspace_id,doctor_id) DO UPDATE SET digest=excluded.digest,clinic_id=excluded.clinic_id,
          visit_type_id=excluded.visit_type_id,clinic_slug=excluded.clinic_slug,provider_slug=excluded.provider_slug,
          issued_at=now(),expires_at=excluded.expires_at WHERE patient_signup_links.issued_at<=now()-interval '1 minute'`,
@@ -116,7 +217,7 @@ export async function claimPatientSignup(
     throw new BookingError(
       "Enter your full name, between 2 and 100 characters.",
     );
-  if (!validNewPassword(password))
+  if (password && !validNewPassword(password))
     throw new BookingError("Choose a password of 15 to 128 characters.");
   if (!/^[a-f0-9]{64}$/.test(code) || mode === "off") return null;
   try {
@@ -142,25 +243,73 @@ export async function claimPatientSignup(
         target.visit_type_id !== link.visit_type_id
       )
         return null;
-      if (
-        (await c.query("SELECT FROM pilot_logins WHERE email=$1", [link.email]))
-          .rowCount
-      )
-        return null;
-      const credential = await encodePassword(password);
-      const account = randomUUID();
-      await c.query(
-        "INSERT INTO accounts(workspace_id,id,role,name) VALUES($1,$2,'patient',$3)",
-        [target.workspace_id, account, validName.data],
+      const credential = password ? await encodePassword(password) : null;
+      const {
+        rows: [login],
+      } = await c.query<{
+        workspace_id: string;
+        account_id: string;
+        role: string;
+        password_hash: string | null;
+      }>(
+        `SELECT l.workspace_id,l.account_id,l.password_hash,a.role FROM pilot_logins l
+         JOIN accounts a ON (a.workspace_id,a.id)=(l.workspace_id,l.account_id)
+         WHERE l.email=$1 AND a.disabled_at IS NULL FOR UPDATE OF l`,
+        [link.email],
       );
-      await c.query(
-        "INSERT INTO pilot_logins(workspace_id,account_id,email,password_hash,email_verified_at) VALUES($1,$2,$3,$4,clock_timestamp())",
-        [target.workspace_id, account, link.email, credential],
-      );
-      await c.query(
-        "INSERT INTO patient_clinic_memberships(login_workspace,login_account,workspace_id,account_id,entry_clinic_id,review_fixture) VALUES($1,$2,$1,$2,$3,$4)",
-        [target.workspace_id, account, target.clinic_id, mode === "review"],
-      );
+      let account: string;
+      if (login) {
+        if (login.role !== "patient" || login.password_hash) return null;
+        const {
+          rows: [membership],
+        } = await c.query<{ account_id: string }>(
+          `SELECT account_id FROM patient_login_scope
+           WHERE login_workspace=$1 AND login_account=$2 AND workspace_id=$3`,
+          [login.workspace_id, login.account_id, target.workspace_id],
+        );
+        account = membership?.account_id ?? randomUUID();
+        if (!membership) {
+          await c.query(
+            "INSERT INTO accounts(workspace_id,id,role,name) VALUES($1,$2,'patient',$3)",
+            [target.workspace_id, account, validName.data],
+          );
+          await c.query(
+            "INSERT INTO patient_clinic_memberships(login_workspace,login_account,workspace_id,account_id,entry_clinic_id,review_fixture) VALUES($1,$2,$3,$4,$5,$6)",
+            [
+              login.workspace_id,
+              login.account_id,
+              target.workspace_id,
+              account,
+              target.clinic_id,
+              mode === "review",
+            ],
+          );
+        } else {
+          await c.query(
+            "UPDATE accounts SET name=$3 WHERE workspace_id=$1 AND id=$2",
+            [target.workspace_id, account, validName.data],
+          );
+        }
+        if (credential)
+          await c.query(
+            "UPDATE pilot_logins SET password_hash=$3 WHERE workspace_id=$1 AND account_id=$2 AND password_hash IS NULL",
+            [login.workspace_id, login.account_id, credential],
+          );
+      } else {
+        account = randomUUID();
+        await c.query(
+          "INSERT INTO accounts(workspace_id,id,role,name) VALUES($1,$2,'patient',$3)",
+          [target.workspace_id, account, validName.data],
+        );
+        await c.query(
+          "INSERT INTO pilot_logins(workspace_id,account_id,email,password_hash,email_verified_at) VALUES($1,$2,$3,$4,clock_timestamp())",
+          [target.workspace_id, account, link.email, credential],
+        );
+        await c.query(
+          "INSERT INTO patient_clinic_memberships(login_workspace,login_account,workspace_id,account_id,entry_clinic_id,review_fixture) VALUES($1,$2,$1,$2,$3,$4)",
+          [target.workspace_id, account, target.clinic_id, mode === "review"],
+        );
+      }
       const session = await newSession(c, {
         workspace_id: target.workspace_id,
         account_id: account,

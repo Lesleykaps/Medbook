@@ -19,6 +19,7 @@ import {
   selectPatientClinic,
 } from "../lib/booking/patient-clinics";
 import {
+  beginGuestBooking,
   claimPatientSignup,
   issuePatientSignup,
 } from "../lib/booking/patient-registration";
@@ -136,6 +137,49 @@ test("registration only accepts a published booking, protects existing logins an
     }),
     null,
   );
+});
+
+test("a guest can start booking without an account and return at another clinic", async () => {
+  const [firstClinic, secondClinic] = await Promise.all([
+    registrationClinic("Guest First Clinic", "Dr. Guest First"),
+    registrationClinic("Guest Second Clinic", "Dr. Guest Second"),
+  ]);
+  const address = email();
+  const firstSession = (await beginGuestBooking(
+    {
+      next: firstClinic.path,
+      name: "Guest Patient",
+      email: address,
+      phone: "0771234567",
+    },
+    "review",
+  ))!;
+  const firstActor = (await actorFor(firstSession.token))!;
+  assert.equal(firstActor.workspace, firstClinic.workspace);
+  const guestLogin = await db().query(
+    "SELECT password_hash,email_verified_at IS NOT NULL AS verified FROM pilot_logins WHERE email=$1",
+    [address],
+  );
+  assert.equal(guestLogin.rows[0].password_hash, null);
+  assert.equal(guestLogin.rows[0].verified, false);
+  assert.equal(await signInAccount(address, password), null);
+
+  const secondSession = (await beginGuestBooking(
+    {
+      next: secondClinic.path,
+      name: "Guest Patient",
+      email: address,
+      phone: "0771234567",
+    },
+    "review",
+  ))!;
+  const secondActor = (await actorFor(secondSession.token))!;
+  assert.equal(secondActor.workspace, secondClinic.workspace);
+  assert.deepEqual(
+    (await patientClinics(secondActor)).map((clinic) => clinic.name),
+    [firstClinic.clinic, secondClinic.clinic],
+  );
+  assert.equal((await preferencesFor(secondActor)).phone, "+263771234567");
 });
 
 test("one verified login books independently in two workspaces and credential revocation reaches both", async () => {

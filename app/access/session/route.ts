@@ -63,10 +63,7 @@ export async function POST(request: NextRequest) {
   const target = patientDestination(field("next") || "/patient");
   if (mode === "join-clinic" || mode === "switch-clinic") {
     const choice = publicBookingChoice(field("next"));
-    if (
-      mode === "join-clinic" &&
-      (!choice || process.env.MEDBOOK_PATIENT_SIGNUP !== "1")
-    )
+    if (mode === "join-clinic" && !choice)
       return back("/find-care");
     const session = await selectPatientClinic(
       request.cookies.get(cookieName)?.value,

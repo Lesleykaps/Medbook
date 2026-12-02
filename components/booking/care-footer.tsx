@@ -15,7 +15,7 @@ const groups = [
     links: [
       ["MedBook Pro", "/for-providers"],
       ["Practice plans", "/pricing"],
-      ["Activate an invitation", "/access/activate"],
+      ["Activate a staff invitation", "/access/activate"],
     ],
   },
   {

@@ -13,6 +13,7 @@ import {
 } from "@/lib/booking/session";
 import {
   claimPatientSignup,
+  beginGuestBooking,
   patientSignupMail,
   registrationEmail,
   sendPatientSignup,
@@ -23,6 +24,7 @@ import {
 } from "@/lib/discovery/publications";
 
 export type RegistrationState = { error?: string; sent?: boolean };
+export type GuestBookingState = { error?: string };
 async function registrationContext() {
   const h = await headers();
   const host = h.get("host");
@@ -31,6 +33,14 @@ async function registrationContext() {
   const mode = publicationMode(localPreview(host));
   if (!origin || !mail || mode === "off" || (await sessionActor())) return null;
   return { mail, mode, origin };
+}
+async function guestBookingContext() {
+  const h = await headers();
+  const host = h.get("host");
+  const origin = accessOrigin(host, h.get("origin"));
+  const mode = publicationMode(localPreview(host));
+  if (!origin || mode === "off" || (await sessionActor())) return null;
+  return { mode, origin };
 }
 const unavailable = {
   error:
@@ -89,7 +99,38 @@ export async function completePatientRegistration(
   if (!session)
     return {
       error:
-        "This link is no longer available. If you already registered, sign in. Otherwise, return to the doctor’s booking page for a new link.",
+        "This link is no longer available. Return to the doctor’s booking page for a new link, or sign in if you created a password.",
+    };
+  (await cookies()).set(
+    cookieName,
+    session.token,
+    sessionCookieOptions(context.origin),
+  );
+  redirect(session.next);
+}
+
+export async function startGuestBooking(
+  _: GuestBookingState,
+  form: FormData,
+): Promise<GuestBookingState> {
+  const context = await guestBookingContext();
+  if (!context) return { error: "Booking is unavailable. Return to the doctor profile and try again." };
+  const next = String(form.get("next") ?? "");
+  const email = String(form.get("email") ?? "").trim().toLowerCase();
+  const session = await beginGuestBooking(
+    {
+      next,
+      name: String(form.get("name") ?? ""),
+      email,
+      phone: String(form.get("phone") ?? ""),
+      password: String(form.get("password") ?? ""),
+    },
+    context.mode,
+  );
+  if (!session)
+    return {
+      error:
+        "Enter your name and a valid email or Zimbabwe WhatsApp number. If this email already has a password, sign in to continue.",
     };
   (await cookies()).set(
     cookieName,

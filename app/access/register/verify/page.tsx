@@ -22,10 +22,11 @@ export default async function VerifyRegistration() {
   if (actor) redirect(roleHome[actor.role]);
   return (
     <WorkspaceGate>
-      <h1>Finish your patient account</h1>
+      <h1>Verify your booking email</h1>
       <p>
-        Add the name your clinic will see and a password for your next visit.
-        Your email link remembers the doctor you chose.
+        Add the name your clinic will see. Leave the password blank to continue
+        as a guest, or create one if you want to sign in again later. Your email
+        link remembers the doctor you chose.
       </p>
       <PatientRegistrationForm verify />
     </WorkspaceGate>

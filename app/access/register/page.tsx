@@ -11,7 +11,7 @@ import {
 } from "@/lib/discovery/publications";
 
 export const metadata = {
-  title: "Create a patient account | MedBook",
+  title: "Continue as a guest | MedBook",
   robots: { index: false, follow: false },
 };
 export default async function Register({
@@ -31,9 +31,10 @@ export default async function Register({
   if (await sessionActor()) redirect(choice.path);
   return (
     <WorkspaceGate>
-      <h1>Create a patient account</h1>
+      <h1>Continue as a guest</h1>
       <p>
-        Verify your email to book with {booking.doctor} at {booking.clinic}.
+        Verify your email to book with {booking.doctor} at {booking.clinic}. You
+        can continue without creating a password.
       </p>
       <PatientRegistrationForm
         next={choice.path}

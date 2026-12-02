@@ -42,7 +42,7 @@ export default async function BookPage({
     const offering = await checkoutOfferingFor(actor, slug, client);
     if (!offering) notFound();
     const preferences = await preferencesFor(actor, client);
-    if (verifyRequired && !preferences.verified)
+    if (verifyRequired && !preferences.guest && !preferences.verified)
       redirect(
         "/account/verify?next=" +
           encodeURIComponent(directoryUrl(fields, page, slug, true, from)),
@@ -66,9 +66,9 @@ export default async function BookPage({
           preferredSlot={opening}
           patientName={actor.name}
           policy={offering.policy}
-          savedEmail={preferences.verified ? preferences.email : null}
-          defaultEmail={preferences.email_by_default}
-          verifiedOnly={verifyRequired}
+          savedEmail={preferences.verified || preferences.guest ? preferences.email : null}
+          defaultEmail={preferences.email_by_default || (preferences.guest && Boolean(preferences.email))}
+          verifiedOnly={verifyRequired && !preferences.guest}
           service={offering.service}
           wallets={walletAvailabilityFor(actor)}
           emailMode={emailModeFor(actor)}

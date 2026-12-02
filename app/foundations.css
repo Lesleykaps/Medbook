@@ -476,6 +476,17 @@ body {
   min-height: 44px;
   margin-top: 14px;
 }
+.access-actions {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  margin-top: 18px;
+}
+.access-actions .ui-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
 .access-form {
   display: grid;
   gap: 18px;

@@ -10,6 +10,7 @@ import { originalChangePolicy, policyKey, type ChangePolicy } from "./change-pol
 import { tokenDigest as digest } from "./identity";
 import { db, transaction, withClinicSession } from "./clinic-database";
 import { db as serviceDb, transaction as serviceTransaction } from "./service-database";
+import { db as identityDb } from "./database";
 import { nextOpeningJoin } from "./next-opening";
 import { settleSimulatedPayments } from "../payments/simulator";
 import { demoPortraits } from "./demo-portraits";
@@ -529,14 +530,20 @@ export async function book(
         !actor.demo &&
         process.env.MEDBOOK_PATIENT_VERIFICATION === "required"
       ) {
-        const verified = await client.query(
+        const verified = await client.query<{ email: string }>(
           `SELECT p.email FROM clinic_patient_contacts p JOIN accounts a ON (a.workspace_id,a.id)=(p.workspace_id,p.account_id)
            WHERE p.workspace_id=$1 AND p.account_id=$2 AND p.email_verified_at IS NOT NULL FOR SHARE OF a`,
           [actor.workspace, actor.account],
         );
-        if (!verified.rowCount)
+        const guest = await identityDb().query(
+          `SELECT l.password_hash FROM patient_login_scope s
+           JOIN pilot_logins l ON (l.workspace_id,l.account_id)=(s.login_workspace,s.login_account)
+           WHERE s.workspace_id=$1 AND s.account_id=$2 LIMIT 1`,
+          [actor.workspace, actor.account],
+        );
+        if (!verified.rowCount && guest.rows[0]?.password_hash !== null)
           throw new BookingError("Verify your clinic email before booking.");
-        if (address && address.toLowerCase() !== verified.rows[0].email)
+        if (address && verified.rows[0] && address.toLowerCase() !== verified.rows[0].email)
           throw new BookingError(
             "Use your verified account email for updates.",
           );

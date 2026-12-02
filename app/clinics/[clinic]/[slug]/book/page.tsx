@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { PatientFrame } from "@/components/booking/patient-frame";
 import { Button, Notice } from "@/components/ui/foundations";
+import { GuestBookingForm } from "@/components/booking/guest-booking-form";
 import { preferencesFor } from "@/lib/booking/patient-account";
 import {
   clinicUrl,
@@ -50,12 +51,31 @@ export default async function PublicBooking({
     encodeURIComponent(slug) +
     "/book" +
     directoryQuery(fields, page, from);
-  if (!actor) redirect("/access?next=" + encodeURIComponent(returnTo));
+  if (!actor)
+    return (
+      <PatientFrame actor={null} section="Clinics" review={mode === "review"}>
+        <div className="dd-page dd-wrap dd-booking-page pf-page">
+          <Link className="dd-back" href={clinicUrl(clinic, "public")}>
+            Back to profile
+          </Link>
+          <section className="guest-booking-card" aria-labelledby="guest-booking-title">
+            <p className="guest-booking-kicker">Book your appointment</p>
+            <h1 id="guest-booking-title">Choose a time with {target.doctor}</h1>
+            <p>
+              {target.clinic}. Enter your details and continue directly to the
+              available appointment times. You do not need an account.
+            </p>
+            <GuestBookingForm next={returnTo} />
+          </section>
+        </div>
+      </PatientFrame>
+    );
   checkRole(actor, "patient", returnTo);
   if (target.private_slug)
     redirect(directoryUrl(fields, page, target.private_slug, true, from));
-  const canJoin = !actor.demo && process.env.MEDBOOK_PATIENT_SIGNUP === "1";
-  const verified = canJoin && (await preferencesFor(actor)).verified;
+  const preferences = !actor.demo ? await preferencesFor(actor) : null;
+  const canJoin = !actor.demo && (process.env.MEDBOOK_PATIENT_SIGNUP === "1" || preferences?.guest);
+  const verified = canJoin && Boolean(preferences?.verified || preferences?.guest);
   return (
     <PatientFrame actor={actor} section="Clinics" review={mode === "review"}>
       <div className="market-wrap market-message">

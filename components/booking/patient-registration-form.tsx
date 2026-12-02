@@ -56,10 +56,9 @@ export function PatientRegistrationForm({
           <TextField
             name="password"
             type="password"
-            label="Create a password"
+            label="Password (optional)"
             autoComplete="new-password"
-            hint="Use 15 to 128 characters."
-            required
+            hint="Leave blank for guest booking, or use 15 to 128 characters to create a reusable sign-in."
             minLength={15}
             maxLength={128}
           />
@@ -91,7 +90,7 @@ export function PatientRegistrationForm({
         {pending
           ? "Please wait…"
           : verify
-            ? "Verify and return to booking"
+            ? "Verify email and continue"
             : state.sent
               ? "Send another link"
               : "Send verification link"}

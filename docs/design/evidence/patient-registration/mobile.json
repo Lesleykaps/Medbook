@@ -5,35 +5,38 @@
     {
       "run": 1,
       "screen": "New patient checkout",
-      "lcp": 2080,
-      "cls": 0.0010560685421284913,
+      "lcp": 1644,
+      "cls": 0,
       "lcpElement": "h1",
-      "ttfb": 376,
-      "fcp": 2080,
-      "documentBytes": 7520,
-      "gzipJs": 154141
+      "availableTimesRenderedMs": 2640,
+      "ttfb": 267,
+      "fcp": 1644,
+      "documentBytes": 9886,
+      "gzipJs": 156416
     },
     {
       "run": 2,
       "screen": "New patient checkout",
-      "lcp": 1824,
-      "cls": 0.0010560685421284913,
+      "lcp": 1432,
+      "cls": 0,
       "lcpElement": "h1",
-      "ttfb": 158,
-      "fcp": 1824,
-      "documentBytes": 7520,
-      "gzipJs": 154141
+      "availableTimesRenderedMs": 2802,
+      "ttfb": 157,
+      "fcp": 1432,
+      "documentBytes": 9886,
+      "gzipJs": 156416
     },
     {
       "run": 3,
       "screen": "New patient checkout",
-      "lcp": 1804,
-      "cls": 0.0010560685421284913,
+      "lcp": 1436,
+      "cls": 0,
       "lcpElement": "h1",
-      "ttfb": 157,
-      "fcp": 1804,
-      "documentBytes": 7520,
-      "gzipJs": 154141
+      "availableTimesRenderedMs": 2817,
+      "ttfb": 158,
+      "fcp": 1436,
+      "documentBytes": 9886,
+      "gzipJs": 156416
     }
   ]
 }
