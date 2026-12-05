@@ -75,18 +75,9 @@ export function PatientFrame({
           {navigation}
           <div className="site-account">
             {!actor ? (
-              <>
-                <Link
-                  href="/access/activate"
-                  className="header-invite"
-                  prefetch={false}
-                >
-                  Staff invitation
-                </Link>
-                <ActionLink href="/access" prefetch={false}>
-                  Sign in
-                </ActionLink>
-              </>
+              <ActionLink href="/access" variant="quiet" prefetch={false}>
+                My account
+              </ActionLink>
             ) : actor.demo ? (
               <DemoPatientMenu name={actor.name} />
             ) : (

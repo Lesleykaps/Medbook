@@ -19,7 +19,7 @@ export async function ProviderSignupPage({
         {actor
           ? "You’re signed in"
           : !options.available
-            ? "Practice signup is paused"
+            ? "Bring your practice to MedBook"
             : verify
               ? "Create your practice account"
               : "Set up your practice"}
@@ -32,7 +32,8 @@ export async function ProviderSignupPage({
       ) : !options.available ? (
         <>
           <p>
-            Existing practice teams can still sign in with their clinic account.
+            Online practice setup is not available yet. Existing practice teams can
+            sign in to manage practitioners and appointments.
           </p>
           <ActionLink href="/access">Practice sign in</ActionLink>
         </>

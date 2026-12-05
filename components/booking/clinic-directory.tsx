@@ -133,14 +133,9 @@ export function DirectoryEmpty({ scope }: { scope: DirectoryScope }) {
       </h2>
       <p>
         {scope === "public"
-          ? "If you have a clinic invitation, sign in to see the doctors available to your account."
+          ? "No clinics are currently available to book online. Please check again soon."
           : "Your clinic’s available services will appear here when its roster is ready."}
       </p>
-      {scope === "public" && (
-        <Link href="/access" className="market-link">
-          Sign in to your clinic <ArrowRight size={16} aria-hidden="true" />
-        </Link>
-      )}
     </div>
   );
 }
