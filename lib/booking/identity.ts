@@ -122,7 +122,10 @@ export async function signInAccount(email: string, password: string) {
     return null;
   return transaction(async (client) => {
     const { rows } = await client.query<Login>(
-      loginQuery + " WHERE l.email=$1 FOR UPDATE OF l",
+      loginQuery + ` WHERE l.email=$1 AND (a.role<>'patient' OR l.email_verified_at IS NOT NULL OR NOT EXISTS (
+        SELECT 1 FROM patient_clinic_memberships m
+        WHERE (m.login_workspace,m.login_account)=(l.workspace_id,l.account_id)
+      )) FOR UPDATE OF l`,
       [normalized],
     );
     const login = rows[0];

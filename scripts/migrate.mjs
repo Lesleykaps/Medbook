@@ -38,6 +38,7 @@ export async function migrate(url) {
       "023-patient-diary-exports",
       "024-clinic-mfa",
       "025-directory-details",
+      "026-isolate-guest-booking",
     ]) {
       const applied = await client.query(
         "SELECT id FROM medbook_migrations WHERE id=$1",

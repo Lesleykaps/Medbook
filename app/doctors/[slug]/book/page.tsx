@@ -67,7 +67,7 @@ export default async function BookPage({
           patientName={actor.name}
           policy={offering.policy}
           savedEmail={preferences.verified || preferences.guest ? preferences.email : null}
-          defaultEmail={preferences.email_by_default || (preferences.guest && Boolean(preferences.email))}
+          defaultEmail={preferences.email_by_default}
           verifiedOnly={verifyRequired && !preferences.guest}
           service={offering.service}
           wallets={walletAvailabilityFor(actor)}

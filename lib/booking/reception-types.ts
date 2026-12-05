@@ -5,6 +5,7 @@ export const sourceLabels = {
   whatsapp: "WhatsApp enquiry",
 } as const;
 export type BookingSource = keyof typeof sourceLabels;
+export const appointmentSourceLabels = { ...sourceLabels, online: "Online via MedBook" } as const;
 export const reasonLabels = {
   patient_request: "Patient requested the change",
   clinic_schedule: "Clinic schedule changed",
@@ -40,7 +41,7 @@ export type DeskVisit = Pick<
   | "visit"
 > & {
   slug: string;
-  source: BookingSource | null;
+  source: keyof typeof appointmentSourceLabels | null;
   clerk: string | null;
   day: string;
   patient_phone: string | null;

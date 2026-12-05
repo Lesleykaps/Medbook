@@ -39,6 +39,7 @@ const datesPerPage = 5;
 const calendarFormat = (options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Harare", ...options });
 const shortWeekday = calendarFormat({ weekday: "short" });
+const spokenDate = calendarFormat({ weekday: "long", day: "numeric", month: "long", year: "numeric" });
 const dayOfMonth = calendarFormat({ day: "numeric" });
 const shortMonth = calendarFormat({ month: "short" });
 const calendarRange = calendarFormat({
@@ -321,7 +322,7 @@ function BookingFields({
                             value={key}
                             checked={day.label === key}
                             onChange={() => chooseDay(key)}
-                            aria-label={key}
+                            aria-label={spokenDate.format(date)}
                           />
                           <span>
                             <small>

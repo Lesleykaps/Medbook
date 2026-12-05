@@ -17,6 +17,12 @@ export function publicationMode(localReview: boolean): PublicationMode {
   return "off";
 }
 
+/** Keep public booking closed until operators explicitly approve a pilot. */
+export function publicBookingEnabled(mode: PublicationMode): boolean {
+  return mode === "review" ||
+    (mode === "published" && process.env.MEDBOOK_PUBLIC_BOOKING === "1");
+}
+
 type DisplayFields = Omit<
   DirectoryProfile,
   "clinic_key" | "slug" | "clinic" | "city" | "next_open"

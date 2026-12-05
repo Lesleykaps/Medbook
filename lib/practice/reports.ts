@@ -26,7 +26,7 @@ export async function practiceReport(actor: Actor, days: number) {
       count: number;
     }>(
       `SELECT (s.starts_at AT TIME ZONE 'Africa/Harare')::date::text AS day,a.status,
-      COALESCE(b.source,'patient') source,count(*)::integer count FROM appointments a JOIN schedule_slots s ON s.id=a.slot_id
+      COALESCE(b.source,CASE WHEN a.booked_online THEN 'online' ELSE 'unknown' END) source,count(*)::integer count FROM appointments a JOIN schedule_slots s ON s.id=a.slot_id
       LEFT JOIN assisted_bookings b ON (b.workspace_id,b.reference)=(a.workspace_id,a.reference) WHERE a.workspace_id=$1 AND ` +
         period +
         " GROUP BY 1,2,3 ORDER BY 1,2,3",

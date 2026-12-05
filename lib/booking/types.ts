@@ -121,7 +121,7 @@ export type Visit = ChangePolicy & {
   reviewed_at?: string | null;
   can_review?: boolean;
   offering_id?: string;
-  booking_source: "phone" | "walk_in" | "whatsapp" | null;
+  booking_source: "phone" | "walk_in" | "whatsapp" | "online" | null;
   entered_by: string | null;
   terms_recorded: boolean;
   patient_moves_enabled: boolean;

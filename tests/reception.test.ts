@@ -7,6 +7,7 @@ import {
   assistedBooking,
   deskAction,
   deskVisits,
+  findDeskBookingReference,
   findReceptionPatients,
   receptionServices,
   receptionTimes,
@@ -83,6 +84,14 @@ test("a receptionist enters one durable booking with a recorded source, safely m
     (await deskVisits(clerk, { reference: ref }))[0].source,
     "phone",
   );
+  assert.deepEqual(await findDeskBookingReference(clerk, `  ${ref.toLowerCase()}  `), {
+    status: "found",
+    reference: ref,
+  });
+  assert.deepEqual(await findDeskBookingReference(clerk, ref.slice(0, -1)), {
+    status: "invalid",
+  });
+  await assert.rejects(findDeskBookingReference(patient, ref), /Reception access/);
   const audit = await db().query(
     "SELECT entered_by,email_allowed,consent_version FROM assisted_bookings WHERE workspace_id=$1 AND reference=$2",
     [workspace, ref],
@@ -205,6 +214,7 @@ test("a different facility in the same workspace and a revoked desk assignment l
     (error: unknown) => (error as { code?: string }).code === "42501",
   );
   assert.equal((await deskVisits(clerk, { reference: ref })).length, 0);
+  assert.deepEqual(await findDeskBookingReference(clerk, ref), { status: "not-found" });
   assert.deepEqual(await findReceptionPatients(clerk, "patient"), []);
   assert.deepEqual(await receptionServices(clerk), []);
   await assert.rejects(assistedBooking(clerk, input), /outside/);
@@ -235,6 +245,7 @@ test("a different facility in the same workspace and a revoked desk assignment l
   await db().query("DELETE FROM reception_assignments WHERE workspace_id=$1", [
     workspace,
   ]);
+  assert.deepEqual(await findDeskBookingReference(clerk, ref), { status: "not-found" });
   await assert.rejects(assistedBooking(clerk, input), /access is unavailable/);
 });
 test("walk-in contacts are atomic, detect likely duplicates, and respect the clinic’s authorized intake channels", async () => {

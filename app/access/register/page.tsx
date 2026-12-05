@@ -7,6 +7,7 @@ import { patientSignupMail } from "@/lib/booking/patient-registration";
 import { directoryMode } from "@/lib/discovery/context";
 import {
   publicBookingChoice,
+  publicBookingEnabled,
   publishedBookingTarget,
 } from "@/lib/discovery/publications";
 
@@ -21,9 +22,10 @@ export default async function Register({
 }) {
   const choice = publicBookingChoice((await searchParams).next);
   const mail = patientSignupMail((await headers()).get("host"));
-  if (!choice || !mail) notFound();
+  const mode = await directoryMode();
+  if (!choice || !mail || !publicBookingEnabled(mode)) notFound();
   const booking = await publishedBookingTarget(
-    await directoryMode(),
+    mode,
     choice.clinic,
     choice.slug,
   );

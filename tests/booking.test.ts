@@ -135,6 +135,7 @@ test("a directory booking uses the chosen clinician, service and fee in each das
   const visit = (await visitsFor(patient)).find(
     (v) => v.reference === reference,
   )!;
+  assert.equal(visit.booking_source, "online");
   assert.equal(visit.doctor, dentist.doctor);
   assert.equal(visit.clinic, dentist.clinic);
   assert.equal(visit.amount_cents, dentist.fee_cents);

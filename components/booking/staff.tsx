@@ -263,7 +263,9 @@ function AppointmentDetail({
                     ? "Phone"
                     : visit.booking_source === "walk_in"
                       ? "Walk-in"
-                      : "WhatsApp enquiry"}
+                      : visit.booking_source === "online"
+                        ? "Online via MedBook"
+                        : "WhatsApp enquiry"}
                   {visit.entered_by ? " · " + visit.entered_by : ""}
                 </dd>
               </div>

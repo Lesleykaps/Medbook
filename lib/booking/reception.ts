@@ -215,7 +215,7 @@ export async function assistedBooking(actor: Actor, input: AssistedInput) {
   );
 }
 const visitQuery = `SELECT a.reference,a.status,a.revision,a.request_deadline,a.decline_reason,pat.name patient,COALESCE(g.doctor_name,doc.name) doctor,COALESCE(g.service_name,v.name) visit,p.amount_cents,p.method payment_method,p.status payment,
-  s.starts_at,to_char(s.starts_at AT TIME ZONE 'Africa/Harare','YYYY-MM-DD') AS "day",dp.slug,b.source,clerk.name clerk,b.recorded_at entered_at,
+  s.starts_at,to_char(s.starts_at AT TIME ZONE 'Africa/Harare','YYYY-MM-DD') AS "day",dp.slug,COALESCE(b.source,CASE WHEN a.booked_online THEN 'online' END) source,clerk.name clerk,b.recorded_at entered_at,
   CASE WHEN $3::text IS NOT NULL THEN pref.phone END patient_phone
   FROM reception_scope r JOIN doctors d ON (d.workspace_id,d.clinic_id)=(r.workspace_id,r.clinic_id)
   JOIN schedule_slots s ON (s.workspace_id,s.doctor_id)=(d.workspace_id,d.id) JOIN appointments a ON a.slot_id=s.id
@@ -247,6 +247,32 @@ export async function deskVisits(
     request_deadline: v.request_deadline?.toISOString() ?? null,
   }));
 }
+
+export async function findDeskBookingReference(
+  actor: Actor,
+  input: unknown,
+): Promise<{ status: "invalid" | "not-found" } | { status: "found"; reference: string }> {
+  requireDesk(actor);
+  if (typeof input !== "string" || input.length > 32)
+    return { status: "invalid" };
+  const reference = input.trim().toUpperCase();
+  // Current references have 12 hex characters; retain the legacy demo format.
+  if (!/^MB-(?:[0-9A-F]{12}|\d{4})$/.test(reference))
+    return { status: "invalid" };
+  const { rows } = await db().query<{ reference: string }>(
+    `SELECT a.reference
+      FROM reception_scope r
+      JOIN appointments a ON a.workspace_id=r.workspace_id AND a.reference=$3
+      JOIN schedule_slots s ON (s.workspace_id,s.id)=(a.workspace_id,a.slot_id)
+      JOIN doctors d ON (d.workspace_id,d.id,d.clinic_id)=(s.workspace_id,s.doctor_id,r.clinic_id)
+      WHERE r.workspace_id=$1 AND r.account_id=$2`,
+    [actor.workspace, actor.account, reference],
+  );
+  return rows[0]
+    ? { status: "found", reference: rows[0].reference }
+    : { status: "not-found" };
+}
+
 export async function deskAction(
   actor: Actor,
   ref: string,
