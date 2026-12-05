@@ -27,8 +27,11 @@ export async function appointmentOperation(
     if (!active.rowCount)
       throw new BookingError("This account no longer has access.");
     if (actor.role === "receptionist") {
+      // The active-account row above is already locked. Lock the assignment
+      // itself so a branch change cannot race a visit mutation. The joined
+      // reception_scope view stays read-only for restricted clinic logins.
       const assigned = await client.query(
-        "SELECT clinic_id FROM reception_scope WHERE workspace_id=$1 AND account_id=$2 FOR SHARE",
+        "SELECT clinic_id FROM reception_assignments WHERE workspace_id=$1 AND account_id=$2 FOR SHARE",
         [actor.workspace, actor.account],
       );
       if (!assigned.rowCount)
