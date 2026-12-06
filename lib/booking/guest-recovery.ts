@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { transaction, db } from "./service-database";
 import { tokenDigest } from "./identity";
 import { allowIdentityRequest, identityMailMode, sendIdentityMessage } from "./identity-mail";
+import { matchesPilotInbox, resendPilotInbox } from "./email.mjs";
 import { registrationEmail } from "./patient-registration";
 import type { appointmentStatusLabels } from "./types";
 
@@ -10,10 +11,24 @@ export const guestRecoveryPath = "/access/guest-booking";
 export const guestViewSeconds = 15 * 60;
 const validToken = /^[a-f0-9]{64}$/;
 
-export function guestRecoveryMail(host: string | null) {
+type GuestRecoveryMail = NonNullable<ReturnType<typeof identityMailMode>> & {
+  pilotInbox?: string;
+};
+
+export function guestRecoveryMail(host: string | null): GuestRecoveryMail | null {
+  if (process.env.MEDBOOK_GUEST_RECOVERY !== "1") return null;
+  if (process.env.VERCEL === "1" && process.env.VERCEL_ENV !== "production") {
+    const canonical = process.env.VERCEL_URL;
+    const pilotInbox = resendPilotInbox(process.env);
+    if (process.env.VERCEL_ENV !== "preview" ||
+        process.env.MEDBOOK_EMAIL_MODE !== "resend-test" ||
+        !canonical || canonical !== host ||
+        !/^medbook-pilot-staging-[a-z0-9-]+\.vercel\.app$/.test(canonical) ||
+        !pilotInbox) return null;
+    return { mode: "resend", origin: "https://" + canonical, pilotInbox };
+  }
   const mail = identityMailMode(host);
-  return process.env.MEDBOOK_GUEST_RECOVERY === "1" &&
-    mail && new URL(mail.origin).host === host ? mail : null;
+  return mail && new URL(mail.origin).host === host ? mail : null;
 }
 
 // Contact was recorded when a fresh isolated guest identity was created.
@@ -70,6 +85,7 @@ export async function sendGuestRecovery(
   mail: NonNullable<ReturnType<typeof guestRecoveryMail>>,
 ) {
   if (mail.mode === "preview" && !email.trim().toLowerCase().endsWith("@example.test")) return;
+  if (mail.pilotInbox && !matchesPilotInbox(email, mail.pilotInbox)) return;
   const issued = await issueGuestRecovery(email, reference);
   if (!issued) return;
   const url = new URL(guestRecoveryPath + "/open", mail.origin);

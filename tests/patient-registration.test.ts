@@ -9,7 +9,7 @@ import {
   signInAccount,
   tokenDigest,
 } from "../lib/booking/identity";
-import { issueGuestRecovery, openGuestBooking, guestBookingFor, closeGuestBooking, sendGuestRecovery } from "../lib/booking/guest-recovery";
+import { guestRecoveryMail, issueGuestRecovery, openGuestBooking, guestBookingFor, closeGuestBooking, sendGuestRecovery } from "../lib/booking/guest-recovery";
 import { mkdtemp, readFile, rm, readdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -384,4 +384,40 @@ test("guest recovery after logout verifies the original mailbox and is read-only
   const fresh = (await issueGuestRecovery(address, own.ref))!;
   await db().query("UPDATE patient_preferences SET guest_contact_email=$3 WHERE (workspace_id,account_id)=($1,$2)", [own.actor.workspace, own.actor.account, email()]);
   assert.equal(await openGuestBooking(fresh.code), null);
+});
+
+test("Vercel preview guest recovery is limited to the canonical staging deployment and configured pilot inbox", () => {
+  const hostname = "medbook-pilot-staging-fictional-project.vercel.app";
+  const env = {
+    MEDBOOK_GUEST_RECOVERY: "1",
+    VERCEL: "1",
+    VERCEL_ENV: "preview",
+    VERCEL_URL: hostname,
+    MEDBOOK_EMAIL_MODE: "resend-test",
+    MEDBOOK_EMAIL_FROM: "onboarding@resend.dev",
+    MEDBOOK_TEST_INBOX: "fictional-pilot@example.test",
+    RESEND_API_KEY: "fixture-never-sent",
+  };
+  const old = Object.fromEntries(Object.keys(env).map((key) => [key, process.env[key]]));
+  try {
+    Object.assign(process.env, env);
+    const mail = guestRecoveryMail(hostname);
+    assert.deepEqual(mail, {
+      mode: "resend",
+      origin: "https://" + hostname,
+      pilotInbox: env.MEDBOOK_TEST_INBOX,
+    });
+    assert.equal(guestRecoveryMail("medbookzw.vercel.app"), null);
+    assert.equal(guestRecoveryMail("other-preview.vercel.app"), null);
+    process.env.MEDBOOK_TEST_INBOX = "";
+    assert.equal(guestRecoveryMail(hostname), null);
+    process.env.MEDBOOK_TEST_INBOX = env.MEDBOOK_TEST_INBOX;
+    process.env.MEDBOOK_EMAIL_MODE = "resend";
+    assert.equal(guestRecoveryMail(hostname), null);
+  } finally {
+    for (const [key, value] of Object.entries(old)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  }
 });
