@@ -388,12 +388,14 @@ export function AppointmentRecord({
 export function PatientVisits({
   visits,
   focus,
+  showGuestRecoveryHint = false,
   demo,
   asOf,
   wallets,
 }: {
   visits: Visit[];
   focus?: string;
+  showGuestRecoveryHint?: boolean;
   demo: boolean;
   asOf: string;
   wallets: WalletAvailability;
@@ -427,6 +429,9 @@ export function PatientVisits({
         >
           Booking reference <b>{selected.reference}</b>.{" "}
           {paymentSummary(selected)}
+          {showGuestRecoveryHint && (
+            <p>If you booked as a guest, save your reference to find this booking later.</p>
+          )}
         </Notice>
       )}
       {!visits.length && (

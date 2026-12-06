@@ -4,10 +4,15 @@ import { after, test } from "node:test";
 import { closePool, db } from "../lib/booking/database";
 import {
   activateAccount,
+  endSession,
   resetAccountPassword,
   signInAccount,
   tokenDigest,
 } from "../lib/booking/identity";
+import { issueGuestRecovery, openGuestBooking, guestBookingFor, closeGuestBooking, sendGuestRecovery } from "../lib/booking/guest-recovery";
+import { mkdtemp, readFile, rm, readdir } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { issueIdentityLink } from "../lib/booking/identity-mail";
 import {
   endOtherSessions,
@@ -309,4 +314,74 @@ test("one verified login books independently in two workspaces and credential re
   );
   assert.equal(await actorFor(back.token), null);
   assert.equal(await actorFor(again.token), null);
+});
+
+test("guest recovery after logout verifies the original mailbox and is read-only and single-booking", async () => {
+  const [first, second] = await Promise.all([
+    registrationClinic("Guest Recovery First", "Dr. Recovery One"),
+    registrationClinic("Guest Recovery Second", "Dr. Recovery Two"),
+  ]);
+  const address = email();
+  async function booking(clinic: typeof first, contact: string) {
+    const session = (await beginGuestBooking({
+      next: clinic.path,
+      name: "Guest Recovery Fixture",
+      email: contact,
+      phone: "0771234567",
+    }, "review"))!;
+    const actor = (await actorFor(session.token))!;
+    const slots = await slotsFor(actor, "clinician");
+    const ref = await book(actor, slots[0].id, "selected-doctor");
+    return { session, actor, slots, ref };
+  }
+  const own = await booking(first, address);
+  const other = await booking(second, email());
+  const secondRef = await book(own.actor, own.slots[1].id, "selected-doctor");
+  await endSession(own.session.token);
+  assert.equal(await actorFor(own.session.token), null);
+  assert.equal(await issueGuestRecovery(address, other.ref), null);
+  assert.equal(await issueGuestRecovery(email(), own.ref), null);
+  assert.equal(await guestBookingFor(), null);
+
+  // Same restricted-service mail path as the form, with no real email.
+  const mailbox = await mkdtemp(join(tmpdir(), "medbook-guest-test-"));
+  const oldDir = process.env.MEDBOOK_ACCOUNT_PREVIEW_DIR;
+  process.env.MEDBOOK_ACCOUNT_PREVIEW_DIR = mailbox;
+  let code: string;
+  try {
+    await sendGuestRecovery(address, own.ref, { mode: "preview", origin: "http://localhost:3476" });
+    const files = await readdir(mailbox);
+    assert.equal(files.length, 1);
+    const message = JSON.parse(await readFile(join(mailbox, files[0]), "utf8"));
+    assert.equal(message.to, address);
+    const url = new URL(message.link);
+    assert.equal(url.pathname, "/access/guest-booking/open");
+    assert.equal(url.search, "");
+    code = new URLSearchParams(url.hash.slice(1)).get("code")!;
+  } finally {
+    if (oldDir === undefined) delete process.env.MEDBOOK_ACCOUNT_PREVIEW_DIR;
+    else process.env.MEDBOOK_ACCOUNT_PREVIEW_DIR = oldDir;
+    await rm(mailbox, { recursive: true, force: true });
+  }
+  assert.equal(await guestBookingFor(code), null, "email token is not a view session");
+  const claims = await Promise.all([openGuestBooking(code), openGuestBooking(code)]);
+  assert.equal(claims.filter(Boolean).length, 1);
+  const token = claims.find(Boolean)!;
+  const view = (await guestBookingFor(token))!;
+  assert.equal(view.reference, own.ref);
+  assert.equal(view.clinic, first.clinic);
+  assert.deepEqual(Object.keys(view).sort(), ["clinic", "reference", "starts_at", "status"]);
+  assert.notEqual(view.reference, secondRef);
+  assert.equal(await actorFor(token), null, "grant cannot become a patient session");
+  assert.equal(await issueIdentityLink("reset", address), null);
+  assert.equal(await openGuestBooking(code), null);
+  await closeGuestBooking(token);
+  assert.equal(await guestBookingFor(token), null);
+
+  const expired = (await issueGuestRecovery(address, own.ref))!;
+  await db().query("UPDATE guest_booking_access SET expires_at=clock_timestamp() WHERE digest=$1", [tokenDigest(expired.code)]);
+  assert.equal(await openGuestBooking(expired.code), null);
+  const fresh = (await issueGuestRecovery(address, own.ref))!;
+  await db().query("UPDATE patient_preferences SET guest_contact_email=$3 WHERE (workspace_id,account_id)=($1,$2)", [own.actor.workspace, own.actor.account, email()]);
+  assert.equal(await openGuestBooking(fresh.code), null);
 });

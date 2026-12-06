@@ -76,6 +76,7 @@ export default async function AccessPage({
         </Link>
         <NativePostButton pendingLabel="Signing in…">Sign in</NativePostButton>
       </NativePostForm>
+      <p className="access-help">Booked without an account? <Link href="/access/guest-booking">Find my guest booking</Link>.</p>
       <p className="access-help">
         New patient? <Link href="/find-care">Find a doctor</Link> and book as
         a guest, or choose to create an account while booking.
