@@ -26,7 +26,7 @@ credentials, or screenshots of private visits.
 
 - [ ] Protect the production branch and require the **Booking checks / verify**
   job against the release commit. Verify the check is required in repository
-  settings; the workflow's existence alone does not enforce this. Use an
+  settings; the workflow's existence alone does not enforce this. Run **Release preflight** on main for the full reviewed SHA. It checks the latest matching main push and its exact attempt and critical tests; pending, failed or old evidence blocks preflight. Use an
   explicitly authorized production promotion of that same commit. Do not let a
   successful preview or an automatic Git deployment substitute for the gate.
 - [ ] Review the production dependency audit and document fixes or reviewed
@@ -106,3 +106,16 @@ See also the [detailed release gates](design/release-qa.md).
 ## Pilot data-handling gate
 
 Apply migration 028 before deploying this version. Keep the public booking switch off until explicitly authorized. Under **Credential submissions**, the designated practice owner submits the [pilot sign-off](pilot-clinic-signoff.md); an independent, practice-scoped reviewer must verify and approve it under the platform **Verification queue**. Only the approved offering is eligible for new public bookings. Decline or revoke approvals that no longer match the agreed notice, storage plan or operating terms. This does not create a backup schedule, upload exports or certify legal compliance.
+
+## Independent booking worker monitor
+
+The existing queue and daily recovery job still process notifications; the independent monitor **observes and alerts**. It does not send or retry patient notifications. The private authenticated health route reports only counts and oldest ready age. It ignores future jobs, normal retry delay, obsolete notices and already resolved work. The check flags overdue ready work or holds after 10 minutes and current terminal notice failures seen in the last 30 minutes. A provider's “accepted” receipt remains distinct from “delivered.” This does not implement automatic provider receipt tracking.
+
+The GitHub Actions workflow is off unless an authorized operator sets the repository variable `MEDBOOK_WORKER_MONITOR_ENABLED=1`. After a protected-staging rehearsal and production go-ahead:
+
+1. Set `MEDBOOK_WORKER_MONITOR_ENABLED=1` and a new, random, separate `MEDBOOK_WORKER_MONITOR_SECRET` on the production app. Do not reuse `CRON_SECRET` or a staff credential.
+2. In GitHub set secrets `MEDBOOK_WORKER_MONITOR_SECRET` (same read-only bearer), `MEDBOOK_MONITOR_ALERT_TO`, `MEDBOOK_MONITOR_ALERT_FROM`, and `MEDBOOK_MONITOR_RESEND_KEY` (a dedicated sending-only key approved for operator alerts). Do not copy shared email account administrative permissions. Coordinate the on-call and backup owners and use their approved alert destination.
+3. Enable the workflow and verify normal operation and delivery to the named operator. It is scheduled at 15-minute intervals, but GitHub schedules can be delayed or disabled after inactivity; do not promise a hard response time. Enable operator notifications for workflow failures as a fallback if the alert sender also fails. Confirm staffing and test the timing before relying on it.
+4. On an alert, check private worker logs, work age and reception's manual fallback. Pause new booking if the incident persists and reconcile only approved records. Restore or retry using the incident plan rather than blindly resending notifications. The alert carries no patient or appointment information, and repeat alerts use a 30-minute idempotency key.
+
+To disable polling, unset the GitHub variable first, then turn off the app monitor route and revoke the separate secrets when no longer needed. The ordinary worker and daily recovery are unaffected.

@@ -1,0 +1,29 @@
+name: Booking worker monitor
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: medbook-worker-monitor
+  cancel-in-progress: false
+jobs:
+  monitor:
+    if: github.ref == 'refs/heads/main' && vars.MEDBOOK_WORKER_MONITOR_ENABLED == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/booking-worker-monitor.mjs
+        env:
+          MEDBOOK_MONITOR_ORIGIN: https://medbookzw.vercel.app
+          MEDBOOK_WORKER_MONITOR_SECRET: ${{ secrets.MEDBOOK_WORKER_MONITOR_SECRET }}
+          MEDBOOK_MONITOR_ALERT_TO: ${{ secrets.MEDBOOK_MONITOR_ALERT_TO }}
+          MEDBOOK_MONITOR_ALERT_FROM: ${{ secrets.MEDBOOK_MONITOR_ALERT_FROM }}
+          MEDBOOK_MONITOR_RESEND_KEY: ${{ secrets.MEDBOOK_MONITOR_RESEND_KEY }}

@@ -16,9 +16,11 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm test
+      - name: Booking lifecycle, guest recovery and clinic isolation
+        run: npm test
       - run: npm run lint
       - run: npm run build
       - run: node --test tests/public-home.test.mjs
-      - run: npm run test:discovery
+      - name: Published and patient routes
+        run: npm run test:discovery
       - run: npm run typecheck
