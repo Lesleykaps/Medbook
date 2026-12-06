@@ -4,6 +4,8 @@ import { pathToFileURL } from "node:url";
 import { runMobileDeliveries } from "./mobile-delivery.mjs";
 import { matchesPilotInbox, resendPilotInbox } from "../lib/booking/email.mjs";
 
+import { receiptKey, receiptTag } from "../lib/booking/delivery-signature.mjs";
+
 const dateFormat = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Africa/Harare",
   dateStyle: "full",
@@ -50,10 +52,12 @@ async function emailOutcome(notice, env, fetcher) {
     headers["Content-Type"] = "application/json";
     headers["Idempotency-Key"] = "medbook/" + notice.id;
     const title = subjects[notice.kind];
+    const key = receiptKey(env);
     options.method = "POST";
     options.body = JSON.stringify({
       from: env.MEDBOOK_EMAIL_FROM,
       to: [inbox ?? notice.notification_email],
+      ...(key ? {tags: [{ name: "medbook_notice", value: receiptTag(key, notice.id) }]} : {}),
       subject: (testing ? "MedBook pilot test · " : "MedBook · ") + title,
       text: [
         ...(testing ? ["This is a MedBook test booking.", ""] : []),
@@ -90,11 +94,12 @@ async function processNotice(pool, env, fetcher, workspace) {
     `WITH next AS (
        SELECT id FROM appointment_notifications WHERE status IN ('scheduled','sending','accepted')
          AND due_at<=now() AND next_attempt_at<=now() AND ($1::uuid IS NULL OR workspace_id=$1)
+         AND (NOT $2::boolean OR status<>'accepted' OR channel<>'email')
        ORDER BY due_at,id LIMIT 1 FOR UPDATE SKIP LOCKED
      ) UPDATE appointment_notifications n SET status=CASE WHEN provider_id IS NULL THEN 'sending' ELSE 'accepted' END,
          first_attempt_at=COALESCE(first_attempt_at,now()),attempts=attempts+1,next_attempt_at=now()+interval '1 minute'
        FROM next WHERE n.id=next.id RETURNING n.id,n.workspace_id,n.reference`,
-    [workspace],
+    [workspace, Boolean(receiptKey(env))],
   );
   const job = claim.rows[0];
   if (!job) return false;
@@ -143,8 +148,9 @@ async function processNotice(pool, env, fetcher, workspace) {
       await client.query(
         `UPDATE appointment_notifications SET status=$2,provider_id=COALESCE(provider_id,$3),
            updated_at=CASE WHEN status IS DISTINCT FROM $2 THEN clock_timestamp() ELSE updated_at END,
-           next_attempt_at=now()+make_interval(secs=>least(1800,30*attempts)) WHERE id=$1`,
-        [notice.id, outcome.status, outcome.providerId ?? null],
+           next_attempt_at=now()+CASE WHEN $4::boolean AND $2='accepted' THEN interval '23 hours'
+             ELSE make_interval(secs=>least(1800,30*attempts)) END WHERE id=$1`,
+        [notice.id, outcome.status, outcome.providerId ?? null, Boolean(receiptKey(env))],
       );
     }
     await client.query("COMMIT");

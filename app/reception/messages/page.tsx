@@ -8,15 +8,15 @@ import { noticeKindLabels, visitTime } from "@/lib/booking/types";
 export const metadata = { title: "Message follow-up | MedBook Pro" };
 export default async function Messages() {
   const actor = await requireReception("/reception/messages");
-  const rows = await deskMessages(actor);
+  const rows = await deskMessages(actor, true);
   return (
     <div className="desk-page">
       <header className="desk-heading">
         <div>
-          <h1>Message follow-up</h1>
+          <h1>Booking emails</h1>
           <p>
-            Check delivery issues before contacting a patient through the
-            clinic’s approved channel.
+            See delivery updates and follow up through the clinic’s approved channel.
+            Delivered means the recipient’s mail server accepted the email, not that the patient read it.
           </p>
         </div>
       </header>
@@ -30,19 +30,23 @@ export default async function Messages() {
                   tone={
                     r.handled
                       ? "neutral"
-                      : r.status === "failed"
+                      : r.status === "delivered"
+                        ? "success"
+                        : r.status === "failed"
                         ? "warning"
                         : "info"
                   }
                 >
-                  {r.handled
+                  {r.status === "delivered"
+                    ? "Delivered"
+                    : r.handled
                     ? "Followed up"
                     : r.escalated
                       ? "With clinic admin"
                       : r.status === "failed"
-                        ? "Needs follow-up"
+                        ? "Delivery failed"
                         : r.status === "accepted"
-                          ? "Checking delivery"
+                          ? "Accepted · awaiting receipt"
                           : "Retry in progress"}
                 </StatusChip>
               </div>
@@ -57,6 +61,7 @@ export default async function Messages() {
                 Email · {visitTime(r.due)} · {r.attempts}{" "}
                 {r.attempts === 1 ? "attempt" : "attempts"}
               </p>
+              {r.status === "failed" && (r.handled || r.escalated) && <p>Delivery failed</p>}
               {r.status === "failed" && !r.handled && !r.escalated && (
                 <NoticeControls id={r.id} retryable={r.retryable} />
               )}
@@ -68,7 +73,7 @@ export default async function Messages() {
           <Inbox aria-hidden="true" />
           <h2>No messages need attention</h2>
           <p>
-            Retried and failed appointment emails for your clinic appear here.
+            Recent delivery confirmations and emails that need follow-up appear here.
           </p>
         </div>
       )}

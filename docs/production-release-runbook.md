@@ -109,7 +109,7 @@ Apply migration 028 before deploying this version. Keep the public booking switc
 
 ## Independent booking worker monitor
 
-The existing queue and daily recovery job still process notifications; the independent monitor **observes and alerts**. It does not send or retry patient notifications. The private authenticated health route reports only counts and oldest ready age. It ignores future jobs, normal retry delay, obsolete notices and already resolved work. The check flags overdue ready work or holds after 10 minutes and current terminal notice failures seen in the last 30 minutes. A provider's “accepted” receipt remains distinct from “delivered.” This does not implement automatic provider receipt tracking.
+The existing queue and daily recovery job still process notifications; the independent monitor **observes and alerts**. It does not send or retry patient notifications. The private authenticated health route reports only counts and oldest ready age. It ignores future jobs, normal retry delay, obsolete notices and already resolved work. The check flags overdue ready work or holds after 10 minutes and current terminal notice failures seen in the last 30 minutes. A provider's “accepted” receipt remains distinct from “delivered.” With receipt tracking enabled, an accepted email that lacks a final receipt becomes actionable for monitoring after 23 hours plus the ready-age threshold; this is not counted as a provider failure.
 
 The GitHub Actions workflow is off unless an authorized operator sets the repository variable `MEDBOOK_WORKER_MONITOR_ENABLED=1`. After a protected-staging rehearsal and production go-ahead:
 
@@ -119,3 +119,29 @@ The GitHub Actions workflow is off unless an authorized operator sets the reposi
 4. On an alert, check private worker logs, work age and reception's manual fallback. Pause new booking if the incident persists and reconcile only approved records. Restore or retry using the incident plan rather than blindly resending notifications. The alert carries no patient or appointment information, and repeat alerts use a 30-minute idempotency key.
 
 To disable polling, unset the GitHub variable first, then turn off the app monitor route and revoke the separate secrets when no longer needed. The ordinary worker and daily recovery are unaffected.
+
+## Booking email delivery receipts
+
+Apply additive migration 029 before enabling the receipt endpoint. It records
+only the last verified receipt timestamp on a notice, not webhook payloads,
+addresses, subjects or diagnostic text. Reception → **Booking emails** shows
+recent delivery outcomes for its own current bookings. An accepted email is not
+delivered; confirmed delivery means the recipient's mail server accepted it,
+not that the patient read it. Failed provider receipts retain the existing
+follow-up and escalation path and cannot be resent through the retry button.
+
+Keep the sender sending-only. Configure a **MedBook-only** Resend webhook for
+`email.delivered`, `email.bounced`, `email.failed`, `email.suppressed` and
+`email.complained`, and set its separate `MEDBOOK_RESEND_WEBHOOK_SECRET`.
+Do not attach a shared account-wide webhook or reuse a secret between
+environments. If the provider cannot isolate the MedBook events without a paid
+change or extra access, leave the integration off. The route accepts only signed
+events for tagged MedBook notices and matching provider IDs; do not relax
+deployment protection for the site to reach the webhook. Use an approved scoped
+ingress if required. The switch affects new tagged sends, not historical notices.
+Drain accepted/in-flight sends before a rollout or key rotation: older messages
+lack the new proof, and a changed tag would change an idempotent retry's payload.
+Rehearse a delivered and failed email with fictional appointments through a
+separate staging sender and approved test recipient before turning live receipts
+on. Verify reception visibility, unrelated-event rejection and the operator alert
+separately. No outbound permissions change is required by this code.

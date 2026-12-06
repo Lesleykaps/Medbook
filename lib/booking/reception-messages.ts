@@ -5,7 +5,7 @@ export type DeskNotice = {
   id: string;
   reference: string;
   kind: VisitNotice["kind"];
-  status: "failed" | "scheduled" | "sending" | "accepted";
+  status: "failed" | "scheduled" | "sending" | "accepted" | "delivered";
   attempts: number;
   due: string;
   retryable: boolean;
@@ -17,15 +17,18 @@ const noticeScope = `FROM appointment_notifications n JOIN appointments a ON (a.
  JOIN reception_scope r ON (r.workspace_id,r.clinic_id)=(d.workspace_id,d.clinic_id) LEFT JOIN notification_followups f ON f.notice_id=n.id LEFT JOIN notification_escalations e ON e.notice_id=n.id
  WHERE r.workspace_id=$1 AND r.account_id=$2 AND n.channel='email' AND n.revision=a.revision
  AND medbook_current_notice(n.kind,a.status,s.starts_at,a.request_deadline)
- AND (n.status='failed' OR (n.status IN ('scheduled','sending','accepted') AND n.attempts>0))`;
-export async function deskMessages(actor: Actor): Promise<DeskNotice[]> {
+`;
+export async function deskMessages(actor: Actor, includeDelivered = false): Promise<DeskNotice[]> {
   if (actor.role !== "receptionist")
     throw new BookingError("Reception access required.");
   const { rows } = await db().query(
     `SELECT n.id,n.reference,n.kind,n.status,n.attempts,n.due_at,
   (n.status='failed' AND n.provider_id IS NULL AND n.attempts<10 AND n.first_attempt_at>now()-interval '23 hours') retryable,
-  f.notice_id IS NOT NULL handled,e.notice_id IS NOT NULL escalated ${noticeScope} ORDER BY (f.notice_id IS NULL) DESC,(n.status='failed') DESC,n.updated_at DESC LIMIT 150`,
-    [actor.workspace, actor.account],
+  f.notice_id IS NOT NULL handled,e.notice_id IS NOT NULL escalated ${noticeScope}
+    AND (n.status='failed' OR (n.status IN ('scheduled','sending','accepted') AND n.attempts>0)
+      OR ($3::boolean AND n.status='delivered' AND n.updated_at > now()-interval '7 days'))
+    ORDER BY CASE WHEN n.status='failed' AND f.notice_id IS NULL THEN 0 WHEN n.status='delivered' THEN 2 ELSE 1 END,n.updated_at DESC LIMIT 150`,
+    [actor.workspace, actor.account, includeDelivered],
   );
   return rows.map((v) => ({ ...v, due: v.due_at.toISOString() }));
 }
