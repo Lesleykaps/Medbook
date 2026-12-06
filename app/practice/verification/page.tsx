@@ -52,6 +52,7 @@ export default async function PracticeVerification({
         title="Credential submissions"
         description="Submit a facility licence or practitioner registration for directory review. Each has its own decision and expiry date."
       />
+      {actor.role === "admin" && <Link className="gov-row-link" href="/practice/pilot">Pilot booking and data-handling sign-off</Link>}
       {followups.length > 0 && (
         <section className="gov-panel">
           <h2>Appointments needing follow-up</h2>

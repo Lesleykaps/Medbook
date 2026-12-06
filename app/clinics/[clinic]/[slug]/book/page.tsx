@@ -54,7 +54,7 @@ export default async function PublicBooking({
     encodeURIComponent(slug) +
     "/book" +
     directoryQuery(fields, page, from);
-  if (!publicBookingEnabled(mode))
+  if (!publicBookingEnabled(mode) || !target.pilotOpen)
     return (
       <PatientFrame actor={actor} section="Clinics">
         <div className="market-wrap market-message">

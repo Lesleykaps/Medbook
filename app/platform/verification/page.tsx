@@ -48,6 +48,7 @@ export default async function Queue({
         title="Verification queue"
         description="Review professional registrations and facility licences submitted by your assigned practices."
       />
+      <Link className="gov-row-link" href="/platform/pilot">Review pilot booking and data-handling sign-offs</Link>
       <form className="gov-filter">
         <label>
           Find a case

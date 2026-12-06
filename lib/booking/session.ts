@@ -41,6 +41,7 @@ export function patientDestination(value: string | null) {
 const practiceFilters: Record<string, readonly string[]> = {
   "/access/security": [],
   "/practice/onboarding": [],
+  "/practice/pilot": [],
   "/practice/onboarding/preview": [],
   "/practice/billing": ["page"],
   "/finance/subscriptions": ["page"],

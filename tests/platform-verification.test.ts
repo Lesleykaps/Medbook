@@ -1,3 +1,8 @@
+import { activateAccount } from "../lib/booking/identity";
+import { withClinicSession } from "../lib/booking/clinic-database";
+import { beginGuestBooking } from "../lib/booking/patient-registration";
+import { actorFor } from "../lib/booking/store";
+import { decidePilot, practicePilot, reviewerPilots, submitPilot } from "../lib/platform/pilot-approval";
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import { createServer } from "node:net";
@@ -88,7 +93,7 @@ async function setup() {
     ...m,
     email: m.id + "." + ws + "@example.test",
   }));
-  await transaction((c) =>
+  const invites = await transaction((c) =>
     provisionClinic(c, {
       ...roster,
       workspace: ws,
@@ -100,7 +105,7 @@ async function setup() {
     doctor = user("clinician", "doctor"),
     patient = user("patient", "patient");
   const operator = await reviewer(ws);
-  return { ws, owner, doctor, patient, operator };
+  return { ws, owner, doctor, patient, operator, invites, members };
 }
 const evidence = (ref = "FICTIONAL-TEST-102") => ({
   name: "registry.txt",
@@ -710,5 +715,66 @@ test("the local clam daemon adapter sends the bounded extract and only a complet
     await new Promise<void>((resolve, reject) =>
       server.close((err) => (err ? reject(err) : resolve())),
     );
+  }
+});
+
+test("pilot needs owner sign-off and an independent assigned reviewer; rule changes or revocation stop new public bookings", async () => {
+  const f = await setup();
+  const foreignWorkspace = await setup();
+  const owner = (await activateAccount(f.invites.find(x=>x.role==="admin")!.code,"Fictional owner's password 34"))!;
+  const clinician = (await activateAccount(f.invites.find(x=>x.role==="doctor")!.code,"Fictional clinician's password 77"))!;
+  const facility = await saveVerification(f.owner, item("facility"));
+  const provider = await saveVerification(f.doctor, item("provider"));
+  await decide(f.operator,facility.id,facility.version);
+  await decide(f.operator,provider.id,provider.version);
+  const listing = (await verificationDetail(f.operator, provider.id)).item;
+  await db().query("UPDATE clinic_publications SET review_fixture=false WHERE workspace_id=$1",[f.ws]);
+  const dir = await practicePilot(owner.token);
+  assert.equal(dir.offers.length,1);
+  const offer=dir.offers[0];
+  const proposal = { scope:[offer.clinic_id,offer.doctor_id,offer.visit_type_id], agreement:"QA-AGREEMENT-V1", notice:"NOTICE-V1", backupRegion:"Fictional jurisdiction", backupDays:14, confirmed:true };
+  assert.ok(listing.clinic_slug && listing.provider_slug);
+  const next="/clinics/"+listing.clinic_slug+"/"+listing.provider_slug+"/book";
+  const target=()=>publishedBookingTarget("published",listing.clinic_slug!,listing.provider_slug!);
+  const originalSwitch=process.env.MEDBOOK_PUBLIC_BOOKING;
+  process.env.MEDBOOK_PUBLIC_BOOKING="1";
+  try {
+    const start = () => beginGuestBooking({next,name:"Fictional Guest",email:"guest-"+randomUUID()+"@example.test",phone:""},"published");
+    assert.equal((await target())?.pilotOpen,false);
+    assert.equal(await start(),null);
+    await assert.rejects(submitPilot(clinician.token,proposal),/designated practice owner/);
+    await assert.rejects(submitPilot(owner.token,{...proposal,confirmed:false}),/Choose an offering/);
+    const id = await submitPilot(owner.token,proposal);
+    assert.ok(id);
+    await assert.rejects(submitPilot(owner.token,proposal),/current submission/);
+    assert.equal((await target())?.pilotOpen,false);
+    assert.equal(await start(),null);
+    assert.ok(!(await reviewerPilots(foreignWorkspace.operator)).some(x=>x.id===id));
+    await assert.rejects(decidePilot(foreignWorkspace.operator,id,"approved"),/not available/);
+    const same = await reviewer(f.ws,"verification",f.members.find(x=>x.role==="admin")!.email);
+    await assert.rejects(decidePilot(same,id,"approved"),/different reviewer/);
+
+    await decidePilot(f.operator,id,"approved");
+    assert.equal((await target())?.pilotOpen,true);
+    const signed = await start();
+    assert.ok(signed);
+    const actor=(await actorFor(signed.token))!;
+    const slots=await withClinicSession(signed.token,()=>slotsFor(actor,"clinician"));
+    assert.ok(slots.length>=2);
+    await db().query("UPDATE clinics SET request_hours=request_hours-1 WHERE workspace_id=$1",[f.ws]);
+    assert.equal((await target())?.pilotOpen,false);
+    await assert.rejects(withClinicSession(signed.token,()=>book(actor,slots[0].id,"pilot-clinician")),/booking isn’t open/);
+    await db().query("UPDATE clinics SET request_hours=request_hours+1 WHERE workspace_id=$1",[f.ws]);
+    assert.ok(await withClinicSession(signed.token,()=>book(actor,slots[0].id,"pilot-clinician")));
+    await decidePilot(f.operator,id,"revoked");
+    assert.equal((await target())?.pilotOpen,false);
+    assert.equal(await start(),null);
+    await assert.rejects(withClinicSession(signed.token,()=>book(actor,slots[1].id,"pilot-clinician")),/booking isn’t open/);
+    assert.equal((await withClinicSession(signed.token,()=>visitsFor(actor))).length,1);
+    const audit=await db().query("SELECT action FROM platform_audit_events WHERE target=$1 ORDER BY occurred_at",[id]);
+    assert.deepEqual(audit.rows.map(r=>r.action),["pilot.approved","pilot.revoked"]);
+  } finally {
+    if(originalSwitch===undefined) delete process.env.MEDBOOK_PUBLIC_BOOKING;
+    else process.env.MEDBOOK_PUBLIC_BOOKING=originalSwitch;
   }
 });

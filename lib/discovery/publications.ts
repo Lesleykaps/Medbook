@@ -87,6 +87,7 @@ export async function resolvePublicBooking(
   clinicKey: string,
   slug: string,
   connection?: Pick<PoolClient, "query">,
+  includeClosed = false,
 ) {
   if (mode === "off") return null;
   const { rows } = await (connection ?? db()).query<{
@@ -97,13 +98,16 @@ export async function resolvePublicBooking(
     private_slug: string;
     clinic: string;
     doctor: string;
+    pilot_open: boolean;
   }>(
-    `SELECT p.workspace_id,d.clinic_id,p.doctor_id,p.visit_type_id,p.private_slug,p.clinic,p.display->>'doctor' AS doctor
+    `SELECT p.workspace_id,d.clinic_id,p.doctor_id,p.visit_type_id,p.private_slug,p.clinic,p.display->>'doctor' AS doctor,
+       (p.review_fixture OR medbook_pilot_open(p.workspace_id,d.clinic_id,p.doctor_id,p.visit_type_id)) AS pilot_open
      FROM published_directory_offerings p JOIN doctors d ON (d.workspace_id,d.id)=(p.workspace_id,p.doctor_id)
      WHERE p.review_fixture=$1 AND p.clinic_key=$2 AND p.slug=$3`,
     [mode === "review", clinicKey, slug],
   );
-  return rows[0] ?? null;
+  const row = rows[0];
+  return row && (includeClosed || row.pilot_open) ? row : null;
 }
 
 export async function publishedBookingTarget(
@@ -112,11 +116,12 @@ export async function publishedBookingTarget(
   slug: string,
   workspace?: string,
 ) {
-  const target = await resolvePublicBooking(mode, clinicKey, slug);
+  const target = await resolvePublicBooking(mode, clinicKey, slug, undefined, true);
   return (
     target && {
       clinic: target.clinic,
       doctor: target.doctor,
+      pilotOpen: target.pilot_open,
       private_slug:
         target.workspace_id === workspace ? target.private_slug : null,
     }

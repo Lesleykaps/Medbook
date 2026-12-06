@@ -21,3 +21,11 @@
 - [ ] Select one clinic, one branch and one service for the rollout. Keep live wallet payment and outbound WhatsApp off. Keep public booking off until the authorized go/no-go.
 
 See the [production release runbook](production-release-runbook.md) for the technical sequence.
+
+## Record the sign-off in MedBook
+
+1. Rehearse with fictional data on a separate database. Apply migration 028 before deploying the release candidate. No migration or release is authorized by this document.
+2. The designated clinic owner signs in and opens **Credential submissions → Pilot booking and data-handling sign-off**. Select one verified branch, practitioner and service. Record the signed agreement reference, patient notice version, approved backup jurisdiction and retention, then confirm the agreement. Keep supporting documents in approved private storage. Never enter patient information, credentials, encryption keys or attachments into the form.
+3. A different MedBook operator with verification rights for that practice opens **Verification queue → Review pilot booking and data-handling sign-offs**. Verify the actual signed agreement and its scope before approving, declining or revoking. The approval action uses fresh MFA. The private history records actor, time and decision; it is not a substitute for obtaining consent or reviewing the written agreement.
+4. Keep the public booking switch off until the authorized go/no-go. A published offering also needs a current, matching sign-off; without one, new online bookings are blocked. Changes to displayed terms or credential revisions can require a new submission. Treat changes to the agreed notice or operational policy as a reason to close the old approval and submit a new one; the form does not implement record retention or configure backups automatically.
+5. If approval is withdrawn, the reviewer revokes it. New public bookings stop; previously booked visits and private staff follow-up are not cancelled. Handle affected patients through the agreed process.

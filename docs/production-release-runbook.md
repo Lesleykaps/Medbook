@@ -102,3 +102,7 @@ credentials, or screenshots of private visits.
   only after the clinic and release owners record a new go decision.
 
 See also the [detailed release gates](design/release-qa.md).
+
+## Pilot data-handling gate
+
+Apply migration 028 before deploying this version. Keep the public booking switch off until explicitly authorized. Under **Credential submissions**, the designated practice owner submits the [pilot sign-off](pilot-clinic-signoff.md); an independent, practice-scoped reviewer must verify and approve it under the platform **Verification queue**. Only the approved offering is eligible for new public bookings. Decline or revoke approvals that no longer match the agreed notice, storage plan or operating terms. This does not create a backup schedule, upload exports or certify legal compliance.

@@ -364,6 +364,7 @@ export async function reserveVisit(
     expectedFeeCents,
     expectedBookingPolicy,
     bookedOnline = false,
+    enforcePilot = false,
     expectedPolicy,
     expectedService,
   }: {
@@ -378,6 +379,7 @@ export async function reserveVisit(
     expectedFeeCents?: number;
     expectedPolicy?: string;
     bookedOnline?: boolean;
+    enforcePilot?: boolean;
     expectedBookingPolicy?: string;
     expectedService?: { name: string; minutes: number };
   },
@@ -387,7 +389,7 @@ export async function reserveVisit(
     [workspace, slot],
   );
   const { rows } = await client.query(
-    `SELECT v.name,v.minutes,v.fee_cents,v.currency,s.starts_at,COALESCE(k.booking_mode,'instant') booking_mode,c.request_hours FROM schedule_slots s JOIN doctors d ON (d.workspace_id,d.id)=(s.workspace_id,s.doctor_id) JOIN visit_types v
+    `SELECT v.name,v.minutes,v.fee_cents,v.currency,s.starts_at,d.clinic_id,d.id AS doctor_id,v.id AS service_id,COALESCE(k.booking_mode,'instant') booking_mode,c.request_hours FROM schedule_slots s JOIN doctors d ON (d.workspace_id,d.id)=(s.workspace_id,s.doctor_id) JOIN visit_types v
   ON (v.workspace_id,v.id)=(s.workspace_id,s.visit_type_id)
   JOIN doctor_profiles p ON (p.workspace_id,p.visit_type_id)=(s.workspace_id,s.visit_type_id)
   JOIN clinics c ON (c.workspace_id,c.id)=(d.workspace_id,d.clinic_id)
@@ -401,6 +403,14 @@ export async function reserveVisit(
     throw new SlotUnavailable(
       "This time is unavailable or already booked. Please choose another.",
     );
+  if (enforcePilot) {
+    const { rows: [current] } = await client.query<{ allowed: boolean }>(
+      "SELECT medbook_pilot_patient_can_book($1,$2,$3,$4,$5,$6) AS allowed",
+      [workspace, patient, rows[0].clinic_id, rows[0].doctor_id, rows[0].service_id, !process.env.VERCEL],
+    );
+    if (!current.allowed)
+      throw new BookingError("Online booking isn’t open yet. Contact the clinic for appointments.");
+  }
   if (
     expectedService &&
     (expectedService.name !== rows[0].name ||
@@ -571,6 +581,7 @@ export async function book(
         expectedService,
         expectedBookingPolicy,
         bookedOnline: true,
+        enforcePilot: !actor.demo,
       });
     },
   );

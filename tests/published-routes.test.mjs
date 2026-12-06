@@ -122,7 +122,8 @@ test("new guest requests stop publishing withdrawn listings across every discove
     assert.ok(!json[1].includes(ws) && !json[1].includes("@example.test"));
   }
   assert.equal(gate.status, 200);
-  assert.match(gate.html, /<h1[^>]*>Book an appointment with /i);
+  assert.match(gate.html, /<h1[^>]*>Online booking isn(?:’|'|&#x27;|&#8217;|&rsquo;)t open yet<\/h1>/i);
+  assert.doesNotMatch(gate.html, /Continue to appointment times/i);
   assert.equal(gate.headers.get("set-cookie"), null);
   assert.ok(!gate.html.includes(ws), "booking entry does not expose the workspace ID");
   await db().query(
