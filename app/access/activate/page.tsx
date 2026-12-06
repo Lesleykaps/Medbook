@@ -1,7 +1,8 @@
+import { NativePostButton, NativePostForm } from "@/components/ui/native-post-form";
 import Link from "next/link";
 import { InviteField } from "@/components/booking/invite-field";
 import { WorkspaceGate } from "@/components/booking/workspace-gate";
-import { Button, Notice, TextField } from "@/components/ui/foundations";
+import { Notice, TextField } from "@/components/ui/foundations";
 import {
   patientDestination,
   practiceDestination,
@@ -31,7 +32,7 @@ export default async function ActivatePage({
         workspace for a practitioner, receptionist or practice manager. Open the
         emailed link or enter the code you received.
       </p>
-      <form action="/access/session" method="post" className="access-form">
+      <NativePostForm action="/access/session" className="access-form">
         <input type="hidden" name="mode" value="activate" />
         <input type="hidden" name="next" value={destination} />
         <InviteField />
@@ -54,8 +55,8 @@ export default async function ActivatePage({
                 : "This invitation is invalid, expired or already used. Request a new one from your clinic."}
           </Notice>
         )}
-        <Button type="submit">Activate and sign in</Button>
-      </form>
+        <NativePostButton pendingLabel="Activating account…">Activate and sign in</NativePostButton>
+      </NativePostForm>
       <div className="access-actions">
         <Link
           className="ui-link"

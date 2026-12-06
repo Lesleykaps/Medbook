@@ -11,7 +11,8 @@ import { DeskControls } from "@/components/booking/reception-controls";
 import { requireReception } from "@/lib/booking/session";
 import {moveTimes} from "@/lib/booking/move-times";
 import { deskVisits } from "@/lib/booking/reception";
-import { sourceLabels } from "@/lib/booking/reception-types";
+import { appointmentSourceLabels } from "@/lib/booking/reception-types";
+import { BookingReference } from "../../booking-reference";
 import {
   declineReasons,
   money,
@@ -52,8 +53,8 @@ export default async function Details({
       </Link>
       <header className="desk-heading">
         <div>
-          <p className="desk-context">{v.reference}</p>
           <h1>{v.patient}</h1>
+          <BookingReference reference={v.reference} />
         </div>
         <VisitStatus value={v.status} />
       </header>
@@ -91,7 +92,7 @@ export default async function Details({
               ["Method", paymentMethodLabels[v.payment_method]],
               [
                 "Booking source",
-                v.source ? sourceLabels[v.source] : "Source not recorded",
+                v.source ? appointmentSourceLabels[v.source] : "Source not recorded",
               ],
               ...(v.clerk ? [["Entered by", v.clerk]] : []),
               ...(v.entered_at

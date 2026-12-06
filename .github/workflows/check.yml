@@ -1,8 +1,14 @@
 name: Booking checks
 on: [push, pull_request]
+permissions:
+  contents: read
+concurrency:
+  group: booking-checks-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -10,8 +16,11 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm test
+      - name: Booking lifecycle, guest recovery and clinic isolation
+        run: npm test
       - run: npm run lint
       - run: npm run build
       - run: node --test tests/public-home.test.mjs
+      - name: Published and patient routes
+        run: npm run test:discovery
       - run: npm run typecheck

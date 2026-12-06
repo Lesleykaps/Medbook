@@ -5,6 +5,8 @@ import {
   governanceAction,
   reportIssue,
   submitCredential,
+  submitPilotApproval,
+  reviewPilotApproval,
   type Feedback,
 } from "@/app/platform/actions";
 export function GovForm({
@@ -25,7 +27,11 @@ export function GovForm({
       ? submitCredential
       : kind === "report"
         ? reportIssue
-        : governanceAction;
+        : kind === "pilot-submit"
+          ? submitPilotApproval
+          : kind === "pilot-review"
+            ? reviewPilotApproval
+            : governanceAction;
   const [state, action, pending] = useActionState<Feedback, FormData>(save, {});
   return (
     <form className="gov-form" action={action} aria-busy={pending || undefined}>

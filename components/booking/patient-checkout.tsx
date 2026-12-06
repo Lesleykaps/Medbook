@@ -1,5 +1,7 @@
 "use client";
 
+import { PendingIndicator } from "@/components/ui/foundations";
+
 import { ArrowRight, ChevronLeft, ChevronRight, Clock3 } from "lucide-react";
 import Link from "next/link";
 import { unstable_rethrow, useRouter } from "next/navigation";
@@ -39,6 +41,7 @@ const datesPerPage = 5;
 const calendarFormat = (options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Harare", ...options });
 const shortWeekday = calendarFormat({ weekday: "short" });
+const spokenDate = calendarFormat({ weekday: "long", day: "numeric", month: "long", year: "numeric" });
 const dayOfMonth = calendarFormat({ day: "numeric" });
 const shortMonth = calendarFormat({ month: "short" });
 const calendarRange = calendarFormat({
@@ -321,7 +324,7 @@ function BookingFields({
                             value={key}
                             checked={day.label === key}
                             onChange={() => chooseDay(key)}
-                            aria-label={key}
+                            aria-label={spokenDate.format(date)}
                           />
                           <span>
                             <small>
@@ -563,6 +566,7 @@ function BookingFields({
               className="dd-button dd-primary"
               type="submit"
               disabled={(!uncertain && (!selection || changedTerms)) || pending}
+              aria-busy={pending || undefined}
             >
               {pending
                 ? requested
@@ -581,7 +585,11 @@ function BookingFields({
                       : method === "clinic"
                         ? "Confirm appointment"
                         : "Book with test payment"}
-              <ArrowRight size={17} aria-hidden="true" />
+              {pending ? (
+                <PendingIndicator />
+              ) : (
+                <ArrowRight size={17} aria-hidden="true" />
+              )}
             </button>
           </section>
         )}

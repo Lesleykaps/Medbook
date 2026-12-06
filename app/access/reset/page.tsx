@@ -1,7 +1,8 @@
+import { NativePostButton, NativePostForm } from "@/components/ui/native-post-form";
 import Link from "next/link";
 import { WorkspaceGate } from "@/components/booking/workspace-gate";
 import { InviteField } from "@/components/booking/invite-field";
-import { TextField, Button, Notice } from "@/components/ui/foundations";
+import { TextField, Notice } from "@/components/ui/foundations";
 import { patientDestination } from "@/lib/booking/session";
 export const metadata = {
   title: "Reset your password | MedBook",
@@ -19,7 +20,7 @@ export default async function Reset({
     <WorkspaceGate>
       <h1>Set a new password</h1>
       <p>Use the single-use link or code sent to your account email.</p>
-      <form className="access-form" action="/access/session" method="post">
+      <NativePostForm className="access-form" action="/access/session">
         <input type="hidden" name="mode" value="reset" />
         <input type="hidden" name="next" value={next} />
         <InviteField purpose="reset" />
@@ -40,8 +41,8 @@ export default async function Reset({
               : "This recovery link expired or has already been used."}
           </Notice>
         )}
-        <Button type="submit">Reset password</Button>
-      </form>
+        <NativePostButton pendingLabel="Resetting password…">Reset password</NativePostButton>
+      </NativePostForm>
       <Link
         className="ui-link"
         href={"/access/recover?next=" + encodeURIComponent(next)}

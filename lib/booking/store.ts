@@ -10,7 +10,6 @@ import { originalChangePolicy, policyKey, type ChangePolicy } from "./change-pol
 import { tokenDigest as digest } from "./identity";
 import { db, transaction, withClinicSession } from "./clinic-database";
 import { db as serviceDb, transaction as serviceTransaction } from "./service-database";
-import { db as identityDb } from "./database";
 import { nextOpeningJoin } from "./next-opening";
 import { settleSimulatedPayments } from "../payments/simulator";
 import { demoPortraits } from "./demo-portraits";
@@ -129,7 +128,7 @@ export async function visitsFor(
   const { rows } = await db().query(
     `SELECT a.reference,s.doctor_id AS offering_id,a.status,pat.name AS patient,COALESCE(g.doctor_name,doc.name) doctor,COALESCE(g.clinic_name,clinic.name) clinic,
       COALESCE(g.service_name,v.name) visit,COALESCE(g.minutes,v.minutes) minutes,p.amount_cents,p.currency,
-      ab.source AS booking_source, CASE WHEN $2 IN ('doctor','admin') THEN clerk.name END AS entered_by,
+      COALESCE(ab.source,CASE WHEN a.booked_online THEN 'online' END) AS booking_source, CASE WHEN $2 IN ('doctor','admin') THEN clerk.name END AS entered_by,
       (a.status IN ('confirmed','awaiting_payment','pending_review','checked_in') AND s.starts_at>=statement_timestamp() AND NOT medbook_credential_eligible(a.workspace_id,offering.clinic_id,s.doctor_id)) AS credential_followup,
       COALESCE(g.city,clinic.city) AS city,CASE WHEN g.reference IS NULL THEN policy.move_notice_minutes ELSE g.move_notice_minutes END AS move_notice_minutes,COALESCE(g.cancel_notice_minutes,0) AS cancel_notice_minutes,g.reference IS NOT NULL AS terms_recorded,
       CASE WHEN $2 IN ('doctor','admin') THEN pref.phone END AS contact_phone,CASE WHEN $2 IN ('doctor','admin') THEN pref.language END AS contact_language,
@@ -364,6 +363,8 @@ export async function reserveVisit(
     emailMode,
     expectedFeeCents,
     expectedBookingPolicy,
+    bookedOnline = false,
+    enforcePilot = false,
     expectedPolicy,
     expectedService,
   }: {
@@ -377,6 +378,8 @@ export async function reserveVisit(
     emailMode: EmailMode | null;
     expectedFeeCents?: number;
     expectedPolicy?: string;
+    bookedOnline?: boolean;
+    enforcePilot?: boolean;
     expectedBookingPolicy?: string;
     expectedService?: { name: string; minutes: number };
   },
@@ -386,7 +389,7 @@ export async function reserveVisit(
     [workspace, slot],
   );
   const { rows } = await client.query(
-    `SELECT v.name,v.minutes,v.fee_cents,v.currency,s.starts_at,COALESCE(k.booking_mode,'instant') booking_mode,c.request_hours FROM schedule_slots s JOIN doctors d ON (d.workspace_id,d.id)=(s.workspace_id,s.doctor_id) JOIN visit_types v
+    `SELECT v.name,v.minutes,v.fee_cents,v.currency,s.starts_at,d.clinic_id,d.id AS doctor_id,v.id AS service_id,COALESCE(k.booking_mode,'instant') booking_mode,c.request_hours FROM schedule_slots s JOIN doctors d ON (d.workspace_id,d.id)=(s.workspace_id,s.doctor_id) JOIN visit_types v
   ON (v.workspace_id,v.id)=(s.workspace_id,s.visit_type_id)
   JOIN doctor_profiles p ON (p.workspace_id,p.visit_type_id)=(s.workspace_id,s.visit_type_id)
   JOIN clinics c ON (c.workspace_id,c.id)=(d.workspace_id,d.clinic_id)
@@ -400,6 +403,14 @@ export async function reserveVisit(
     throw new SlotUnavailable(
       "This time is unavailable or already booked. Please choose another.",
     );
+  if (enforcePilot) {
+    const { rows: [current] } = await client.query<{ allowed: boolean }>(
+      "SELECT medbook_pilot_patient_can_book($1,$2,$3,$4,$5,$6) AS allowed",
+      [workspace, patient, rows[0].clinic_id, rows[0].doctor_id, rows[0].service_id, !process.env.VERCEL],
+    );
+    if (!current.allowed)
+      throw new BookingError("Online booking isn’t open yet. Contact the clinic for appointments.");
+  }
   if (
     expectedService &&
     (expectedService.name !== rows[0].name ||
@@ -425,10 +436,10 @@ export async function reserveVisit(
     "MB-" + randomUUID().replaceAll("-", "").slice(0, 12).toUpperCase();
   await client.query("SELECT medbook_expire_holds($1)", [workspace]);
   const added = await client.query(
-    `INSERT INTO appointments(workspace_id,reference,slot_id,patient_id,status,hold_until,notification_email,email_mode,request_deadline,request_window_hours)
+    `INSERT INTO appointments(workspace_id,reference,slot_id,patient_id,status,hold_until,notification_email,email_mode,request_deadline,request_window_hours,booked_online)
   SELECT $1,$2,$3,$4,CASE WHEN $9 THEN 'pending_review' WHEN $5 THEN 'awaiting_payment' ELSE 'confirmed' END,
     CASE WHEN $9 THEN deadline WHEN $5 THEN least(clock_timestamp()+interval '10 minutes',$6::timestamptz) END,$7,$8,
-    CASE WHEN $9 THEN deadline END,CASE WHEN $9 THEN $10::integer END
+    CASE WHEN $9 THEN deadline END,CASE WHEN $9 THEN $10::integer END,$11
   FROM (SELECT least(statement_timestamp()+make_interval(hours=>$10::integer),$6::timestamptz) AS deadline) terms
   WHERE $6::timestamptz > clock_timestamp()
   ON CONFLICT DO NOTHING`,
@@ -443,6 +454,7 @@ export async function reserveVisit(
       emailMode,
       requested,
       rows[0].request_hours,
+      bookedOnline,
     ],
   );
   if (!added.rowCount)
@@ -526,6 +538,14 @@ export async function book(
         : []),
     ],
     async (client) => {
+      if (!actor.demo && process.env.MEDBOOK_PUBLIC_BOOKING !== "1") {
+        const { rows: [membership] } = await serviceDb().query<{ review_fixture: boolean }>(
+          "SELECT review_fixture FROM patient_clinic_memberships WHERE workspace_id=$1 AND account_id=$2",
+          [actor.workspace, actor.account],
+        );
+        if (membership && (!membership.review_fixture || process.env.VERCEL))
+          throw new BookingError("Online booking isn’t open yet. Contact the clinic for appointments.");
+      }
       if (
         !actor.demo &&
         process.env.MEDBOOK_PATIENT_VERIFICATION === "required"
@@ -535,13 +555,13 @@ export async function book(
            WHERE p.workspace_id=$1 AND p.account_id=$2 AND p.email_verified_at IS NOT NULL FOR SHARE OF a`,
           [actor.workspace, actor.account],
         );
-        const guest = await identityDb().query(
-          `SELECT l.password_hash FROM patient_login_scope s
+        const guest = await serviceDb().query(
+          `SELECT l.password_hash IS NULL AND l.email LIKE '%@guest.medbook.invalid' AS isolated_guest FROM patient_login_scope s
            JOIN pilot_logins l ON (l.workspace_id,l.account_id)=(s.login_workspace,s.login_account)
            WHERE s.workspace_id=$1 AND s.account_id=$2 LIMIT 1`,
           [actor.workspace, actor.account],
         );
-        if (!verified.rowCount && guest.rows[0]?.password_hash !== null)
+        if (!verified.rowCount && !guest.rows[0]?.isolated_guest)
           throw new BookingError("Verify your clinic email before booking.");
         if (address && verified.rows[0] && address.toLowerCase() !== verified.rows[0].email)
           throw new BookingError(
@@ -560,6 +580,8 @@ export async function book(
         expectedPolicy,
         expectedService,
         expectedBookingPolicy,
+        bookedOnline: true,
+        enforcePilot: !actor.demo,
       });
     },
   );

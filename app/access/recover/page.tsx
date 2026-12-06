@@ -1,7 +1,8 @@
+import { NativePostButton, NativePostForm } from "@/components/ui/native-post-form";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { WorkspaceGate } from "@/components/booking/workspace-gate";
-import { TextField, Button, Notice } from "@/components/ui/foundations";
+import { TextField, Notice } from "@/components/ui/foundations";
 import { patientDestination } from "@/lib/booking/session";
 import { identityMailMode } from "@/lib/booking/identity-mail";
 export const metadata = {
@@ -29,9 +30,8 @@ export default async function Recover({
               clinic to reissue your invitation.
             </Notice>
           ) : (
-            <form
+            <NativePostForm
               action="/access/session"
-              method="post"
               className="access-form"
             >
               <input type="hidden" name="mode" value="recover" />
@@ -44,8 +44,8 @@ export default async function Recover({
                 required
                 autoComplete="email"
               />
-              <Button type="submit">Send recovery link</Button>
-            </form>
+              <NativePostButton pendingLabel="Sending recovery link…">Send recovery link</NativePostButton>
+            </NativePostForm>
           )}
         </>
       ) : (

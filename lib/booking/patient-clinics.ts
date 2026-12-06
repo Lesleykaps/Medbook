@@ -5,6 +5,7 @@ import { newSession, tokenDigest } from "./identity";
 import type { Actor } from "./types";
 import {
   publicBookingChoice,
+  publicBookingEnabled,
   resolvePublicBooking,
   type PublicationMode,
 } from "../discovery/publications";
@@ -21,7 +22,7 @@ export async function patientClinics(actor: Actor) {
 type ClinicSelection =
   { booking: string; mode: PublicationMode } | { workspace: string };
 
-// A booking link can enroll a verified patient or a passwordless guest. The
+// Only a verified patient can enroll in another clinic. The
 // appointment switcher may only select an account that already belongs to the
 // current login.
 export async function selectPatientClinic(
@@ -29,6 +30,7 @@ export async function selectPatientClinic(
   selection: ClinicSelection,
 ) {
   if (!token || !/^[a-f0-9]{64}$/.test(token)) return null;
+  if ("booking" in selection && !publicBookingEnabled(selection.mode)) return null;
   if (
     "workspace" in selection &&
     !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(selection.workspace)
@@ -49,7 +51,7 @@ export async function selectPatientClinic(
        JOIN accounts a ON (a.workspace_id,a.id)=(l.workspace_id,l.account_id)
        JOIN workspaces w ON w.id=s.workspace_id AND NOT w.demo
        WHERE s.token_hash=$1 AND s.expires_at>clock_timestamp()
-       AND (l.email_verified_at IS NOT NULL OR l.password_hash IS NULL)
+       AND l.email_verified_at IS NOT NULL
        FOR UPDATE OF l`,
       [hash],
     );

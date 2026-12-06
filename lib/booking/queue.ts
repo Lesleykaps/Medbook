@@ -9,7 +9,7 @@ export async function signalBookingWorker() {
   try {
     await send(topic, {});
   } catch {
-    // The booking and its notifications are committed. The daily sweep repairs a missed signal.
+    // The booking and its notifications are committed. The daily sweep repairs a missed signal; independent monitoring detects overdue work.
     console.error("Booking worker wake-up deferred to recovery.");
   }
 }

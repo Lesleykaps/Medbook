@@ -26,7 +26,7 @@ test("a visitor can open the homepage and must sign in for clinic routes", async
   const html = await home.text();
   assert.match(html, /id="care-home-title"/);
   assert.match(html, /<img\b[^>]*src="\/clinic-editorial\.webp"/);
-  assert.match(html, /href="\/access"[^>]*>Sign in<\/a>/);
+  assert.match(html, /href="\/access"[^>]*>My account<\/a>/);
   const photo = await fetch(origin + "/clinic-editorial.webp");
   assert.equal(photo.status, 200);
   assert.match(photo.headers.get("content-type"), /^image\/webp/);
@@ -35,7 +35,7 @@ test("a visitor can open the homepage and must sign in for clinic routes", async
   const pro=await fetch(origin+"/for-providers");
   assert.equal(pro.status,200);assert.match(await pro.text(),/Less administration/);
   const signup=await fetch(origin+"/for-providers/signup");
-  assert.equal(signup.status,200);assert.match(await signup.text(),/Practice signup is paused/);
+  assert.equal(signup.status,200);assert.match(await signup.text(),/Bring your practice to MedBook/);
   assert.match(html, /href="\/for-providers"/);
   assert.match(html, /Public clinic listings are being prepared/);
   for (const path of ["/find-care?speciality=dentistry", "/specialties", "/clinics"]) {

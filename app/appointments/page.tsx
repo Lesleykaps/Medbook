@@ -1,3 +1,5 @@
+import { headers } from "next/headers";
+import { guestRecoveryMail } from "@/lib/booking/guest-recovery";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { waitlistEnabled } from "@/lib/booking/waitlist";
@@ -82,6 +84,7 @@ export default async function Page({
         <PatientVisits
           visits={visits}
           focus={params.ref}
+          showGuestRecoveryHint={Boolean(params.ref && guestRecoveryMail((await headers()).get("host")))}
           demo={actor.demo}
           asOf={new Date().toISOString()}
           wallets={walletAvailabilityFor(actor)}

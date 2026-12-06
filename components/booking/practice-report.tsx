@@ -25,7 +25,8 @@ export async function PracticeReport({
     (counts.get("completed") ?? 0) + (counts.get("checked_in") ?? 0);
   const decided = attended + (counts.get("no_show") ?? 0);
   const sourceLabels: Record<string, string> = {
-    patient: "Patient booking",
+    online: "Online via MedBook",
+    unknown: "Source not recorded",
     phone: "Phone",
     walk_in: "Walk-in",
     whatsapp: "Clinic-assisted WhatsApp",

@@ -1,9 +1,10 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
-import { sessionActor } from "@/lib/booking/session";
+import { cookies, headers } from "next/headers";
+import { cookieName, sessionActor } from "@/lib/booking/session";
 import { BookingError } from "@/lib/booking/operations";
 import { operatorSameOrigin, requireOperator } from "@/lib/platform/auth";
+import { decidePilot, submitPilot } from "@/lib/platform/pilot-approval";
 import { PlatformAccessError } from "@/lib/platform/identity";
 import {
   caseRef,
@@ -251,4 +252,37 @@ export async function governanceAction(
   } catch (e) {
     return errorResult(e);
   }
+}
+
+export async function submitPilotApproval(_old: Feedback, f: FormData): Promise<Feedback> {
+  if (!operatorSameOrigin({ headers: await headers() }))
+    return { error: "Reopen the form on MedBook to continue." };
+  try {
+    if (text(f, "scope").length > 650) throw new BookingError("Choose a current offering.");
+    let scope;
+    try { scope = JSON.parse(text(f, "scope")); }
+    catch { throw new BookingError("Choose a current offering."); }
+    const event = await submitPilot((await cookies()).get(cookieName)?.value, {
+      scope, agreement: text(f,"agreement"), notice: text(f,"notice"),
+      backupRegion: text(f,"backupRegion"), backupDays: Number(text(f,"backupDays")),
+      confirmed: f.get("confirm") === "on",
+    });
+    touch(["/practice/pilot","/platform/pilot"]);
+    return { message: "Submitted. Public booking was not enabled.", event };
+  } catch (e) { return errorResult(e); }
+}
+
+export async function reviewPilotApproval(_old: Feedback, f: FormData): Promise<Feedback> {
+  if (!operatorSameOrigin({ headers: await headers() }))
+    return { error: "Reopen the form on MedBook to continue." };
+  const op = await requireOperator("/platform/pilot", "verification", true);
+  try {
+    confirm(f);
+    const decision = text(f,"decision");
+    if (decision !== "approved" && decision !== "declined" && decision !== "revoked")
+      throw new BookingError("Choose a valid decision.");
+    await decidePilot(op,text(f,"id"),decision);
+    touch(["/practice/pilot","/platform/pilot"]);
+    return { message: decision === "approved" ? "Sign-off recorded. The separate public booking switch is unchanged." : "Sign-off closed. New public bookings are not authorized by this record." };
+  } catch (e) { return errorResult(e); }
 }

@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { createHmac, randomBytes, randomUUID } from "node:crypto";
 import { after, test } from "node:test";
-import { closePool, db, transaction } from "../lib/booking/database";
+import { closePool, db, poolFor, transaction } from "../lib/booking/database";
 import { provisionClinic } from "../lib/booking/provision";
 import {
   assistedBooking,
   deskAction,
   deskVisits,
+  findDeskBookingReference,
   findReceptionPatients,
   receptionServices,
   receptionTimes,
@@ -83,6 +84,14 @@ test("a receptionist enters one durable booking with a recorded source, safely m
     (await deskVisits(clerk, { reference: ref }))[0].source,
     "phone",
   );
+  assert.deepEqual(await findDeskBookingReference(clerk, `  ${ref.toLowerCase()}  `), {
+    status: "found",
+    reference: ref,
+  });
+  assert.deepEqual(await findDeskBookingReference(clerk, ref.slice(0, -1)), {
+    status: "invalid",
+  });
+  await assert.rejects(findDeskBookingReference(patient, ref), /Reception access/);
   const audit = await db().query(
     "SELECT entered_by,email_allowed,consent_version FROM assisted_bookings WHERE workspace_id=$1 AND reference=$2",
     [workspace, ref],
@@ -205,6 +214,7 @@ test("a different facility in the same workspace and a revoked desk assignment l
     (error: unknown) => (error as { code?: string }).code === "42501",
   );
   assert.equal((await deskVisits(clerk, { reference: ref })).length, 0);
+  assert.deepEqual(await findDeskBookingReference(clerk, ref), { status: "not-found" });
   assert.deepEqual(await findReceptionPatients(clerk, "patient"), []);
   assert.deepEqual(await receptionServices(clerk), []);
   await assert.rejects(assistedBooking(clerk, input), /outside/);
@@ -235,6 +245,7 @@ test("a different facility in the same workspace and a revoked desk assignment l
   await db().query("DELETE FROM reception_assignments WHERE workspace_id=$1", [
     workspace,
   ]);
+  assert.deepEqual(await findDeskBookingReference(clerk, ref), { status: "not-found" });
   await assert.rejects(assistedBooking(clerk, input), /access is unavailable/);
 });
 test("walk-in contacts are atomic, detect likely duplicates, and respect the clinic’s authorized intake channels", async () => {
@@ -464,4 +475,84 @@ test("two reminder windows suppress old jobs, failed delivery reaches the right 
     delete process.env.RESEND_API_KEY;
     delete process.env.MEDBOOK_EMAIL_FROM;
   }
+});
+
+test("signed Resend receipts reach only the right reception desk and never resend accepted mail", async (t) => {
+  const { workspace, clerk, input, admin } = await setup();
+  const secret = randomBytes(32);
+  const inbox = "patient" + workspace + "@example.test";
+  const env = {
+    MEDBOOK_EMAIL_MODE: "resend-test",
+    MEDBOOK_EMAIL_FROM: "MedBook Test <onboarding@resend.dev>",
+    MEDBOOK_TEST_INBOX: inbox,
+    RESEND_API_KEY: "sending-only-fixture",
+    MEDBOOK_RESEND_WEBHOOK_SECRET: "whsec_" + secret.toString("base64"),
+  };
+  for (const [key, value] of Object.entries(env)) {
+    const before = process.env[key];
+    process.env[key] = value;
+    t.after(() => { if (before === undefined) delete process.env[key]; else process.env[key] = before; });
+  }
+  await db().query("UPDATE pilot_logins SET email_verified_at=now() WHERE workspace_id=$1 AND account_id='patient'", [workspace]);
+  const ref = await assistedBooking(clerk, { ...input, email: true });
+  const worker = poolFor(process.env.MEDBOOK_WORKER_DATABASE_URL);
+  const provider = randomUUID();
+  let tag = "";
+  let calls = 0;
+  const fetcher: typeof fetch = async (_url, options) => {
+    calls++;
+    assert.equal(options?.method, "POST");
+    const sent = JSON.parse(String(options?.body));
+    assert.deepEqual(sent.to, [inbox]);
+    tag = sent.tags[0].value;
+    assert.equal(sent.tags[0].name, "medbook_notice");
+    assert.match(tag, /^[a-f0-9-]{36}_[a-f0-9]{64}$/);
+    return Response.json({ id: provider });
+  };
+  await runBookingJobs(worker, { workspace, env: { ...process.env, ...env }, fetcher });
+  assert.equal(calls, 1);
+  const [pending] = await deskMessages(clerk, true);
+  assert.equal(pending.status, "accepted");
+  assert.equal(pending.reference, ref);
+  await db().query("UPDATE appointment_notifications SET next_attempt_at=now() WHERE id=$1", [pending.id]);
+  await runBookingJobs(worker, { workspace, env: { ...process.env, ...env }, fetcher });
+  assert.equal(calls, 1);
+  const { POST } = await import("../app/api/email/resend/route");
+  const start = Date.now() - 60_000;
+  async function receipt(type: string, offset = 0, options: {id?: string; to?: string; tag?: string; bad?: boolean; stale?: boolean} = {}) {
+    const raw = JSON.stringify({ type, created_at: new Date(start + offset).toISOString(),
+      data: { email_id: options.id ?? provider, to: [options.to ?? inbox],
+        tags: {medbook_notice: options.tag ?? tag}, subject: "Not stored" } });
+    const msg = "msg_" + randomUUID();
+    const stamp = String(Math.floor(Date.now() / 1000) - (options.stale ? 301 : 0));
+    const hmac = createHmac("sha256", secret).update(msg + "." + stamp + "." + raw).digest("base64");
+    return POST(new Request("https://example.test/api/email/resend", { method: "POST",
+      body: options.bad ? raw + " " : raw,
+      headers: {"svix-id":msg, "svix-timestamp":stamp, "svix-signature":"v1," + hmac} }));
+  }
+  assert.equal((await receipt("email.delivered", 0, { bad:true })).status, 401);
+  assert.equal((await receipt("email.delivered", 0, { stale:true })).status, 401);
+  assert.equal((await receipt("email.delivered", 0, { tag:"other-project" })).status, 200);
+  assert.equal((await receipt("email.delivered", 0, { to:"wrong@example.test" })).status, 200);
+  assert.equal((await receipt("email.delivered", 0, { id:randomUUID() })).status, 200);
+  assert.equal((await receipt("email.delivery_delayed", 1000)).status, 200);
+  assert.equal((await deskMessages(clerk, true))[0].status, "accepted");
+  assert.equal((await receipt("email.delivered", 2000)).status, 200);
+  const [delivered] = await deskMessages(clerk, true);
+  assert.equal(delivered.status, "delivered");
+  assert.deepEqual(await deskMessages(clerk), []);
+  const other = await setup();
+  assert.deepEqual(await deskMessages(other.clerk, true), []);
+  assert.equal((await receipt("email.bounced", 1000)).status, 200);
+  assert.equal((await deskMessages(clerk, true))[0].status, "delivered");
+  assert.equal((await receipt("email.bounced", 3000)).status, 200);
+  const [failure] = await deskMessages(clerk, true);
+  assert.equal(failure.status, "failed");
+  assert.equal(failure.retryable, false);
+  const timestamp = async () => (await db().query("SELECT updated_at FROM appointment_notifications WHERE id=$1", [pending.id])).rows[0].updated_at;
+  const firstFailure = await timestamp();
+  assert.equal((await receipt("email.bounced", 3000)).status, 200);
+  assert.deepEqual(await timestamp(), firstFailure);
+  await followUpNotice(clerk, failure.id, "escalate");
+  assert.equal((await clinicEscalations(admin))[0].id, failure.id);
 });

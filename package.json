@@ -51,7 +51,7 @@
   },
   "overrides": {
     "@vercel/queue": {
-      "minimatch": "11.0.1"
+      "minimatch": "11.0.10"
     },
     "@vercel/oidc": {
       "@vercel/cli-config": "0.3.6"

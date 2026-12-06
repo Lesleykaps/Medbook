@@ -143,7 +143,7 @@ export async function deliverIdentityLink(
 
 export async function sendIdentityMessage(
   mail: NonNullable<ReturnType<typeof identityMailMode>>,
-  purpose: Purpose | "provider-signup" | "patient-signup",
+  purpose: Purpose | "provider-signup" | "patient-signup" | "guest-booking-recovery",
   issued: { email: string; code: string },
   url: URL,
   subject: string,

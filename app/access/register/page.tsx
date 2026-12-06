@@ -2,11 +2,13 @@ import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { WorkspaceGate } from "@/components/booking/workspace-gate";
 import { PatientRegistrationForm } from "@/components/booking/patient-registration-form";
+import { guestRecoveryMail } from "@/lib/booking/guest-recovery";
 import { sessionActor } from "@/lib/booking/session";
 import { patientSignupMail } from "@/lib/booking/patient-registration";
 import { directoryMode } from "@/lib/discovery/context";
 import {
   publicBookingChoice,
+  publicBookingEnabled,
   publishedBookingTarget,
 } from "@/lib/discovery/publications";
 
@@ -20,10 +22,12 @@ export default async function Register({
   searchParams: Promise<{ next?: string }>;
 }) {
   const choice = publicBookingChoice((await searchParams).next);
-  const mail = patientSignupMail((await headers()).get("host"));
-  if (!choice || !mail) notFound();
+  const host = (await headers()).get("host");
+  const mail = patientSignupMail(host);
+  const mode = await directoryMode();
+  if (!choice || !mail || !publicBookingEnabled(mode)) notFound();
   const booking = await publishedBookingTarget(
-    await directoryMode(),
+    mode,
     choice.clinic,
     choice.slug,
   );
@@ -33,9 +37,12 @@ export default async function Register({
     <WorkspaceGate>
       <h1>Continue as a guest</h1>
       <p>
-        Verify your email to book with {booking.doctor} at {booking.clinic}. You
-        can continue without creating a password.
+        Book with {booking.doctor} at {booking.clinic} without creating an account.
+        If you choose to create an account, we’ll ask you to verify your email.
       </p>
+      {guestRecoveryMail(host) && (
+        <p>To find a guest booking after signing out, enter an email you can access and save the booking reference shown after you book.</p>
+      )}
       <PatientRegistrationForm
         next={choice.path}
         preview={mail.mode === "preview"}

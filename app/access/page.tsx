@@ -1,6 +1,7 @@
+import { NativePostButton, NativePostForm } from "@/components/ui/native-post-form";
 import Link from "next/link";
 import { WorkspaceGate } from "@/components/booking/workspace-gate";
-import { Button, Notice, TextField } from "@/components/ui/foundations";
+import { Notice, TextField } from "@/components/ui/foundations";
 import {
   patientDestination,
   practiceDestination,
@@ -41,7 +42,7 @@ export default async function AccessPage({
           Your password was updated. Sign in with the new password.
         </Notice>
       )}
-      <form action="/access/session" method="post" className="access-form">
+      <NativePostForm action="/access/session" className="access-form">
         <input type="hidden" name="mode" value="login" />
         <input type="hidden" name="next" value={destination} />
         <TextField
@@ -73,8 +74,9 @@ export default async function AccessPage({
         >
           Forgot your password?
         </Link>
-        <Button type="submit">Sign in</Button>
-      </form>
+        <NativePostButton pendingLabel="Signing in…">Sign in</NativePostButton>
+      </NativePostForm>
+      <p className="access-help">Booked without an account? <Link href="/access/guest-booking">Find my guest booking</Link>.</p>
       <p className="access-help">
         New patient? <Link href="/find-care">Find a doctor</Link> and book as
         a guest, or choose to create an account while booking.

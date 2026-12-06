@@ -21,7 +21,7 @@ import {
   selectPatientClinic,
   patientClinics,
 } from "../lib/booking/patient-clinics";
-import { actorFor, book, slotsFor, visitsFor } from "../lib/booking/store";
+import { actorFor, book, cancel, slotsFor, visitsFor } from "../lib/booking/store";
 import { dailyExport } from "../lib/practice/diary";
 import { practiceBookingLinks } from "../lib/practice/booking-links";
 import { invoiceDocument } from "../lib/billing/read";
@@ -453,4 +453,60 @@ test("clinic isolation on the actual non-owner PostgreSQL login", async (t) => {
       }
     },
   );
+  await t.test("reception cancellation uses the restricted login and preserves branch boundaries", async () => {
+    const { token } = await seed((c) => newSession(c, {
+      workspace_id: north.workspace,
+      account_id: "clerk",
+      role: "receptionist",
+    }));
+    const actor = (await actorFor(token))!;
+    const read = async (workspace: string, ref: string) =>
+      (await fixture().query(
+        "SELECT status,revision FROM appointments WHERE workspace_id=$1 AND reference=$2",
+        [workspace, ref],
+      )).rows[0];
+    await seed(async (c) => {
+      await c.query("INSERT INTO clinics(workspace_id,id,name,city) VALUES($1,'other-branch','Fictional second branch','Harare')", [north.workspace]);
+      await c.query("UPDATE reception_assignments SET clinic_id='other-branch' WHERE workspace_id=$1 AND account_id='clerk'", [north.workspace]);
+    });
+    const before = await read(north.workspace, first.ref);
+    await withClinicSession(token, async () => {
+      await assert.rejects(
+        cancel(actor, first.ref, before.revision, randomUUID(), "entry_correction"),
+        /cannot be cancelled/,
+      );
+    });
+    assert.deepEqual(await read(north.workspace, first.ref), before);
+    await fixture().query("UPDATE reception_assignments SET clinic_id='pilot-clinic' WHERE workspace_id=$1 AND account_id='clerk'", [north.workspace]);
+    assert.equal(before.status, "confirmed");
+    const foreign = await read(south.workspace, other.ref);
+    const key = randomUUID();
+    await withClinicSession(token, async () => {
+      const grants = (await clinicDb().query(
+        "SELECT has_table_privilege('reception_scope','UPDATE') AS can_update",
+      )).rows[0];
+      assert.equal(grants.can_update, false);
+      await assert.rejects(
+        cancel(actor, other.ref, foreign.revision, randomUUID(), "entry_correction"),
+        /cannot be cancelled/,
+      );
+      assert.equal(await cancel(actor, first.ref, before.revision, key, "entry_correction"), first.ref);
+      assert.equal(await cancel(actor, first.ref, before.revision, key, "entry_correction"), first.ref);
+    });
+    assert.deepEqual(await read(north.workspace, first.ref), {
+      status: "cancelled", revision: before.revision + 1,
+    });
+    assert.deepEqual(await read(south.workspace, other.ref), foreign);
+    const reason = await fixture().query(
+      "SELECT reason FROM reception_change_reasons WHERE workspace_id=$1 AND reference=$2",
+      [north.workspace, first.ref],
+    );
+    assert.deepEqual(reason.rows, [{ reason: "entry_correction" }]);
+    const payment = await fixture().query(
+      "SELECT status FROM payments WHERE workspace_id=$1 AND reference=$2",
+      [north.workspace, first.ref],
+    );
+    assert.deepEqual(payment.rows, [{ status: "void" }]);
+    await endSession(token);
+  });
 });

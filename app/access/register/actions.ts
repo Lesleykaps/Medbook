@@ -20,6 +20,7 @@ import {
 } from "@/lib/booking/patient-registration";
 import {
   publicationMode,
+  publicBookingEnabled,
   publicBookingChoice,
 } from "@/lib/discovery/publications";
 
@@ -31,7 +32,7 @@ async function registrationContext() {
   const origin = accessOrigin(host, h.get("origin"));
   const mail = patientSignupMail(host);
   const mode = publicationMode(localPreview(host));
-  if (!origin || !mail || mode === "off" || (await sessionActor())) return null;
+  if (!origin || !mail || !publicBookingEnabled(mode) || (await sessionActor())) return null;
   return { mail, mode, origin };
 }
 async function guestBookingContext() {
@@ -39,7 +40,7 @@ async function guestBookingContext() {
   const host = h.get("host");
   const origin = accessOrigin(host, h.get("origin"));
   const mode = publicationMode(localPreview(host));
-  if (!origin || mode === "off" || (await sessionActor())) return null;
+  if (!origin || !publicBookingEnabled(mode) || (await sessionActor())) return null;
   return { mode, origin };
 }
 const unavailable = {
@@ -123,14 +124,13 @@ export async function startGuestBooking(
       name: String(form.get("name") ?? ""),
       email,
       phone: String(form.get("phone") ?? ""),
-      password: String(form.get("password") ?? ""),
     },
     context.mode,
   );
   if (!session)
     return {
       error:
-        "Enter your name and a valid email or Zimbabwe WhatsApp number. If this email already has a password, sign in to continue.",
+        "Use a valid name and email or Zimbabwe phone number. If you still can’t continue, try again later or contact the clinic.",
     };
   (await cookies()).set(
     cookieName,

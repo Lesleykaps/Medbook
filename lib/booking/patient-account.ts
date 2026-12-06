@@ -1,5 +1,4 @@
 import { db as serviceDb } from "./service-database";
-import { db as identityDb } from "./database";
 import { db, transaction } from "./clinic-database";
 import { BookingError } from "./operations";
 import { retentionReasons, outcomeByKind } from "./retention";
@@ -24,7 +23,7 @@ export async function preferencesFor(
 ): Promise<PatientPreferences> {
   patient(actor);
   const { rows } = await source.query(
-    `SELECT CASE WHEN l.email LIKE '%@guest.medbook.invalid' THEN NULL ELSE l.email END AS email,l.email_verified_at IS NOT NULL AS verified,
+    `SELECT CASE WHEN l.email LIKE '%@guest.medbook.invalid' THEN p.guest_contact_email ELSE l.email END AS email,l.email_verified_at IS NOT NULL AS verified,
   COALESCE(p.phone,'') phone,COALESCE(p.language,'English') language,COALESCE(p.email_by_default,false) email_by_default,COALESCE(p.revision,0) revision,
   false AS guest
   FROM accounts a LEFT JOIN clinic_patient_contacts l ON (l.workspace_id,l.account_id)=(a.workspace_id,a.id) LEFT JOIN patient_preferences p ON (p.workspace_id,p.account_id)=(a.workspace_id,a.id)
@@ -32,13 +31,13 @@ export async function preferencesFor(
     [actor.workspace, actor.account],
   );
   if (!rows[0]) throw new BookingError("Account unavailable.");
-  const login = await identityDb().query<{ password_hash: string | null }>(
-    `SELECT l.password_hash FROM patient_login_scope s
+  const login = await serviceDb().query<{ isolated_guest: boolean }>(
+    `SELECT l.password_hash IS NULL AND l.email LIKE '%@guest.medbook.invalid' AS isolated_guest FROM patient_login_scope s
      JOIN pilot_logins l ON (l.workspace_id,l.account_id)=(s.login_workspace,s.login_account)
      WHERE s.workspace_id=$1 AND s.account_id=$2 LIMIT 1`,
     [actor.workspace, actor.account],
   );
-  return { ...rows[0], guest: login.rows[0]?.password_hash === null };
+  return { ...rows[0], guest: !rows[0].verified && Boolean(login.rows[0]?.isolated_guest) };
 }
 export async function savePreferences(
   actor: Actor,

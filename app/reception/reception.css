@@ -92,6 +92,42 @@
   border-bottom: 1px solid #cbd9d8;
   margin-bottom: 1.4rem;
 }
+.desk-reference-lookup {
+  margin-bottom: 1.25rem;
+  padding: 0.9rem 1rem;
+  background: #fff;
+  border: 1px solid #cbd9d8;
+  border-radius: 12px;
+}
+.desk-reference-lookup .desk-lookup {
+  align-items: flex-start;
+}
+.desk-reference-lookup .ui-button {
+  margin-top: 1.5rem;
+}
+.desk-reference-lookup .ui-field input {
+  width: 100%;
+}
+.desk-reference-lookup .ui-notice {
+  margin-top: 0.75rem;
+}
+.desk-reference {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.6rem;
+  margin-top: 0.35rem;
+}
+.desk-reference code,
+.desk-row-reference {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.desk-reference [role="status"]:empty {
+  margin: 0;
+  flex: 0 0 0;
+}
 .desk-page label,
 .desk-page legend {
   font-size: 0.88rem;
@@ -400,6 +436,9 @@
   }
   .desk-filters .ui-button {
     flex: 0 0 auto;
+  }
+  .desk-reference-lookup .ui-button {
+    margin-top: 0;
   }
   .desk-row {
     grid-template-columns: 47px minmax(0, 1fr) auto;

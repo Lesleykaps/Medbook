@@ -5,6 +5,7 @@ import { BookingUpdatesRefresh } from "@/components/booking/visit-updates";
 import { VisitStatus } from "@/components/booking/visit-status";
 import { requireReception } from "@/lib/booking/session";
 import { deskVisits, receptionServices } from "@/lib/booking/reception";
+import { ReferenceLookup } from "./reference-lookup";
 import { deskMessages } from "@/lib/booking/reception-messages";
 import {
   localDay,
@@ -63,6 +64,7 @@ export default async function Queue({
           New appointment
         </ActionLink>
       </header>
+      <ReferenceLookup />
       <div className="desk-counts">
         {buckets.map((g) => (
           <a
@@ -176,6 +178,7 @@ function QueueRow({
           <small>
             {v.doctor} · {v.visit}
           </small>
+          <small className="desk-row-reference">{v.reference}</small>
         </span>
         {late ? (
           <StatusChip tone="warning">

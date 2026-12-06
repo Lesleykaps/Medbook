@@ -22,6 +22,7 @@ test("new guest requests stop publishing withdrawn listings across every discove
   process.env.MEDBOOK_LOCAL_PREVIEW = "0";
   process.env.MEDBOOK_PUBLIC_ORIGIN = "https://directory.example.test";
   process.env.MEDBOOK_DIRECTORY_PUBLICATIONS = "published";
+  delete process.env.MEDBOOK_PUBLIC_BOOKING;
   const ws = randomUUID();
   const roster = JSON.parse(
     await readFile(
@@ -94,6 +95,16 @@ test("new guest requests stop publishing withdrawn listings across every discove
       );
     assert.ok(!before.html.includes(ws), route);
   }
+  // Information remains discoverable while the booking entry is paused by default.
+  const paused = await read(profilePath + "/book");
+  assert.equal(paused.status, 200);
+  assert.match(
+    paused.html,
+    /<h1[^>]*>Online booking isn(?:’|'|&#x27;|&#8217;|&rsquo;)t open yet<\/h1>/i,
+  );
+  assert.equal(paused.headers.get("set-cookie"), null);
+
+  process.env.MEDBOOK_PUBLIC_BOOKING = "1";
   const gate = await read(profilePath + "/book");
   const map = await read("/sitemap.xml");
   assert.equal(map.status, 200);
@@ -110,11 +121,11 @@ test("new guest requests stop publishing withdrawn listings across every discove
     assert.equal(item.url, "https://directory.example.test" + entry);
     assert.ok(!json[1].includes(ws) && !json[1].includes("@example.test"));
   }
-  assert.equal(gate.status, 307);
-  assert.equal(
-    new URL(gate.headers.get("location"), origin).searchParams.get("next"),
-    profilePath + "/book",
-  );
+  assert.equal(gate.status, 200);
+  assert.match(gate.html, /<h1[^>]*>Online booking isn(?:’|'|&#x27;|&#8217;|&rsquo;)t open yet<\/h1>/i);
+  assert.doesNotMatch(gate.html, /Continue to appointment times/i);
+  assert.equal(gate.headers.get("set-cookie"), null);
+  assert.ok(!gate.html.includes(ws), "booking entry does not expose the workspace ID");
   await db().query(
     "UPDATE provider_publications SET withdrawn_at=now() WHERE workspace_id=$1",
     [ws],
