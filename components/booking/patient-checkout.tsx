@@ -1,5 +1,7 @@
 "use client";
 
+import { PendingIndicator } from "@/components/ui/foundations";
+
 import { ArrowRight, ChevronLeft, ChevronRight, Clock3 } from "lucide-react";
 import Link from "next/link";
 import { unstable_rethrow, useRouter } from "next/navigation";
@@ -564,6 +566,7 @@ function BookingFields({
               className="dd-button dd-primary"
               type="submit"
               disabled={(!uncertain && (!selection || changedTerms)) || pending}
+              aria-busy={pending || undefined}
             >
               {pending
                 ? requested
@@ -582,7 +585,11 @@ function BookingFields({
                       : method === "clinic"
                         ? "Confirm appointment"
                         : "Book with test payment"}
-              <ArrowRight size={17} aria-hidden="true" />
+              {pending ? (
+                <PendingIndicator />
+              ) : (
+                <ArrowRight size={17} aria-hidden="true" />
+              )}
             </button>
           </section>
         )}

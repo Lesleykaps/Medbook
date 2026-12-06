@@ -92,6 +92,22 @@ body {
   border-color: var(--border);
   cursor: not-allowed;
 }
+.ui-pending-indicator {
+  display: inline-block;
+  flex: 0 0 auto;
+  inline-size: 1em;
+  block-size: 1em;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: ui-pending-rotate 0.7s linear infinite;
+}
+@keyframes ui-pending-rotate {
+  to { transform: rotate(1turn); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-pending-indicator { animation: none; }
+}
 .ui-link {
   color: var(--link);
   text-decoration: underline;

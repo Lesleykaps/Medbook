@@ -2,6 +2,10 @@ import Link from "next/link";
 import { useId, type ComponentProps, type ReactNode } from "react";
 
 export type Tone = "neutral" | "info" | "success" | "warning" | "danger";
+export function PendingIndicator() {
+  return <span className="ui-pending-indicator" aria-hidden="true" />;
+}
+
 type Action = "primary" | "secondary" | "quiet" | "danger";
 
 export function Button({
@@ -22,6 +26,7 @@ export function Button({
       disabled={disabled || pending}
       aria-busy={pending || undefined}
     >
+      {pending && <PendingIndicator />}
       {children}
     </button>
   );
