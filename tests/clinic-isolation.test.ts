@@ -46,16 +46,21 @@ test("clinic isolation on the actual non-owner PostgreSQL login", async (t) => {
       "review",
     ))!;
   }
+  // The daily export below expects both South appointments on the same Harare
+  // day, not whichever open slots happen to follow the runner's current hour.
+  const harareDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Harare", year: "numeric", month: "2-digit", day: "2-digit" });
+  const rehearsalDay = harareDate.format(new Date(Date.now() + 3 * 86_400_000));
   async function reserve(token: string) {
     const actor = (await actorFor(token))!;
     return withClinicSession(token, async () => {
       const slot = (await slotsFor(actor, "clinician")).find(
         (s) =>
           s.state === "open" &&
-          Date.parse(s.starts_at) > Date.now() + 48 * 3600_000,
-      )!;
+          harareDate.format(new Date(s.starts_at)) === rehearsalDay,
+      );
+      assert.ok(slot, "expected a fixture appointment on the Harare rehearsal day");
       const ref = await book(actor, slot.id, "selected-doctor");
-      return { ref, day: slot.starts_at.slice(0, 10), actor };
+      return { ref, day: rehearsalDay, actor };
     });
   }
   const patient = await register(north, "Fictional Shared Patient");
