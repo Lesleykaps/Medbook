@@ -1,0 +1,86 @@
+import { NextRequest, NextResponse } from "next/server";
+import { ZodError } from "zod";
+import { AuthError, beginPasswordReset, register, resendVerification, resetPassword, signIn, signOut, verifyEmail } from "@/lib/v2/auth";
+import { authTransaction, deliverAccountLink } from "@/lib/v2/runtime";
+
+export const runtime = "nodejs";
+const cookieName = "medbook_v2_session";
+const routes: Record<string, string> = {
+  "register-patient": "/register", "register-practitioner": "/pro/signup", signin: "/signin",
+  verify: "/verify-email", resend: "/verify-email", recover: "/forgot-password",
+  reset: "/reset-password", signout: "/v2/account",
+};
+function destination(request: NextRequest, path: string, key?: string, value?: string) {
+  const url = new URL(path, request.url);
+  if (key && value) url.searchParams.set(key, value);
+  return NextResponse.redirect(url, { status: 303 });
+}
+function field(form: FormData, key: string) {
+  const value = form.get(key);
+  return typeof value === "string" ? value : "";
+}
+
+export async function POST(request: NextRequest, context: { params: Promise<{ action: string }> }) {
+  const { action } = await context.params;
+  if (!Object.hasOwn(routes, action)) return new Response(null, { status: 404 });
+  const submittedOrigin = request.headers.get("origin");
+  let sameOrigin = false;
+  try {
+    const parsed = new URL(submittedOrigin || "");
+    sameOrigin = parsed.host === request.headers.get("host") &&
+      (parsed.protocol === "https:" || (parsed.protocol === "http:" && ["localhost", "127.0.0.1"].includes(parsed.hostname)));
+  } catch { /* Reject malformed Origin headers. */ }
+  if (!sameOrigin ||
+      !request.headers.get("content-type")?.startsWith("application/x-www-form-urlencoded"))
+    return new Response(null, { status: 403 });
+  const form = await request.formData();
+  try {
+    if (action === "register-patient" || action === "register-practitioner") {
+      const kind = action === "register-patient" ? "patient" : "practitioner";
+      const result = await authTransaction(c => register(c, {
+        kind, name: field(form, "name"), email: field(form, "email"), password: field(form, "password"),
+        phone: field(form, "phone"), termsAccepted: field(form, "terms") === "on",
+      }));
+      await deliverAccountLink(result.email, "verify_email", result.verificationToken, request.nextUrl.origin);
+      return destination(request, "/verify-email", "sent", "1");
+    }
+    if (action === "verify") {
+      await authTransaction(c => verifyEmail(c, field(form, "token")));
+      return destination(request, "/signin", "verified", "1");
+    }
+    if (action === "resend") {
+      const result = await authTransaction(c => resendVerification(c, field(form, "email")));
+      if (result) await deliverAccountLink(result.email, "verify_email", result.token, request.nextUrl.origin);
+      return destination(request, "/verify-email", "sent", "1");
+    }
+    if (action === "recover") {
+      const result = await authTransaction(c => beginPasswordReset(c, field(form, "email")));
+      if (result) await deliverAccountLink(result.email, "reset_password", result.token, request.nextUrl.origin);
+      return destination(request, "/forgot-password", "sent", "1");
+    }
+    if (action === "reset") {
+      await authTransaction(c => resetPassword(c, field(form, "token"), field(form, "password")));
+      return destination(request, "/signin", "reset", "1");
+    }
+    if (action === "signin") {
+      const result = await authTransaction(c => signIn(c, field(form, "email"), field(form, "password")));
+      const response = destination(request, "/v2/account");
+      response.cookies.set(cookieName, result.token, { httpOnly: true, sameSite: "lax", secure: request.nextUrl.protocol === "https:", path: "/", maxAge: 7 * 86400 });
+      return response;
+    }
+    const token = request.cookies.get(cookieName)?.value;
+    if (token) await authTransaction(c => signOut(c, token));
+    const response = destination(request, "/signin", "signedout", "1");
+    response.cookies.delete(cookieName);
+    return response;
+  } catch (error) {
+    if (error instanceof AuthError || error instanceof ZodError) {
+      const code = error instanceof AuthError ? error.code : "invalid";
+      const returnPath = routes[action];
+      const response = destination(request, returnPath, "error", code);
+      if (action === "reset") response.headers.set("Cache-Control", "no-store");
+      return response;
+    }
+    return new Response("Account service is temporarily unavailable.", { status: 503, headers: { "Cache-Control": "no-store" } });
+  }
+}

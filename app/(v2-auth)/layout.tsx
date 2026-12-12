@@ -1,0 +1,14 @@
+import Image from "next/image";
+import Link from "next/link";
+import "./auth.css";
+export const metadata = { title: "MedBook account", description: "Secure patient and practitioner access to MedBook." };
+
+export default function V2AuthLayout({ children }: { children: React.ReactNode }) {
+  return <div className="v2-shell">
+    <nav className="v2-nav" aria-label="MedBook V2">
+      <Link href="/"><Image src="/brand/wordmark.svg" alt="MedBook" width={132} height={35} /></Link>
+      <div className="v2-links"><Link href="/">Home</Link><Link href="/register">Patient account</Link><Link href="/pro/signup">MedBook Pro</Link><Link href="/signin">Sign in</Link></div>
+    </nav>
+    <main className="v2-main">{children}</main>
+  </div>;
+}

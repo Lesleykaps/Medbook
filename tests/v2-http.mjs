@@ -1,0 +1,78 @@
+import assert from 'node:assert/strict';
+import { readdir, readFile, stat } from 'node:fs/promises';
+import path from 'node:path';
+
+const origin = 'http://127.0.0.1:3478';
+const mailDir = path.resolve('.medbook/v2-mail');
+async function post(action, fields, cookie) {
+  const response = await fetch(`${origin}/api/v2/auth/${action}`, {
+    method: 'POST', redirect: 'manual',
+    headers: { origin, 'content-type': 'application/x-www-form-urlencoded', ...(cookie ? { cookie } : {}) },
+    body: new URLSearchParams(fields),
+  });
+  return response;
+}
+async function latestToken(address) {
+  const files = await readdir(mailDir);
+  const matches = await Promise.all(files.map(async name => ({ text: await readFile(path.join(mailDir, name), 'utf8'),
+    modified: (await stat(path.join(mailDir, name))).mtimeMs })));
+  const relevant = matches.filter(item => item.text.startsWith(`To: ${address}\n`)).sort((a, b) => a.modified - b.modified);
+  assert.ok(relevant.length, `No preview mail for ${address}`);
+  const token = relevant.at(-1).text.match(/[?&]token=([^\s]+)/)?.[1];
+  assert.ok(token);
+  return token;
+}
+async function flow(kind) {
+  const address = `${kind}-${Date.now()}@example.test`;
+  const action = kind === 'patient' ? 'register-patient' : 'register-practitioner';
+  const fields = { name: `${kind} Example`, email: address, password: 'correct horse battery staple', terms: 'on', phone: '+263771234567' };
+  let response = await post(action, fields);
+  assert.equal(response.status, 303);
+  assert.match(response.headers.get('location'), /\/verify-email\?sent=1$/);
+  response = await post(action, fields);
+  assert.match(response.headers.get('location'), /error=exists$/);
+  response = await post('signin', { email: address, password: fields.password });
+  assert.equal(response.status, 303);
+  assert.match(response.headers.get('location'), /error=unverified$/);
+  const verificationToken = await latestToken(address);
+  response = await post('verify', { token: verificationToken });
+  assert.equal(response.status, 303);
+  response = await post('verify', { token: verificationToken });
+  assert.match(response.headers.get('location'), /error=expired$/);
+  response = await post('signin', { email: address, password: 'wrong password' });
+  assert.match(response.headers.get('location'), /error=invalid$/);
+  response = await post('signin', { email: address, password: fields.password });
+  assert.equal(response.status, 303);
+  const cookie = response.headers.get('set-cookie')?.split(';')[0];
+  assert.match(cookie, /^medbook_v2_session=/);
+  assert.match(response.headers.get('set-cookie'), /HttpOnly/);
+  assert.match(response.headers.get('set-cookie'), /SameSite=lax/i);
+  response = await fetch(`${origin}/v2/account`, { headers: { cookie }, redirect: 'manual' });
+  assert.equal(response.status, 200);
+  assert.match(await response.text(), new RegExp(kind === 'patient' ? 'Patient account' : 'MedBook Pro'));
+  response = await post('recover', { email: address });
+  assert.equal(response.status, 303);
+  response = await post('reset', { token: await latestToken(address), password: 'another correct horse battery' });
+  assert.equal(response.status, 303);
+  response = await fetch(`${origin}/v2/account`, { headers: { cookie }, redirect: 'manual' });
+  assert.equal(response.status, 307);
+  assert.match(response.headers.get('location'), /\/signin$/);
+  response = await post('signin', { email: address, password: 'another correct horse battery' });
+  assert.equal(response.status, 303);
+  response = await post('signout', {}, response.headers.get('set-cookie')?.split(';')[0]);
+  assert.equal(response.status, 303);
+  console.log(`${kind}: registration, verification, sign-in, reset, session revocation, sign-out passed`);
+}
+
+let response = await post('signin', { email: 'nobody@example.test', password: 'wrong' });
+assert.match(response.headers.get('location'), /error=invalid$/);
+response = await post('register-patient', { name: 'No Terms', email: 'noterms@example.test', password: 'correct horse battery staple' });
+assert.match(response.headers.get('location'), /error=invalid$/);
+response = await fetch(`${origin}/api/v2/auth/signin`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'email=x' });
+assert.equal(response.status, 403);
+response = await fetch(`${origin}/api/v2/auth/signin`, { method: 'POST', headers: { origin: 'not-an-origin', 'content-type': 'application/x-www-form-urlencoded' }, body: 'email=x' });
+assert.equal(response.status, 403);
+response = await fetch(`${origin}/v2/account`, { redirect: 'manual' });
+assert.equal(response.status, 307);
+await flow('patient');
+await flow('practitioner');

@@ -7,6 +7,8 @@ import { createServer } from 'node:net';
 import test from 'node:test';
 import EmbeddedPostgres from 'embedded-postgres';
 import pg from 'pg';
+import { register, verifyEmail, signIn, sessionUser, signOut, beginPasswordReset, resetPassword, AuthError } from '../lib/v2/auth.ts';
+import { authPool, authTransaction } from '../lib/v2/runtime.ts';
 
 test('V2 foundation constraints and default-deny access', async () => {
   const root = await mkdtemp(path.join(tmpdir(), 'medbook-v2-test-'));
@@ -27,6 +29,13 @@ test('V2 foundation constraints and default-deny access', async () => {
     started = true;
     await client.connect();
     await client.query(await readFile(new URL('../db/v2/001-foundation.sql', import.meta.url), 'utf8'));
+    await client.query(await readFile(new URL('../db/v2/002-auth.sql', import.meta.url), 'utf8'));
+    await client.query('CREATE ROLE medbook_v2_migration_owner NOLOGIN');
+    await client.query('GRANT USAGE ON SCHEMA medbook_v2 TO medbook_v2_migration_owner');
+    await client.query('ALTER TABLE medbook_v2.users OWNER TO medbook_v2_migration_owner');
+    await client.query('ALTER TABLE medbook_v2.sessions OWNER TO medbook_v2_migration_owner');
+    await client.query('ALTER FUNCTION medbook_v2.actor_id() OWNER TO medbook_v2_migration_owner');
+    process.env.MEDBOOK_V2_AUTH_DATABASE_URL = `postgresql://medbook:${password}@127.0.0.1:${port}/postgres`;
     const tables = await client.query("SELECT count(*)::int AS n FROM pg_tables WHERE schemaname='medbook_v2'");
     assert.ok(tables.rows[0].n >= 15);
     const rls = await client.query("SELECT count(*)::int AS n FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='medbook_v2' AND c.relkind='r' AND c.relrowsecurity AND c.relforcerowsecurity");
@@ -50,7 +59,51 @@ test('V2 foundation constraints and default-deny access', async () => {
     const denied = await client.query('SELECT count(*)::int AS n FROM medbook_v2.appointments');
     assert.equal(denied.rows[0].n, 0);
     await client.query('RESET ROLE');
+    await client.query('SET ROLE medbook_v2_auth');
+    await assert.rejects(register(client, { email: 'bad@example.test', name: 'Bad User', password: 'short', kind: 'patient', termsAccepted: false }));
+    const signup = await register(client, { email: 'newpatient@example.test', name: 'New Patient', password: 'correct horse battery staple', kind: 'patient', termsAccepted: true });
+    await assert.rejects(register(client, { email: signup.email, name: 'New Patient', password: 'correct horse battery staple', kind: 'patient', termsAccepted: true }), error => error instanceof AuthError && error.code === 'exists');
+    assert.equal((await sessionUser(client, 'invalid')), null);
+    await assert.rejects(signIn(client, signup.email, 'wrong password'), error => error instanceof AuthError && error.code === 'invalid');
+    await assert.rejects(signIn(client, signup.email, 'correct horse battery staple'), error => error instanceof AuthError && error.code === 'unverified');
+    await verifyEmail(client, signup.verificationToken);
+    await assert.rejects(verifyEmail(client, signup.verificationToken), error => error instanceof AuthError && error.code === 'expired');
+    const signedIn = await signIn(client, signup.email, 'correct horse battery staple');
+    assert.equal((await sessionUser(client, signedIn.token)).id, signup.userId);
+    const reset = await beginPasswordReset(client, signup.email);
+    await resetPassword(client, reset.token, 'a new secure password 123');
+    assert.equal(await sessionUser(client, signedIn.token), null);
+    await assert.rejects(signIn(client, signup.email, 'correct horse battery staple'), error => error instanceof AuthError && error.code === 'invalid');
+    const again = await signIn(client, signup.email, 'a new secure password 123');
+    await signOut(client, again.token);
+    assert.equal(await sessionUser(client, again.token), null);
+    const practitionerSignup = await register(client, { email: 'pro@example.test', name: 'Pro Person', phone: '+263771234567', password: 'correct horse battery staple', kind: 'practitioner', termsAccepted: true });
+    assert.equal((await client.query('SELECT count(*)::int AS n FROM medbook_v2.practitioner_workspaces WHERE owner_user_id=$1',[practitionerSignup.userId])).rows[0].n,1);
+    await verifyEmail(client, practitionerSignup.verificationToken);
+    const proSession = await signIn(client, practitionerSignup.email, 'correct horse battery staple');
+    assert.equal((await sessionUser(client, proSession.token)).practitioner,true);
+    await client.query('RESET ROLE');
+    const other = (await client.query("INSERT INTO medbook_v2.users(email,name,password_hash) VALUES ('other@example.test','Other Person','test-hash') RETURNING id")).rows[0].id;
+    await client.query('INSERT INTO medbook_v2.patient_profiles(user_id) VALUES ($1)',[other]);
+    const token = randomBytes(32).toString('hex');
+    await client.query("INSERT INTO medbook_v2.sessions(user_id,token_hash,expires_at) VALUES ($1,public.digest($2,'sha256'),now()+interval '1 day')",[user,token]);
+    await client.query('SET ROLE medbook_v2_web');
+    await client.query("SELECT set_config('medbook.session_token',$1,false)",[token]);
+    assert.equal((await client.query('SELECT count(*)::int AS n FROM medbook_v2.users')).rows[0].n,1);
+    await assert.rejects(client.query('SELECT password_hash FROM medbook_v2.users'), { code: '42501' });
+    assert.equal((await client.query('SELECT count(*)::int AS n FROM medbook_v2.appointments')).rows[0].n,2);
+    await client.query("SELECT set_config('medbook.session_token','wrong',false)");
+    assert.equal((await client.query('SELECT count(*)::int AS n FROM medbook_v2.users')).rows[0].n,0);
+    await client.query('RESET ROLE');
+    for (let attempt = 0; attempt < 8; attempt++) {
+      await assert.rejects(authTransaction(c => signIn(c, 'limited@example.test', 'wrong password')),
+        error => error instanceof AuthError && error.code === 'invalid');
+    }
+    await assert.rejects(authTransaction(c => signIn(c, 'limited@example.test', 'wrong password')),
+      error => error instanceof AuthError && error.code === 'limited');
+    assert.equal((await client.query("SELECT attempts FROM medbook_v2.auth_attempts WHERE key_hash=public.digest('signin:limited@example.test','sha256')")).rows[0].attempts, 9);
   } finally {
+    await authPool().end().catch(() => {});
     await client.end().catch(() => {});
     if (started) await db.stop();
     const actual = await realpath(root);

@@ -6,7 +6,9 @@ CREATE TABLE medbook_v2.users (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   email text NOT NULL UNIQUE CHECK (email = lower(email) AND length(email) <= 320),
   name text NOT NULL CHECK (length(trim(name)) BETWEEN 2 AND 160),
+  phone text,
   password_hash text NOT NULL,
+  terms_accepted_at timestamptz,
   email_verified_at timestamptz,
   suspended_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now()
