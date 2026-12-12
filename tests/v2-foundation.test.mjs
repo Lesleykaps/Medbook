@@ -32,6 +32,7 @@ test('V2 foundation constraints and default-deny access', async () => {
     await client.query(await readFile(new URL('../db/v2/002-auth.sql', import.meta.url), 'utf8'));
     await client.query(await readFile(new URL('../db/v2/003-practitioner-profile.sql', import.meta.url), 'utf8'));
     await client.query(await readFile(new URL('../db/v2/004-service-drafts.sql', import.meta.url), 'utf8'));
+    await client.query(await readFile(new URL('../db/v2/005-availability-drafts.sql', import.meta.url), 'utf8'));
     await client.query('CREATE ROLE medbook_v2_migration_owner NOLOGIN');
     await client.query('GRANT USAGE ON SCHEMA medbook_v2 TO medbook_v2_migration_owner');
     await client.query('ALTER TABLE medbook_v2.users OWNER TO medbook_v2_migration_owner');
@@ -92,6 +93,8 @@ test('V2 foundation constraints and default-deny access', async () => {
     const ownWorkspace = (await client.query('SELECT id FROM medbook_v2.practitioner_workspaces WHERE owner_user_id=medbook_v2.actor_id()')).rows[0].id;
     assert.equal((await client.query("INSERT INTO medbook_v2.services(practitioner_id,name,duration_minutes,fee_minor,currency) VALUES($1,'Draft visit',30,2500,'USD') RETURNING id",[ownWorkspace])).rowCount,1);
     await assert.rejects(client.query("INSERT INTO medbook_v2.services(practitioner_id,name,duration_minutes,fee_minor,currency) VALUES($1,'Intrusion',30,2500,'USD')",[practitioner]), { code: '42501' });
+    assert.equal((await client.query("INSERT INTO medbook_v2.availability_rules(practitioner_id,weekday,starts_local,ends_local,timezone) VALUES($1,1,'09:00','17:00','Africa/Harare') RETURNING id",[ownWorkspace])).rowCount,1);
+    await assert.rejects(client.query("INSERT INTO medbook_v2.availability_rules(practitioner_id,weekday,starts_local,ends_local,timezone) VALUES($1,2,'09:00','17:00','Africa/Harare')",[practitioner]), { code: '42501' });
     await client.query('RESET ROLE');
     await client.query('RESET ROLE');
     const other = (await client.query("INSERT INTO medbook_v2.users(email,name,password_hash) VALUES ('other@example.test','Other Person','test-hash') RETURNING id")).rows[0].id;

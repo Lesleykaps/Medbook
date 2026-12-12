@@ -67,3 +67,23 @@ export async function addService(client: PoolClient, input: z.input<typeof servi
      RETURNING id`, [data.name, data.description, data.durationMinutes, feeMinor, data.currency]);
   return result.rowCount === 1;
 }
+
+export const availabilityInput = z.object({
+  weekday: z.coerce.number().int().min(1).max(7),
+  startsLocal: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+  endsLocal: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+}).refine(value => value.startsLocal < value.endsLocal);
+export async function ownAvailability(client: PoolClient) {
+  const result = await client.query<{ weekday: number; starts_local: string; ends_local: string }>(
+    "SELECT r.weekday,r.starts_local::text,r.ends_local::text FROM medbook_v2.availability_rules r JOIN medbook_v2.practitioner_workspaces p ON p.id=r.practitioner_id WHERE p.owner_user_id=medbook_v2.actor_id() ORDER BY r.weekday");
+  return result.rows;
+}
+export async function addAvailability(client: PoolClient, input: z.input<typeof availabilityInput>) {
+  const data = availabilityInput.parse(input);
+  const result = await client.query(
+    `INSERT INTO medbook_v2.availability_rules(practitioner_id,weekday,starts_local,ends_local,timezone)
+     SELECT id,$1,$2,$3,'Africa/Harare' FROM medbook_v2.practitioner_workspaces
+     WHERE owner_user_id=medbook_v2.actor_id() ON CONFLICT(practitioner_id,weekday) DO NOTHING RETURNING id`,
+    [data.weekday, data.startsLocal, data.endsLocal]);
+  return result.rowCount === 1;
+}
