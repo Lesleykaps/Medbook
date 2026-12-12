@@ -17,6 +17,7 @@
     "lint": "eslint app components lib scripts tests",
     "typecheck": "tsc --noEmit",
     "test": "node scripts/local.mjs test",
+    "test:v2-foundation": "node --test tests/v2-foundation.test.mjs",
     "test:discovery": "node scripts/local.mjs test-discovery",
     "test:candidate": "node scripts/local.mjs test-candidate",
     "test:requests": "node scripts/local.mjs test-request-booking",

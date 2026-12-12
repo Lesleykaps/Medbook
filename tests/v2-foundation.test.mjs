@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict';
+import { randomBytes, randomUUID } from 'node:crypto';
+import { mkdtemp, readFile, realpath, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { createServer } from 'node:net';
+import test from 'node:test';
+import EmbeddedPostgres from 'embedded-postgres';
+import pg from 'pg';
+
+test('V2 foundation constraints and default-deny access', async () => {
+  const root = await mkdtemp(path.join(tmpdir(), 'medbook-v2-test-'));
+  const probe = createServer();
+  await new Promise((resolve, reject) => probe.once('error', reject).listen(0, '127.0.0.1', resolve));
+  const port = probe.address().port;
+  await new Promise(resolve => probe.close(resolve));
+  const password = randomBytes(24).toString('hex');
+  const db = new EmbeddedPostgres({ databaseDir: path.join(root, 'postgres'), user: 'medbook', password,
+    port, persistent: true, autoRehydrateSymlinks: true, authMethod: 'scram-sha-256',
+    initdbFlags: ['--encoding=UTF8', '--locale=C'], postgresFlags: ['-h', '127.0.0.1'],
+    onLog: () => {}, onError: () => {} });
+  let started = false;
+  const client = new pg.Client({ connectionString: `postgresql://medbook:${password}@127.0.0.1:${port}/postgres` });
+  try {
+    await db.initialise();
+    await db.start();
+    started = true;
+    await client.connect();
+    await client.query(await readFile(new URL('../db/v2/001-foundation.sql', import.meta.url), 'utf8'));
+    const tables = await client.query("SELECT count(*)::int AS n FROM pg_tables WHERE schemaname='medbook_v2'");
+    assert.ok(tables.rows[0].n >= 15);
+    const rls = await client.query("SELECT count(*)::int AS n FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='medbook_v2' AND c.relkind='r' AND c.relrowsecurity AND c.relforcerowsecurity");
+    assert.equal(rls.rows[0].n, tables.rows[0].n);
+    const user = (await client.query("INSERT INTO medbook_v2.users(email,name,password_hash) VALUES ('v2@example.test','Test Person','test-hash') RETURNING id")).rows[0].id;
+    const profession = (await client.query("INSERT INTO medbook_v2.professions(slug,name) VALUES ('physio','Physiotherapy') RETURNING id")).rows[0].id;
+    const practitioner = (await client.query('INSERT INTO medbook_v2.practitioner_workspaces(owner_user_id,slug,profession_id) VALUES ($1,$2,$3) RETURNING id',[user,'test-physio',profession])).rows[0].id;
+    const service = (await client.query("INSERT INTO medbook_v2.services(practitioner_id,name,duration_minutes,fee_minor,currency) VALUES ($1,'Consultation',30,4000,'USD') RETURNING id",[practitioner])).rows[0].id;
+    await client.query('INSERT INTO medbook_v2.patient_profiles(user_id) VALUES ($1)',[user]);
+    const insert = (start, end, key=randomUUID()) => client.query("INSERT INTO medbook_v2.appointments(reference,practitioner_id,service_id,patient_user_id,starts_at,ends_at,status,fee_minor,currency,service_name,idempotency_key) VALUES ($1,$2,$3,$4,$5,$6,'confirmed',4000,'USD','Consultation',$7)",
+      [randomUUID(),practitioner,service,user,start,end,key]);
+    const firstKey = randomUUID();
+    await insert('2027-01-05T08:00:00Z','2027-01-05T08:30:00Z',firstKey);
+    await assert.rejects(insert('2027-01-05T08:15:00Z','2027-01-05T08:45:00Z'), { code: '23P01' });
+    await insert('2027-01-05T08:30:00Z','2027-01-05T09:00:00Z');
+    await assert.rejects(insert('2027-01-05T09:00:00Z','2027-01-05T09:30:00Z',firstKey), { code: '23505' });
+    await client.query('CREATE ROLE medbook_v2_reader NOLOGIN');
+    await client.query('GRANT USAGE ON SCHEMA medbook_v2 TO medbook_v2_reader');
+    await client.query('GRANT SELECT ON medbook_v2.appointments TO medbook_v2_reader');
+    await client.query('SET ROLE medbook_v2_reader');
+    const denied = await client.query('SELECT count(*)::int AS n FROM medbook_v2.appointments');
+    assert.equal(denied.rows[0].n, 0);
+    await client.query('RESET ROLE');
+  } finally {
+    await client.end().catch(() => {});
+    if (started) await db.stop();
+    const actual = await realpath(root);
+    assert.equal(path.dirname(actual), await realpath(tmpdir()));
+    assert.match(path.basename(actual), /^medbook-v2-test-[a-zA-Z0-9]{6}$/);
+    await rm(actual, { recursive: true, force: true, maxRetries: 10, retryDelay: 150 });
+  }
+});

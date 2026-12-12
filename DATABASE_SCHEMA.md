@@ -1,0 +1,9 @@
+# MedBook V2 schema design
+
+The new schema lives in `db/v2` during development and is applied only to a disposable V2 database. It does not mutate legacy tables. `users` owns verified email and password/session state; `patient_profiles` and `practitioner_workspaces` are separate one-to-one extensions. `platform_grants` gives named administrators narrowly scoped permissions. `guest_contacts` holds verified booking contact claims.
+
+`practitioners`, `professions`, `specialties`, `practitioner_specialties`, `locations`, `services`, `availability_rules` and `availability_exceptions` define the published offering. A practitioner owns services, time rules and locations. `verification_applications`, `credential_evidence`, `verification_decisions` and `publication_state` keep private evidence separate from public projection. Evidence bytes remain private and encrypted outside public read paths.
+
+`appointments` references a practitioner, service and exactly one patient or guest contact. It snapshots fee, currency, duration, location and policy. `appointment_events` holds status and schedule history. An exclusion constraint prevents overlapping active appointment intervals for one practitioner; transactional rules cover unavailable hours, holds and idempotency. `subscriptions`, `subscription_events`, `invoices` and `verified_payments` form the single entitlement source. `notification_jobs`, `support_cases` and `audit_events` support operation.
+
+Use UUID primary keys, foreign keys, unique verified emails, amount in integer US cents, instants in UTC and display in Africa/Harare. Public listing queries expose only allowlisted approved fields. Private tables enforce ownership with row security and server permissions. Schema migrations are additive until cutover; historical legacy rows are mapped separately and are never blindly rewritten into practitioner identities.

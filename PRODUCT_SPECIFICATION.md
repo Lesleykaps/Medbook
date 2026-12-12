@@ -1,0 +1,9 @@
+# MedBook V2 product specification
+
+MedBook is one application with a public practitioner marketplace, a patient account, one independent practitioner's Pro workspace, and a private Cipher Technologies administration area. A guest can book without an account. A registered patient has one identity across all practitioners. A practitioner registers without invitation and owns one workspace. Administrators verify practitioners and operate the platform. A location is descriptive, never a clinic owner or tenant.
+
+The core journeys are discovery → profile → service and time → guest or account → review → booking → secure management; practitioner registration → profile, services, availability and credentials → administrator decision → publication → bookings; and trial → verified payment → renewal. Consultation fees are displayed and paid directly to practitioners. The only platform plan is MedBook Pro: 14 days from first eligible publication, then US$40 per month. No trial begins while awaiting verification, and no second trial may be earned through republishing.
+
+Publication requires approved verification, complete profile, current credentials, practitioner approval to publish, unsuspended account and booking entitlement. An expired entitlement stops new bookings but preserves existing appointments and account/billing access. Pending appointment requests must not be described as confirmed. All changes use one booking lifecycle and server-side checks.
+
+The first release excludes clinic/branch/staff management, patient consultation payments, ratings, clinical records, telemedicine, insurance, WhatsApp, enterprise plans and fictional production records. Essential privacy, security, support, audit, recovery and accessibility remain in scope. Acceptance is the ten end-to-end journeys and negative cases in the user brief, backed by persistence and authorization tests. See `TESTING_AND_ACCEPTANCE.md`.
