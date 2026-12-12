@@ -12,9 +12,13 @@ export type DeskNotice = {
   handled: boolean;
   escalated: boolean;
 };
+// Keep the active staff check from reception_scope, but join the base tables:
+// the clinic role may read the view but cannot lock rows through it.
 const noticeScope = `FROM appointment_notifications n JOIN appointments a ON (a.workspace_id,a.reference)=(n.workspace_id,n.reference)
  JOIN schedule_slots s ON s.id=a.slot_id JOIN doctors d ON (d.workspace_id,d.id)=(s.workspace_id,s.doctor_id)
- JOIN reception_scope r ON (r.workspace_id,r.clinic_id)=(d.workspace_id,d.clinic_id) LEFT JOIN notification_followups f ON f.notice_id=n.id LEFT JOIN notification_escalations e ON e.notice_id=n.id
+ JOIN reception_assignments r ON (r.workspace_id,r.clinic_id)=(d.workspace_id,d.clinic_id)
+ JOIN accounts staff ON (staff.workspace_id,staff.id)=(r.workspace_id,r.account_id) AND staff.role='receptionist' AND staff.disabled_at IS NULL
+ LEFT JOIN notification_followups f ON f.notice_id=n.id LEFT JOIN notification_escalations e ON e.notice_id=n.id
  WHERE r.workspace_id=$1 AND r.account_id=$2 AND n.channel='email' AND n.revision=a.revision
  AND medbook_current_notice(n.kind,a.status,s.starts_at,a.request_deadline)
 `;
@@ -42,7 +46,7 @@ export async function followUpNotice(actor: Actor, id: string, action: string) {
   return transaction(async (c) => {
     const { rows } = await c.query(
       `SELECT n.id,n.provider_id,n.attempts,n.first_attempt_at>now()-interval '23 hours' AS safe_window,
-   medbook_current_notice(n.kind,a.status,s.starts_at,a.request_deadline) AS current_time, f.notice_id IS NOT NULL handled,e.notice_id IS NOT NULL escalated ${noticeScope} AND n.id=$3 AND n.status='failed' FOR UPDATE OF a,n FOR SHARE OF r`,
+   medbook_current_notice(n.kind,a.status,s.starts_at,a.request_deadline) AS current_time, f.notice_id IS NOT NULL handled,e.notice_id IS NOT NULL escalated ${noticeScope} AND n.id=$3 AND n.status='failed' FOR UPDATE OF a,n FOR SHARE OF r,staff`,
       [actor.workspace, actor.account, id],
     );
     const n = rows[0];

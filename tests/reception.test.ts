@@ -556,3 +556,57 @@ test("signed Resend receipts reach only the right reception desk and never resen
   await followUpNotice(clerk, failure.id, "escalate");
   assert.equal((await clinicEscalations(admin))[0].id, failure.id);
 });
+
+test("the restricted reception login can follow up only its own failed email", async () => {
+  const { newSession } = await import("../lib/booking/identity");
+  const { withClinicSession } = await import("../lib/booking/clinic-database");
+  const ours = await setup();
+  const other = await setup();
+  const sessionFor = (actor: Actor) =>
+    transaction(c => newSession(c, { workspace_id: actor.workspace, account_id: actor.account, role: actor.role }));
+  const ourSession = await sessionFor(ours.clerk);
+  const otherSession = await sessionFor(other.clerk);
+  const env = {
+    MEDBOOK_EMAIL_MODE: process.env.MEDBOOK_EMAIL_MODE,
+    MEDBOOK_EMAIL_FROM: process.env.MEDBOOK_EMAIL_FROM,
+    RESEND_API_KEY: process.env.RESEND_API_KEY,
+  };
+  process.env.MEDBOOK_EMAIL_MODE = "resend";
+  process.env.RESEND_API_KEY = "fictional-test-key-never-sent";
+  process.env.MEDBOOK_EMAIL_FROM = "review@example.test";
+  try {
+    // Provision a fictional notice without a worker or a provider call.
+    await db().query(
+      "UPDATE pilot_logins SET email_verified_at=now() WHERE workspace_id=$1 AND account_id='patient'",
+      [ours.workspace],
+    );
+    const ref = await assistedBooking(ours.clerk, { ...ours.input, email: true });
+    const { rows: [failed] } = await db().query(
+      "UPDATE appointment_notifications SET status='failed', attempts=1, first_attempt_at=now() WHERE workspace_id=$1 AND reference=$2 AND kind='confirmation' AND channel='email' RETURNING id",
+      [ours.workspace, ref],
+    );
+    assert.ok(failed);
+    assert.deepEqual(await withClinicSession(otherSession.token, () => deskMessages(other.clerk)), []);
+    await withClinicSession(ourSession.token, async () => {
+      assert.equal((await deskMessages(ours.clerk))[0]?.id, failed.id);
+      await followUpNotice(ours.clerk, failed.id, "handled");
+      assert.equal((await deskMessages(ours.clerk))[0]?.handled, true);
+    });
+    await assert.rejects(
+      withClinicSession(otherSession.token, () => followUpNotice(other.clerk, failed.id, "handled")),
+      /Refresh the queue/,
+    );
+    await db().query(
+      "UPDATE accounts SET disabled_at=now() WHERE workspace_id=$1 AND id=$2",
+      [ours.workspace, ours.clerk.account],
+    );
+    await assert.rejects(
+      withClinicSession(ourSession.token, () => followUpNotice(ours.clerk, failed.id, "retry")),
+      /Refresh the queue/,
+    );
+  } finally {
+    for (const [key, value] of Object.entries(env))
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+  }
+});
