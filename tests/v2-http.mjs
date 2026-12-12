@@ -50,6 +50,18 @@ async function flow(kind) {
   response = await fetch(`${origin}/v2/account`, { headers: { cookie }, redirect: 'manual' });
   assert.equal(response.status, 200);
   assert.match(await response.text(), new RegExp(kind === 'patient' ? 'Patient account' : 'MedBook Pro'));
+  const profileResponse = await fetch(`${origin}/api/v2/practitioner/profile`, { method: 'POST', redirect: 'manual',
+    headers: { origin, 'content-type': 'application/x-www-form-urlencoded', cookie },
+    body: new URLSearchParams({ publicName: 'Dr Example', title: 'General practitioner', biography: 'Private practice profile.' }),
+  });
+  if (kind === 'practitioner') {
+    assert.equal(profileResponse.status, 303);
+    response = await fetch(`${origin}/v2/onboarding`, { headers: { cookie }, redirect: 'manual' });
+    assert.equal(response.status, 200);
+    assert.match(await response.text(), /Private practice profile/);
+  } else {
+    assert.equal(profileResponse.status, 403);
+  }
   response = await post('recover', { email: address });
   assert.equal(response.status, 303);
   response = await post('reset', { token: await latestToken(address), password: 'another correct horse battery' });

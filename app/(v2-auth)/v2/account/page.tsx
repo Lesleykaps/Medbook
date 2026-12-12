@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { AuthCard } from "@/components/v2/auth-card";
+import Link from "next/link";
 import { authPool } from "@/lib/v2/runtime";
 import { sessionUser } from "@/lib/v2/auth";
 export const dynamic = "force-dynamic";
@@ -12,6 +13,7 @@ export default async function V2Account() {
   if (!user) redirect("/signin");
   return <AuthCard eyebrow={user.practitioner ? "MedBook Pro" : "Patient account"} title={`Welcome, ${user.name}`} description={user.practitioner ? "Your independent practitioner account is active. Your public listing remains private until verification and publication requirements are met." : "Your verified MedBook account is active."}>
     <p><strong>Email:</strong> {user.email}</p>
+    {user.practitioner && <p><Link href="/v2/onboarding">Edit your private practitioner profile</Link></p>}
     <form className="v2-form" action="/api/v2/auth/signout" method="post"><button type="submit">Sign out</button></form>
   </AuthCard>;
 }

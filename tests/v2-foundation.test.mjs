@@ -30,6 +30,7 @@ test('V2 foundation constraints and default-deny access', async () => {
     await client.connect();
     await client.query(await readFile(new URL('../db/v2/001-foundation.sql', import.meta.url), 'utf8'));
     await client.query(await readFile(new URL('../db/v2/002-auth.sql', import.meta.url), 'utf8'));
+    await client.query(await readFile(new URL('../db/v2/003-practitioner-profile.sql', import.meta.url), 'utf8'));
     await client.query('CREATE ROLE medbook_v2_migration_owner NOLOGIN');
     await client.query('GRANT USAGE ON SCHEMA medbook_v2 TO medbook_v2_migration_owner');
     await client.query('ALTER TABLE medbook_v2.users OWNER TO medbook_v2_migration_owner');
@@ -82,6 +83,12 @@ test('V2 foundation constraints and default-deny access', async () => {
     await verifyEmail(client, practitionerSignup.verificationToken);
     const proSession = await signIn(client, practitionerSignup.email, 'correct horse battery staple');
     assert.equal((await sessionUser(client, proSession.token)).practitioner,true);
+    await client.query('SET ROLE medbook_v2_web');
+    await client.query("SELECT set_config('medbook.session_token',$1,false)",[proSession.token]);
+    assert.equal((await client.query("UPDATE medbook_v2.practitioner_workspaces SET public_name='New Name',title='Physician' WHERE owner_user_id=medbook_v2.actor_id() RETURNING id")).rowCount,1);
+    await assert.rejects(client.query("UPDATE medbook_v2.practitioner_workspaces SET publication_enabled=true WHERE owner_user_id=medbook_v2.actor_id()"), { code: '42501' });
+    assert.equal((await client.query("UPDATE medbook_v2.practitioner_workspaces SET public_name='Changed' WHERE id=$1",[practitioner])).rowCount,0);
+    await client.query('RESET ROLE');
     await client.query('RESET ROLE');
     const other = (await client.query("INSERT INTO medbook_v2.users(email,name,password_hash) VALUES ('other@example.test','Other Person','test-hash') RETURNING id")).rows[0].id;
     await client.query('INSERT INTO medbook_v2.patient_profiles(user_id) VALUES ($1)',[other]);
