@@ -31,6 +31,7 @@ test('V2 foundation constraints and default-deny access', async () => {
     await client.query(await readFile(new URL('../db/v2/001-foundation.sql', import.meta.url), 'utf8'));
     await client.query(await readFile(new URL('../db/v2/002-auth.sql', import.meta.url), 'utf8'));
     await client.query(await readFile(new URL('../db/v2/003-practitioner-profile.sql', import.meta.url), 'utf8'));
+    await client.query(await readFile(new URL('../db/v2/004-service-drafts.sql', import.meta.url), 'utf8'));
     await client.query('CREATE ROLE medbook_v2_migration_owner NOLOGIN');
     await client.query('GRANT USAGE ON SCHEMA medbook_v2 TO medbook_v2_migration_owner');
     await client.query('ALTER TABLE medbook_v2.users OWNER TO medbook_v2_migration_owner');
@@ -88,6 +89,9 @@ test('V2 foundation constraints and default-deny access', async () => {
     assert.equal((await client.query("UPDATE medbook_v2.practitioner_workspaces SET public_name='New Name',title='Physician' WHERE owner_user_id=medbook_v2.actor_id() RETURNING id")).rowCount,1);
     await assert.rejects(client.query("UPDATE medbook_v2.practitioner_workspaces SET publication_enabled=true WHERE owner_user_id=medbook_v2.actor_id()"), { code: '42501' });
     assert.equal((await client.query("UPDATE medbook_v2.practitioner_workspaces SET public_name='Changed' WHERE id=$1",[practitioner])).rowCount,0);
+    const ownWorkspace = (await client.query('SELECT id FROM medbook_v2.practitioner_workspaces WHERE owner_user_id=medbook_v2.actor_id()')).rows[0].id;
+    assert.equal((await client.query("INSERT INTO medbook_v2.services(practitioner_id,name,duration_minutes,fee_minor,currency) VALUES($1,'Draft visit',30,2500,'USD') RETURNING id",[ownWorkspace])).rowCount,1);
+    await assert.rejects(client.query("INSERT INTO medbook_v2.services(practitioner_id,name,duration_minutes,fee_minor,currency) VALUES($1,'Intrusion',30,2500,'USD')",[practitioner]), { code: '42501' });
     await client.query('RESET ROLE');
     await client.query('RESET ROLE');
     const other = (await client.query("INSERT INTO medbook_v2.users(email,name,password_hash) VALUES ('other@example.test','Other Person','test-hash') RETURNING id")).rows[0].id;

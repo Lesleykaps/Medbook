@@ -56,11 +56,23 @@ async function flow(kind) {
   });
   if (kind === 'practitioner') {
     assert.equal(profileResponse.status, 303);
+    const serviceResponse = await fetch(`${origin}/api/v2/practitioner/service`, { method: 'POST', redirect: 'manual',
+      headers: { origin, 'content-type': 'application/x-www-form-urlencoded', cookie },
+      body: new URLSearchParams({ name: 'Consultation', description: 'General visit', durationMinutes: '30', feeMajor: '25.00', currency: 'USD' }),
+    });
+    assert.equal(serviceResponse.status, 303);
     response = await fetch(`${origin}/v2/onboarding`, { headers: { cookie }, redirect: 'manual' });
     assert.equal(response.status, 200);
-    assert.match(await response.text(), /Private practice profile/);
+    const onboardingHtml = await response.text();
+    assert.match(onboardingHtml, /Private practice profile/);
+    assert.match(onboardingHtml, /Consultation/);
   } else {
     assert.equal(profileResponse.status, 403);
+    const serviceResponse = await fetch(`${origin}/api/v2/practitioner/service`, { method: 'POST', redirect: 'manual',
+      headers: { origin, 'content-type': 'application/x-www-form-urlencoded', cookie },
+      body: new URLSearchParams({ name: 'Intrusion', description: '', durationMinutes: '30', feeMajor: '0', currency: 'USD' }),
+    });
+    assert.equal(serviceResponse.status, 403);
   }
   response = await post('recover', { email: address });
   assert.equal(response.status, 303);

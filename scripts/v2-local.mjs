@@ -29,6 +29,7 @@ try {
     await client.query(await readFile(new URL('../db/v2/001-foundation.sql', import.meta.url), 'utf8'));
     await client.query(await readFile(new URL('../db/v2/002-auth.sql', import.meta.url), 'utf8'));
     await client.query(await readFile(new URL('../db/v2/003-practitioner-profile.sql', import.meta.url), 'utf8'));
+    await client.query(await readFile(new URL('../db/v2/004-service-drafts.sql', import.meta.url), 'utf8'));
     await client.query(`CREATE ROLE medbook_v2_local_web LOGIN PASSWORD '${webPassword}'`);
     await client.query('GRANT medbook_v2_web TO medbook_v2_local_web');
   } finally { await client.end(); }

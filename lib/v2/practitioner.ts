@@ -44,3 +44,26 @@ export async function saveProfile(client: PoolClient, input: z.input<typeof prof
     [data.publicName, data.title, data.biography]);
   return result.rowCount === 1;
 }
+
+export const serviceInput = z.object({
+  name: z.string().trim().min(2).max(120),
+  description: z.string().trim().max(1000),
+  durationMinutes: z.coerce.number().int().min(5).max(480),
+  feeMajor: z.string().regex(/^\d+(\.\d{1,2})?$/).refine(value => Number(value) <= 1000000),
+  currency: z.enum(["USD", "ZWL"]),
+});
+export async function ownServices(client: PoolClient) {
+  const result = await client.query<{ name: string; duration_minutes: number; fee_minor: number; currency: string }>(
+    "SELECT s.name,s.duration_minutes,s.fee_minor,s.currency FROM medbook_v2.services s JOIN medbook_v2.practitioner_workspaces p ON p.id=s.practitioner_id WHERE p.owner_user_id=medbook_v2.actor_id() ORDER BY s.name");
+  return result.rows;
+}
+export async function addService(client: PoolClient, input: z.input<typeof serviceInput>) {
+  const data = serviceInput.parse(input);
+  const [whole, cents = ""] = data.feeMajor.split(".");
+  const feeMinor = Number(whole) * 100 + Number(cents.padEnd(2, "0"));
+  const result = await client.query(
+    `INSERT INTO medbook_v2.services(practitioner_id,name,description,duration_minutes,fee_minor,currency)
+     SELECT id,$1,$2,$3,$4,$5 FROM medbook_v2.practitioner_workspaces WHERE owner_user_id=medbook_v2.actor_id()
+     RETURNING id`, [data.name, data.description, data.durationMinutes, feeMinor, data.currency]);
+  return result.rowCount === 1;
+}
