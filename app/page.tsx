@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { medbookProPlan, publicCategories, publicPractitioners } from "@/lib/v2/marketplace";
-import "./(v2-auth)/auth.css";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "MedBook | Find independent care", description: "Explore verified independent healthcare practitioners in Zimbabwe." };

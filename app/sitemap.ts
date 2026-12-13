@@ -1,26 +1,14 @@
-import { patientGuides } from "@/lib/discovery/patient-guides";
-import { locationKey } from "@/lib/discovery/locations";
 import type { MetadataRoute } from "next";
-import { clinicUrl, providerUrl } from "@/lib/booking/search";
-import { directoryMode } from "@/lib/discovery/context";
-import { publicOrigin, crawlableSite } from "@/lib/discovery/metadata";
-import { publishedProfiles } from "@/lib/discovery/publications";
+import { publicPractitioners } from "@/lib/v2/marketplace";
 
 export const dynamic = "force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const origin = publicOrigin(),
-    mode = await directoryMode();
-  if (!origin || !crawlableSite(mode)) return [];
-  const profiles = await publishedProfiles(mode);
-  const paths = new Set(["/", "/for-providers", "/pricing", ...Object.keys(patientGuides).map(key => "/" + key)]);
-  if (profiles.length)
-    for (const key of ["/find-care", "/clinics", "/specialties"])
-      paths.add(key);
-  for (const profile of profiles) {
-    const city = locationKey(profile.city);
-    if (city) paths.add("/locations/" + city);
-    paths.add(clinicUrl(profile.clinic_key, "public"));
-    paths.add(providerUrl(profile, "public"));
-  }
-  return [...paths].map((path) => ({ url: new URL(path, origin).href }));
+  if (process.env.VERCEL_ENV !== "production" || process.env.MEDBOOK_V2_CRAWLABLE !== "1" ||
+    !process.env.MEDBOOK_V2_PUBLIC_ORIGIN) return [];
+  const origin = new URL(process.env.MEDBOOK_V2_PUBLIC_ORIGIN);
+  if (origin.protocol !== "https:") return [];
+  const paths = ["/","/v2/marketplace","/pricing","/privacy","/terms","/contact","/verification"];
+  const practitioners = await publicPractitioners();
+  for (const item of practitioners) paths.push(`/v2/practitioners/${item.slug}`);
+  return paths.map(path=>({url:new URL(path,origin).href}));
 }

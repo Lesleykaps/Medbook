@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { cookies } from "next/headers";
-import "./auth.css";
 export const metadata = { title: "MedBook account", description: "Secure patient and practitioner access to MedBook." };
 
 export default async function V2AuthLayout({ children }: { children: React.ReactNode }) {
