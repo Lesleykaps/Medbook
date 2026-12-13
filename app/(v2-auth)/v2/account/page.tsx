@@ -11,7 +11,7 @@ export default async function V2Account() {
   const client = await authPool().connect();
   const user = await sessionUser(client, token).finally(() => client.release());
   if (!user) redirect("/signin");
-  return <AuthCard eyebrow={user.practitioner ? "MedBook Pro" : user.patient ? "Patient account" : "MedBook administration"} title={`Welcome, ${user.name}`} description={user.practitioner ? "Your independent practitioner account is active. Your public listing remains private until verification and publication requirements are met." : user.patient ? "Your verified MedBook account is active." : "Use your authenticator to open permitted administrator controls."}>
+  return <AuthCard eyebrow={user.practitioner ? "MedBook Pro" : user.patient ? "Patient account" : "MedBook administration"} title={`Welcome, ${user.name}`} description={user.practitioner ? "Manage your independent practitioner workspace, profile and publication settings." : user.patient ? "Your verified MedBook account is active." : "Use your authenticator to open permitted administrator controls."}>
     <p><strong>Email:</strong> {user.email}</p>
     {user.practitioner && <p><Link href="/v2/pro">Open MedBook Pro workspace</Link> · <Link href="/v2/onboarding">Manage your profile</Link></p>}
     {user.patient && <p><Link href="/v2/patient">Open patient workspace</Link></p>}

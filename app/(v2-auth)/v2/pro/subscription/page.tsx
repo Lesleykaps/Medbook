@@ -17,7 +17,7 @@ export default async function PractitionerSubscription({ searchParams }: { searc
   const query = await searchParams;
   const end = subscription?.status === "trial_active" ? subscription.trial_ends_at : subscription?.period_ends_at;
   const trialDays = remainingTrialDays(subscription);
-  return <AuthCard eyebrow="MedBook Pro" title="Subscription" description="Your publication depends on an active trial or verified paid entitlement."
+  return <AuthCard wide eyebrow="MedBook Pro" title="Subscription" description="Your publication depends on an active trial or verified paid entitlement."
     notice={query.saved ? "Your cancellation preference was saved." : undefined} error={query.error}>
     {subscription ? <div className="v2-review-summary"><p><strong>Plan:</strong> MedBook Pro · USD 40.00 per month after the trial</p>
       <p><strong>Status:</strong> {payments.some(item=>item.status==="submitted") ? "Payment verification pending" : subscription.status.replaceAll("_"," ")}</p>
