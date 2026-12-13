@@ -6,7 +6,7 @@ import { BookingError, changeBooking, createBooking, redeemGuestChallenge, reque
 export const runtime = "nodejs";
 const actions = new Set(["create","recover","redeem","cancel","reschedule","accept","decline","complete","no_show"]);
 const field = (form: FormData, key: string) => typeof form.get(key) === "string" ? String(form.get(key)) : "";
-function go(request: NextRequest, pathname: string) { return NextResponse.redirect(new URL(pathname,request.url),{ status: 303 }); }
+function go(request: NextRequest, pathname: string) { return NextResponse.redirect(new URL(pathname,request.headers.get("origin") || request.url),{ status: 303 }); }
 export async function POST(request: NextRequest, context: { params: Promise<{ action: string }> }) {
   const { action } = await context.params;
   if (!actions.has(action)) return new Response(null,{ status: 404 });
@@ -28,20 +28,20 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ac
         guestEmail: field(form,"guestEmail") || undefined, guestPhone: field(form,"guestPhone") || undefined,
       },field(form,"bookAsGuest") === "1" ? undefined : session));
       if (result.guestToken && result.guestEmail) {
-        await deliverGuestBookingLink(result.guestEmail,result.guestToken,request.nextUrl.origin);
+        await deliverGuestBookingLink(result.guestEmail,result.guestToken,request.headers.get("origin")!);
         return go(request,`/v2/guest/check-email?reference=${encodeURIComponent(result.appointment.reference)}&status=${result.appointment.status}`);
       }
       return go(request,`/v2/patient/appointments/${encodeURIComponent(result.appointment.reference)}`);
     }
     if (action === "recover") {
       const result = await authTransaction(c => requestGuestRecovery(c,field(form,"reference"),field(form,"email")));
-      if (result) await deliverGuestBookingLink(result.email,result.token,request.nextUrl.origin);
+      if (result) await deliverGuestBookingLink(result.email,result.token,request.headers.get("origin")!);
       return go(request,"/v2/guest/recover?sent=1");
     }
     if (action === "redeem") {
       const token = await authTransaction(c => redeemGuestChallenge(c,field(form,"token")));
       const response = go(request,"/v2/guest/booking");
-      response.cookies.set("medbook_v2_guest",token,{ httpOnly: true, sameSite: "lax", secure: request.nextUrl.protocol === "https:",
+      response.cookies.set("medbook_v2_guest",token,{ httpOnly: true, sameSite: "lax", secure: new URL(request.headers.get("origin")!).protocol === "https:",
         path: "/v2", maxAge: 7*86400 });
       response.headers.set("Cache-Control","no-store");
       return response;

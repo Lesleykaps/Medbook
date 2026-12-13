@@ -157,6 +157,19 @@ try {
   r = await post('booking/create',{slug:pendingSlug,serviceId:offering.id,startsAt:slots[5].startsAt,idempotencyKey:randomUUID(),bookAsGuest:'1',guestName:'Denied Guest',guestEmail:'denied@medbook.test'});
   assert.match(r.headers.get('location'),/error=unavailable/);
   const ownerId = (await db.query('SELECT owner_user_id FROM medbook_v2.practitioner_workspaces WHERE slug=$1',[offering.slug])).rows[0].owner_user_id;
+  const practitionerId = (await db.query('SELECT id FROM medbook_v2.practitioner_workspaces WHERE slug=$1',[offering.slug])).rows[0].id;
+  const patientId = (await db.query('SELECT id FROM medbook_v2.users WHERE email=$1',[accounts.patient.email])).rows[0].id;
+  for (const outcome of ['complete','no_show']) {
+    const oldReference = `MBV2-PAST-${randomUUID().slice(0,8).toUpperCase()}`;
+    await db.query(`INSERT INTO medbook_v2.appointments(reference,practitioner_id,service_id,patient_user_id,
+      starts_at,ends_at,status,fee_minor,currency,service_name,idempotency_key)
+      VALUES($1,$2,$3,$4,now()-interval '40 days',now()-interval '40 days'+interval '30 minutes',
+      'confirmed',3500,'USD','Consultation',$5)`,[oldReference,practitionerId,offering.id,patientId,randomUUID()]);
+    r = await post(`booking/${outcome}`,{reference:oldReference},outsider);
+    assert.match(r.headers.get('location'),/error=denied/);
+    r = await post(`booking/${outcome}`,{reference:oldReference},pro);
+    assert.match(r.headers.get('location'),new RegExp(`updated=${outcome === 'complete' ? 'completed' : 'no_show'}`));
+  }
   await db.query('UPDATE medbook_v2.users SET suspended_at=now() WHERE id=$1',[ownerId]);
   try {
     const hidden = await page(`/api/v2/booking/slots?slug=${offering.slug}&service=${offering.id}&day=${day}`);

@@ -11,7 +11,7 @@ const routes: Record<string, string> = {
   reset: "/reset-password", signout: "/v2/account",
 };
 function destination(request: NextRequest, path: string, key?: string, value?: string) {
-  const url = new URL(path, request.url);
+  const url = new URL(path, request.headers.get("origin") || request.url);
   if (key && value) url.searchParams.set(key, value);
   return NextResponse.redirect(url, { status: 303 });
 }
@@ -21,7 +21,7 @@ function field(form: FormData, key: string) {
 }
 function safeNext(value: string, request: NextRequest) {
   if (!value.startsWith("/v2/book/") || value.startsWith("//") || /[\r\n\\]/.test(value)) return "";
-  try { const url = new URL(value,request.url); return url.origin === request.nextUrl.origin ? url.pathname + url.search : ""; }
+  try { const url = new URL(value,request.headers.get("origin") || request.url); return url.origin === request.headers.get("origin") ? url.pathname + url.search : ""; }
   catch { return ""; }
 }
 
@@ -47,24 +47,24 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ac
         kind, name: field(form, "name"), email: field(form, "email"), password: field(form, "password"),
         phone: field(form, "phone"), termsAccepted: field(form, "terms") === "on",
       }));
-      await deliverAccountLink(result.email, "verify_email", result.verificationToken, request.nextUrl.origin,next);
-      const url = new URL("/verify-email",request.url); url.searchParams.set("sent","1"); if (next) url.searchParams.set("next",next);
+      await deliverAccountLink(result.email, "verify_email", result.verificationToken, submittedOrigin!,next);
+      const url = new URL("/verify-email",submittedOrigin!); url.searchParams.set("sent","1"); if (next) url.searchParams.set("next",next);
       return NextResponse.redirect(url,{ status: 303 });
     }
     if (action === "verify") {
       await authTransaction(c => verifyEmail(c, field(form, "token")));
-      const url = new URL("/signin",request.url); url.searchParams.set("verified","1"); if (next) url.searchParams.set("next",next);
+      const url = new URL("/signin",submittedOrigin!); url.searchParams.set("verified","1"); if (next) url.searchParams.set("next",next);
       return NextResponse.redirect(url,{ status: 303 });
     }
     if (action === "resend") {
       const result = await authTransaction(c => resendVerification(c, field(form, "email")));
-      if (result) await deliverAccountLink(result.email, "verify_email", result.token, request.nextUrl.origin,next);
-      const url = new URL("/verify-email",request.url); url.searchParams.set("sent","1"); if (next) url.searchParams.set("next",next);
+      if (result) await deliverAccountLink(result.email, "verify_email", result.token, submittedOrigin!,next);
+      const url = new URL("/verify-email",submittedOrigin!); url.searchParams.set("sent","1"); if (next) url.searchParams.set("next",next);
       return NextResponse.redirect(url,{ status: 303 });
     }
     if (action === "recover") {
       const result = await authTransaction(c => beginPasswordReset(c, field(form, "email")));
-      if (result) await deliverAccountLink(result.email, "reset_password", result.token, request.nextUrl.origin);
+      if (result) await deliverAccountLink(result.email, "reset_password", result.token, submittedOrigin!);
       return destination(request, "/forgot-password", "sent", "1");
     }
     if (action === "reset") {
@@ -74,7 +74,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ac
     if (action === "signin") {
       const result = await authTransaction(c => signIn(c, field(form, "email"), field(form, "password")));
       const response = destination(request, next || "/v2/account");
-      response.cookies.set(cookieName, result.token, { httpOnly: true, sameSite: "lax", secure: request.nextUrl.protocol === "https:", path: "/", maxAge: 7 * 86400 });
+      response.cookies.set(cookieName, result.token, { httpOnly: true, sameSite: "lax", secure: new URL(submittedOrigin!).protocol === "https:", path: "/", maxAge: 7 * 86400 });
       return response;
     }
     const token = request.cookies.get(cookieName)?.value;
@@ -87,7 +87,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ac
       const code = error instanceof AuthError ? error.code : "invalid";
       const returnPath = routes[action];
       const response = destination(request, returnPath, "error", code);
-      if (next) { const url = new URL(response.headers.get("location") || returnPath,request.url); url.searchParams.set("next",next); response.headers.set("location",url.href); }
+      if (next) { const url = new URL(response.headers.get("location") || returnPath,submittedOrigin!); url.searchParams.set("next",next); response.headers.set("location",url.href); }
       if (action === "reset") response.headers.set("Cache-Control", "no-store");
       return response;
     }

@@ -33,6 +33,7 @@ async function flow(kind) {
   assert.match(response.headers.get('location'), /error=exists$/);
   response = await post('signin', { email: address, password: fields.password });
   assert.equal(response.status, 303);
+  assert.equal(new URL(response.headers.get('location')).origin, origin);
   assert.match(response.headers.get('location'), /error=unverified$/);
   const verificationToken = await latestToken(address);
   response = await post('verify', { token: verificationToken });
