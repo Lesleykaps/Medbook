@@ -88,9 +88,9 @@ export async function verifyAdminMfa(c: PoolClient, token: string, code: string)
   const result = await c.query<{ session_id: string; user_id: string; secret_encrypted: string; last_totp_step: string }>(
     `SELECT s.id AS session_id,s.user_id,f.secret_encrypted,f.last_totp_step::text
      FROM medbook_v2.sessions s JOIN medbook_v2.admin_factors f ON f.user_id=s.user_id
-     JOIN medbook_v2.platform_grants g ON g.user_id=s.user_id AND g.permission='verification'
      JOIN medbook_v2.users u ON u.id=s.user_id
      WHERE s.token_hash=$1 AND s.revoked_at IS NULL AND s.expires_at>now() AND u.suspended_at IS NULL
+       AND EXISTS(SELECT 1 FROM medbook_v2.platform_grants g WHERE g.user_id=s.user_id)
      FOR UPDATE OF s,f`, [digest(token)]);
   if (!result.rowCount) throw new VerificationError("denied");
   const factor = result.rows[0];
@@ -110,12 +110,12 @@ export async function verifyAdminMfa(c: PoolClient, token: string, code: string)
   await c.query("UPDATE medbook_v2.admin_factors SET last_totp_step=$2 WHERE user_id=$1", [factor.user_id, step]);
   await c.query("UPDATE medbook_v2.sessions SET admin_verified_at=now() WHERE id=$1", [factor.session_id]);
 }
-export async function requireAdmin(c: PoolClient, token: string) {
+export async function requireAdmin(c: PoolClient, token: string, permission: "verification" | "finance" | "support" | "security" | "operations" = "verification") {
   const result = await c.query<{ user_id: string }>(
     `SELECT s.user_id FROM medbook_v2.sessions s JOIN medbook_v2.users u ON u.id=s.user_id
-     JOIN medbook_v2.platform_grants g ON g.user_id=s.user_id AND g.permission='verification'
+     JOIN medbook_v2.platform_grants g ON g.user_id=s.user_id AND g.permission=$2
      WHERE s.token_hash=$1 AND s.revoked_at IS NULL AND s.expires_at>now()
-       AND s.admin_verified_at>now()-interval '10 minutes' AND u.suspended_at IS NULL`, [digest(token)]);
+       AND s.admin_verified_at>now()-interval '10 minutes' AND u.suspended_at IS NULL`, [digest(token),permission]);
   if (!result.rowCount) throw new VerificationError("mfa");
   return result.rows[0].user_id;
 }

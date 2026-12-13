@@ -76,6 +76,8 @@ try {
   }
   await client.query('INSERT INTO medbook_v2.patient_profiles(user_id) VALUES($1)', [users.patient]);
   await client.query("INSERT INTO medbook_v2.platform_grants(user_id,permission) VALUES($1,'verification')", [users.administrator]);
+  for (const permission of ['finance','support','security','operations'])
+    await client.query('INSERT INTO medbook_v2.platform_grants(user_id,permission) VALUES($1,$2)',[users.administrator,permission]);
   await client.query('INSERT INTO medbook_v2.admin_factors(user_id,secret_encrypted) VALUES($1,$2)',
     [users.administrator,sealFactor(factorSecret,users.administrator)]);
   const adminToken = randomBytes(32).toString('base64url');
