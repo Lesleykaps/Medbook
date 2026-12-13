@@ -69,6 +69,8 @@ try {
   assert.equal(r.status,303); assert.match(r.headers.get('location'),/guest\/check-email\?reference=/);
   const reference = new URL(r.headers.get('location')).searchParams.get('reference');
   assert.ok(reference?.startsWith('MBV2-'));
+  assert.match(await (await page(`/v2/guest/check-email?reference=${encodeURIComponent(reference)}&delivery=failed`)).text(),/Booking saved; email delayed/);
+  assert.match(await (await page('/v2/guest/recover?sent=failed')).text(),/email service is temporarily unavailable/);
   r = await post('booking/create',guestFields);
   assert.equal(new URL(r.headers.get('location')).searchParams.get('reference'),reference,'idempotent retry');
   assert.equal((await page('/v2/guest/booking')).status,307);

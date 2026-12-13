@@ -28,14 +28,19 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ac
         guestEmail: field(form,"guestEmail") || undefined, guestPhone: field(form,"guestPhone") || undefined,
       },field(form,"bookAsGuest") === "1" ? undefined : session));
       if (result.guestToken && result.guestEmail) {
-        await deliverGuestBookingLink(result.guestEmail,result.guestToken,request.headers.get("origin")!);
-        return go(request,`/v2/guest/check-email?reference=${encodeURIComponent(result.appointment.reference)}&status=${result.appointment.status}`);
+        let delivery = "sent";
+        try { await deliverGuestBookingLink(result.guestEmail,result.guestToken,request.headers.get("origin")!); }
+        catch (error) { console.error("V2 guest access delivery failed",error); delivery = "failed"; }
+        return go(request,`/v2/guest/check-email?reference=${encodeURIComponent(result.appointment.reference)}&status=${result.appointment.status}&delivery=${delivery}`);
       }
       return go(request,`/v2/patient/appointments/${encodeURIComponent(result.appointment.reference)}`);
     }
     if (action === "recover") {
       const result = await authTransaction(c => requestGuestRecovery(c,field(form,"reference"),field(form,"email")));
-      if (result) await deliverGuestBookingLink(result.email,result.token,request.headers.get("origin")!);
+      if (result) {
+        try { await deliverGuestBookingLink(result.email,result.token,request.headers.get("origin")!); }
+        catch (error) { console.error("V2 guest recovery delivery failed",error); return go(request,"/v2/guest/recover?sent=failed"); }
+      }
       return go(request,"/v2/guest/recover?sent=1");
     }
     if (action === "redeem") {
