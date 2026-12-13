@@ -42,13 +42,13 @@ try {
   await db.query("INSERT INTO medbook_v2.subscriptions(practitioner_id,status,period_ends_at) VALUES($1,'active',now()-interval '1 day')",[owners[1]]);
   await db.query("INSERT INTO medbook_v2.subscriptions(practitioner_id,status,period_ends_at,cancel_at_period_end) VALUES($1,'active',now()-interval '1 day',true)",[owners[2]]);
   await db.query('BEGIN');
-  const changed = await reconcileSubscriptions(db);
+  const changed = await reconcileSubscriptions(db,new Date(),owners);
   await db.query('COMMIT');
   assert.ok(changed>=3);
   const statuses = (await db.query('SELECT practitioner_id,status FROM medbook_v2.subscriptions WHERE practitioner_id=ANY($1)',[owners])).rows;
   assert.deepEqual(owners.map(id=>statuses.find(row=>row.practitioner_id===id).status),['expired','past_due','cancelled']);
   await db.query('BEGIN');
-  assert.equal(await reconcileSubscriptions(db),0,'reconciliation is idempotent');
+  assert.equal(await reconcileSubscriptions(db,new Date(),owners),0,'reconciliation is idempotent');
   await db.query('COMMIT');
   r = await post({cancel:'false'},pro);
   assert.match(r.headers.get('location'),/saved=1/);

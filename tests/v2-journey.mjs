@@ -85,7 +85,7 @@ try {
   location(await post('/api/v2/verification/mfa',new URLSearchParams({code:'000000'}),adminCookie),'error=invalid');
   const lastStep = Number((await db.query('SELECT last_totp_step FROM medbook_v2.admin_factors WHERE user_id=(SELECT id FROM medbook_v2.users WHERE email=$1)',[accounts.administrator.email])).rows[0].last_totp_step);
   while (Math.floor(Date.now()/30000) <= lastStep) await new Promise(resolve => setTimeout(resolve,250));
-  location(await post('/api/v2/verification/mfa',new URLSearchParams({code:currentCode(accounts.administrator.authenticatorSecret)}),adminCookie),'/v2/admin/verification');
+  location(await post('/api/v2/verification/mfa',new URLSearchParams({code:currentCode(accounts.administrator.authenticatorSecret)}),adminCookie),'/v2/admin');
   let app = (await db.query('SELECT id,version FROM medbook_v2.verification_applications WHERE practitioner_id=$1 ORDER BY version DESC LIMIT 1',[workspace])).rows[0];
   location(await post('/api/v2/verification/review',new URLSearchParams({applicationId:app.id,decision:'changes_requested',note:'Please upload an updated fictional credential.'}),adminCookie),'reviewed=1');
   await upload(practitionerCookie);

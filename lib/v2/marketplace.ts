@@ -25,7 +25,7 @@ export async function medbookProPlan() {
 export async function publicSpecialties() {
   const result = await publicPool().query<{ slug: string; name: string; profession_slug: string }>(
     `SELECT s.slug,s.name,p.slug AS profession_slug FROM medbook_v2.specialties s
-     JOIN medbook_v2.professions p ON p.id=s.profession_id ORDER BY s.name`);
+     JOIN medbook_v2.professions p ON p.id=s.profession_id WHERE p.active AND s.active ORDER BY s.name`);
   return result.rows;
 }
 export async function publicPractitioners(search = "", category = "", specialty = "") {

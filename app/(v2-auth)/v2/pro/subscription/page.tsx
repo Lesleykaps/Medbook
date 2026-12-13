@@ -3,14 +3,17 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AuthCard } from "@/components/v2/auth-card";
 import { authTransaction } from "@/lib/v2/runtime";
-import { practitionerBilling, remainingTrialDays } from "@/lib/v2/subscription";
+import { practitionerBilling, remainingTrialDays, SubscriptionError } from "@/lib/v2/subscription";
 
 export const dynamic = "force-dynamic";
 const when = (date: Date) => new Intl.DateTimeFormat("en-ZW",{dateStyle:"long",timeZone:"Africa/Harare"}).format(date);
 export default async function PractitionerSubscription({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
   const token = (await cookies()).get("medbook_v2_session")?.value;
   if (!token) redirect("/signin");
-  const { subscription,invoices,payments,receipts,notices,instructions } = await authTransaction(c => practitionerBilling(c,token));
+  let data;
+  try { data = await authTransaction(c => practitionerBilling(c,token)); }
+  catch (error) { if (error instanceof SubscriptionError) redirect("/signin"); throw error; }
+  const { subscription,invoices,payments,receipts,notices,instructions } = data;
   const query = await searchParams;
   const end = subscription?.status === "trial_active" ? subscription.trial_ends_at : subscription?.period_ends_at;
   const trialDays = remainingTrialDays(subscription);

@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ZodError } from "zod";
 import { authTransaction } from "@/lib/v2/runtime";
-import { configureBilling, reviewPayment, submitPayment, SubscriptionError } from "@/lib/v2/subscription";
+import { adjustInvoice, configureBilling, reviewPayment, submitPayment, SubscriptionError } from "@/lib/v2/subscription";
 import { VerificationError } from "@/lib/v2/verification";
 
 export const runtime = "nodejs";
-const actions = new Set(["submit","review","configure"]);
+const actions = new Set(["submit","review","configure","adjust-invoice"]);
 export async function POST(request: NextRequest, context: { params: Promise<{ action: string }> }) {
   const { action } = await context.params;
   if (!actions.has(action)) return new Response(null,{status:404});
@@ -33,6 +33,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ac
     else if (action === "review") await authTransaction(c => reviewPayment(c,token,{
       submissionId:field("submissionId"),decision:field("decision") as "approved" | "rejected",
       note:field("note"),verifiedExternally:field("verifiedExternally")==="on" }));
+    else if (action === "adjust-invoice") await authTransaction(c => adjustInvoice(c,token,field("invoiceId"),field("adjustment") as "void" | "reopen",field("note")));
     else await authTransaction(c => configureBilling(c,token,field("instructions")));
     return go("saved=1");
   } catch (error) {

@@ -76,7 +76,8 @@ export async function submitApplication(c: PoolClient, token: string) {
       AND p.profession_id IS NOT NULL
       AND EXISTS(SELECT 1 FROM medbook_v2.services s WHERE s.practitioner_id=p.id AND s.active)
       AND EXISTS(SELECT 1 FROM medbook_v2.availability_rules r WHERE r.practitioner_id=p.id)
-      AND EXISTS(SELECT 1 FROM medbook_v2.credential_evidence e WHERE e.application_id=$2 AND e.scan_status='clean') AS ready
+      AND (SELECT count(*) FROM medbook_v2.credential_evidence e WHERE e.application_id=$2 AND e.scan_status='clean') >=
+        COALESCE((SELECT required_clean_credentials FROM medbook_v2.verification_requirements v WHERE v.profession_id=p.profession_id),1) AS ready
      FROM medbook_v2.practitioner_workspaces p WHERE p.id=$1 FOR UPDATE`, [workspaceId, app.id]);
   if (!ready.rows[0]?.ready) throw new VerificationError("incomplete");
   await c.query("UPDATE medbook_v2.verification_applications SET status='submitted',submitted_at=now() WHERE id=$1", [app.id]);
@@ -110,13 +111,15 @@ export async function verifyAdminMfa(c: PoolClient, token: string, code: string)
   await c.query("UPDATE medbook_v2.admin_factors SET last_totp_step=$2 WHERE user_id=$1", [factor.user_id, step]);
   await c.query("UPDATE medbook_v2.sessions SET admin_verified_at=now() WHERE id=$1", [factor.session_id]);
 }
-export async function requireAdmin(c: PoolClient, token: string, permission: "verification" | "finance" | "support" | "security" | "operations" = "verification") {
+export async function requireAdmin(c: PoolClient, token: string, permission: "verification" | "finance" | "support" | "security" | "operations" | null = "verification") {
   const result = await c.query<{ user_id: string }>(
     `SELECT s.user_id FROM medbook_v2.sessions s JOIN medbook_v2.users u ON u.id=s.user_id
-     JOIN medbook_v2.platform_grants g ON g.user_id=s.user_id AND g.permission=$2
      WHERE s.token_hash=$1 AND s.revoked_at IS NULL AND s.expires_at>now()
-       AND s.admin_verified_at>now()-interval '10 minutes' AND u.suspended_at IS NULL`, [digest(token),permission]);
+       AND s.admin_verified_at>now()-interval '10 minutes' AND u.suspended_at IS NULL`, [digest(token)]);
   if (!result.rowCount) throw new VerificationError("mfa");
+  const grant = await c.query("SELECT 1 FROM medbook_v2.platform_grants WHERE user_id=$1 AND ($2::text IS NULL OR permission=$2) LIMIT 1",
+    [result.rows[0].user_id,permission]);
+  if (!grant.rowCount) throw new VerificationError("denied");
   return result.rows[0].user_id;
 }
 export const reviewInput = z.object({ applicationId: z.uuid(), decision: z.enum(["approved","rejected","changes_requested"]), note: z.string().trim().max(2000) })
@@ -134,8 +137,11 @@ export async function reviewApplication(c: PoolClient, token: string, input: z.i
          SELECT 1 FROM medbook_v2.audit_events a WHERE a.subject_id=e.id AND a.actor_user_id=$2
            AND a.action='verification.evidence_access')`, [data.applicationId,adminId]);
     if (clean.rows[0].missing > 0) throw new VerificationError("incomplete");
-    const count = await c.query("SELECT 1 FROM medbook_v2.credential_evidence WHERE application_id=$1 AND scan_status='clean' LIMIT 1", [data.applicationId]);
-    if (!count.rowCount) throw new VerificationError("incomplete");
+    const count = await c.query<{ ready: boolean }>(`SELECT (SELECT count(*) FROM medbook_v2.credential_evidence
+      WHERE application_id=$1 AND scan_status='clean') >= COALESCE((SELECT v.required_clean_credentials
+      FROM medbook_v2.verification_requirements v JOIN medbook_v2.practitioner_workspaces p ON p.profession_id=v.profession_id
+      WHERE p.id=$2),1) AS ready`,[data.applicationId,result.rows[0].practitioner_id]);
+    if (!count.rows[0]?.ready) throw new VerificationError("incomplete");
   }
   await c.query("UPDATE medbook_v2.verification_applications SET status=$2,decision_note=$3,reviewed_by=$4,decided_at=now() WHERE id=$1",
     [data.applicationId,data.decision,data.note || null,adminId]);
@@ -158,6 +164,8 @@ export async function setPublication(c: PoolClient, token: string, enabled: bool
   const profile = workspace.rows[0];
   if (profile.verification_status !== "approved" || profile.suspended_at || !profile.public_name || !profile.title ||
       !profile.profession_id || (profile.biography?.trim().length ?? 0) < 40) throw new VerificationError("incomplete");
+  const category = await c.query("SELECT 1 FROM medbook_v2.professions WHERE id=$1 AND active",[profile.profession_id]);
+  if (!category.rowCount) throw new VerificationError("incomplete");
   const readiness = await c.query<{ services: boolean; hours: boolean }>(
     `SELECT EXISTS(SELECT 1 FROM medbook_v2.services WHERE practitioner_id=$1 AND active) AS services,
       EXISTS(SELECT 1 FROM medbook_v2.availability_rules WHERE practitioner_id=$1) AS hours`, [workspaceId]);

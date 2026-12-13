@@ -37,7 +37,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ac
       next = "/v2/onboarding?submitted=1";
     } else if (action === "mfa") {
       await authTransaction(c => verifyAdminMfa(c, token, field("code")));
-      next = "/v2/admin/verification";
+        next = "/v2/admin";
     } else if (action === "publish") {
       await authTransaction(c => setPublication(c, token, field("enabled") === "true"));
       next = "/v2/onboarding?published=1";

@@ -2,13 +2,16 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AuthCard } from "@/components/v2/auth-card";
-import { appointmentsForUser } from "@/lib/v2/booking";
+import { appointmentsForUser, BookingError } from "@/lib/v2/booking";
 import { authTransaction } from "@/lib/v2/runtime";
 export const dynamic = "force-dynamic";
 export default async function PractitionerCalendar({ searchParams }: { searchParams: Promise<{ day?: string }> }) {
   const token = (await cookies()).get("medbook_v2_session")?.value;
   if (!token) redirect("/signin");
-  const { user, appointments } = await authTransaction(c => appointmentsForUser(c,token));
+  let data;
+  try { data = await authTransaction(c => appointmentsForUser(c,token)); }
+  catch (error) { if (error instanceof BookingError) redirect("/signin"); throw error; }
+  const { user, appointments } = data;
   if (!user.practitioner) redirect("/v2/account");
   const day = (await searchParams).day || new Intl.DateTimeFormat("en-CA",{ timeZone: "Africa/Harare", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
   const items = appointments.filter(a => new Intl.DateTimeFormat("en-CA",{ timeZone: "Africa/Harare", year: "numeric", month: "2-digit", day: "2-digit" }).format(a.starts_at) === day);

@@ -2,18 +2,20 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AuthCard } from "@/components/v2/auth-card";
-import { appointmentsForUser, expireRequests, notificationsForUser } from "@/lib/v2/booking";
+import { appointmentsForUser, BookingError, expireRequests, notificationsForUser } from "@/lib/v2/booking";
 import { authTransaction } from "@/lib/v2/runtime";
 
 export const dynamic = "force-dynamic";
 export default async function PatientWorkspace() {
   const token = (await cookies()).get("medbook_v2_session")?.value;
   if (!token) redirect("/signin");
-  const { user, appointments, notifications } = await authTransaction(async c => {
+  let data;
+  try { data = await authTransaction(async c => {
     await expireRequests(c);
     const data = await appointmentsForUser(c,token);
     return { ...data, notifications: await notificationsForUser(c,data.user.id) };
-  });
+  }); } catch (error) { if (error instanceof BookingError) redirect("/signin"); throw error; }
+  const { user, appointments, notifications } = data;
   if (!user.patient) redirect("/v2/account");
   const upcoming = appointments.filter(a => a.status === "confirmed" && a.starts_at > new Date());
   const pending = appointments.filter(a => a.status === "pending");

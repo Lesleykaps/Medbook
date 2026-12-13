@@ -2,13 +2,16 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AuthCard } from "@/components/v2/auth-card";
-import { appointmentsForUser } from "@/lib/v2/booking";
+import { appointmentsForUser, BookingError } from "@/lib/v2/booking";
 import { authTransaction } from "@/lib/v2/runtime";
 export const dynamic = "force-dynamic";
 export default async function PractitionerAppointments() {
   const token = (await cookies()).get("medbook_v2_session")?.value;
   if (!token) redirect("/signin");
-  const { user, appointments } = await authTransaction(c => appointmentsForUser(c,token));
+  let data;
+  try { data = await authTransaction(c => appointmentsForUser(c,token)); }
+  catch (error) { if (error instanceof BookingError) redirect("/signin"); throw error; }
+  const { user, appointments } = data;
   if (!user.practitioner) redirect("/v2/account");
   return <AuthCard wide eyebrow="MedBook Pro" title="Appointments" description="Review requests and manage the visits on your own calendar.">
     <p><Link href="/v2/pro">← Overview</Link></p>

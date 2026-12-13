@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import pg from 'pg';
 import { currentCode } from '../lib/v2/admin-factor.ts';
@@ -18,7 +18,9 @@ const nextMonday = () => { const day = new Date(Date.now()+8*86400000); while (d
 async function login(email,password) {
   const response = await post('auth/signin',{email,password});
   assert.equal(response.status,303);
-  return response.headers.get('set-cookie').split(';')[0];
+  const cookie=response.headers.get('set-cookie');
+  assert.ok(cookie,`Sign-in for ${email} did not issue a session: ${response.headers.get('location')}`);
+  return cookie.split(';')[0];
 }
 try {
   const fixture = randomUUID();
@@ -38,6 +40,10 @@ try {
   await db.query(`INSERT INTO medbook_v2.subscriptions(practitioner_id,status,trial_started_at,trial_ends_at)
     VALUES($1,'trial_active',now()-interval '13 days',now()+interval '1 day')`,[practitioner]);
   const pro = await login(email,password);
+  // This shared fictional admin is used repeatedly in the persistent local preview.
+  for (const account of [accounts.administrator,accounts.patient])
+    await db.query("UPDATE medbook_v2.auth_attempts SET window_start=now()-interval '16 minutes' WHERE key_hash=$1",
+      [createHash('sha256').update(`signin:${account.email}`).digest()]);
   const admin = await login(accounts.administrator.email,accounts.administrator.password);
   const patient = await login(accounts.patient.email,accounts.patient.password);
   const day = nextMonday();
@@ -53,7 +59,7 @@ try {
     status,fee_minor,currency,service_name,idempotency_key) VALUES($1,$2,$3,$4,now()+interval '30 days',now()+interval '30 days 30 minutes',
     'confirmed',4000,'USD','Fictional consultation',$5)`,[oldReference,practitioner,service,patientId,randomUUID()]);
   await db.query('BEGIN');
-  await reconcileSubscriptions(db,new Date(Date.now()+2*86400000));
+  await reconcileSubscriptions(db,new Date(Date.now()+2*86400000),[practitioner]);
   await db.query('COMMIT');
   assert.equal((await db.query('SELECT status FROM medbook_v2.subscriptions WHERE practitioner_id=$1',[practitioner])).rows[0].status,'expired');
   assert.equal((await get(`/api/v2/booking/slots?slug=${slug}&service=${service}&day=${day}`)).status,404);
@@ -103,9 +109,17 @@ try {
   assert.equal((await get(`/v2/pro/subscription/receipts/${receipt}`,patient)).status,307);
   const firstEnd = paid.period_ends_at;
   await db.query('BEGIN');
-  await reconcileSubscriptions(db,new Date(firstEnd.getTime()-5*86400000));
+  await reconcileSubscriptions(db,new Date(firstEnd.getTime()-5*86400000),[practitioner]);
   await db.query('COMMIT');
   const renewal = (await db.query("SELECT id FROM medbook_v2.subscription_invoices WHERE practitioner_id=$1 AND status='outstanding' ORDER BY cycle_key DESC LIMIT 1",[practitioner])).rows[0].id;
+  response = await post('billing/adjust-invoice',{invoiceId:renewal,adjustment:'void',note:'Fictional invoice voided for isolated correction test.'},patient);
+  assert.match(response.headers.get('location'),/error=mfa/);
+  response = await post('billing/adjust-invoice',{invoiceId:renewal,adjustment:'void',note:'Fictional invoice voided for isolated correction test.'},admin);
+  assert.match(response.headers.get('location'),/saved=1/);
+  response = await post('billing/submit',{invoiceId:renewal,reference:`FICTIONAL-VOID-${fixture.slice(0,8)}`},pro);
+  assert.match(response.headers.get('location'),/error=denied/);
+  response = await post('billing/adjust-invoice',{invoiceId:renewal,adjustment:'reopen',note:'Fictional invoice reopened after isolated correction test.'},admin);
+  assert.match(response.headers.get('location'),/saved=1/);
   response = await post('billing/submit',{invoiceId:renewal,reference:`FICTIONAL-RENEW-${fixture.slice(0,8)}`},pro);
   assert.match(response.headers.get('location'),/saved=1/);
   const renewalSubmission = (await db.query("SELECT id FROM medbook_v2.payment_submissions WHERE invoice_id=$1",[renewal])).rows[0].id;

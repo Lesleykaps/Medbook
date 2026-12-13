@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AuthCard } from "@/components/v2/auth-card";
+import { AdminNav } from "@/components/v2/admin-nav";
 import { authTransaction } from "@/lib/v2/runtime";
 import { requireAdmin, VerificationError } from "@/lib/v2/verification";
 
@@ -29,6 +30,7 @@ export default async function VerificationQueue({ searchParams }: { searchParams
   }
   const query = await searchParams;
   return <AuthCard wide eyebrow="MedBook administration" title="Verification queue" description="Review each independent practitioner's application and scanned evidence before making an audited decision." error={query.error} notice={query.reviewed ? "Your decision was recorded." : undefined}>
+    <AdminNav />
     {rows.length ? rows.map(item => <article key={item.id} className="v2-review">
       <h2>{item.public_name || item.email}</h2>
       <p>{item.email} · Application version {item.version} · {item.evidence_count} scanned credential(s)</p>

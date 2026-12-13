@@ -28,6 +28,7 @@ async function offering(c: PoolClient, slug: string, serviceId: string, lock = f
       p.public_name,p.booking_notice_hours,p.cancellation_notice_hours,p.confirmation_mode,p.review_window_hours,p.owner_user_id
     FROM medbook_v2.practitioner_workspaces p
     JOIN medbook_v2.users u ON u.id=p.owner_user_id
+    JOIN medbook_v2.professions f ON f.id=p.profession_id AND f.active
     JOIN medbook_v2.services s ON s.practitioner_id=p.id AND s.id=$2 AND s.active
     JOIN medbook_v2.subscriptions sub ON sub.practitioner_id=p.id
     WHERE p.slug=$1 AND p.verification_status='approved' AND p.publication_enabled AND p.suspended_at IS NULL

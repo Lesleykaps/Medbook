@@ -13,25 +13,28 @@ export function remainingTrialDays(subscription: Subscription | null) {
 }
 export class SubscriptionError extends Error { constructor(public code: "denied" | "unavailable" | "conflict" | "invalid" | "mfa") { super(code); } }
 
-export async function reconcileSubscriptions(c: PoolClient, asOf = new Date()) {
+export async function reconcileSubscriptions(c: PoolClient, asOf = new Date(), onlyPractitioners?: string[]) {
   if (Number.isNaN(asOf.getTime())) throw new SubscriptionError("invalid");
   const ended = await c.query<{ practitioner_id: string; status: string }>(`
     UPDATE medbook_v2.subscriptions SET status=CASE WHEN cancel_at_period_end THEN 'cancelled' ELSE 'expired' END,
       updated_at=$1 WHERE status='trial_active' AND trial_ends_at<=$1
-    RETURNING practitioner_id,status`,[asOf]);
+      AND ($2::uuid[] IS NULL OR practitioner_id=ANY($2))
+    RETURNING practitioner_id,status`,[asOf,onlyPractitioners ?? null]);
   const overdue = await c.query<{ practitioner_id: string; status: string }>(`
     UPDATE medbook_v2.subscriptions SET status=CASE WHEN cancel_at_period_end THEN 'cancelled' ELSE 'past_due' END,
       updated_at=$1 WHERE status='active' AND period_ends_at<=$1
-    RETURNING practitioner_id,status`,[asOf]);
+      AND ($2::uuid[] IS NULL OR practitioner_id=ANY($2))
+    RETURNING practitioner_id,status`,[asOf,onlyPractitioners ?? null]);
   for (const item of [...ended.rows,...overdue.rows]) await c.query(
     "INSERT INTO medbook_v2.subscription_events(practitioner_id,kind) VALUES($1,$2)",[item.practitioner_id,item.status]);
   await c.query(`INSERT INTO medbook_v2.subscription_invoices(invoice_number,practitioner_id,cycle_key,amount_minor,currency)
     SELECT 'MBI-'||upper(left(replace(gen_random_uuid()::text,'-',''),16)),s.practitioner_id,
       CASE WHEN s.status IN ('trial_active','expired') THEN s.trial_ends_at ELSE s.period_ends_at END,4000,'USD'
     FROM medbook_v2.subscriptions s WHERE NOT s.cancel_at_period_end
+      AND ($2::uuid[] IS NULL OR s.practitioner_id=ANY($2))
       AND s.status IN ('trial_active','active','expired','past_due')
       AND CASE WHEN s.status IN ('trial_active','expired') THEN s.trial_ends_at ELSE s.period_ends_at END <= $1::timestamptz+interval '7 days'
-    ON CONFLICT(practitioner_id,cycle_key) DO NOTHING`,[asOf]);
+    ON CONFLICT(practitioner_id,cycle_key) DO NOTHING`,[asOf,onlyPractitioners ?? null]);
   await c.query(`INSERT INTO medbook_v2.billing_notifications(practitioner_id,kind,cycle_key)
     SELECT s.practitioner_id,v.kind,v.cycle_key FROM medbook_v2.subscriptions s
     CROSS JOIN LATERAL (SELECT CASE WHEN s.status IN ('trial_active','expired') THEN s.trial_ends_at ELSE s.period_ends_at END AS cycle_key,
@@ -40,7 +43,8 @@ export async function reconcileSubscriptions(c: PoolClient, asOf = new Date()) {
         WHEN CASE WHEN s.status='trial_active' THEN s.trial_ends_at ELSE s.period_ends_at END <= $1::timestamptz+interval '1 day' THEN 'due_tomorrow'
         ELSE 'due_soon' END AS kind) v
     WHERE s.status IN ('trial_active','active','expired','past_due') AND v.cycle_key<=$1::timestamptz+interval '7 days'
-    ON CONFLICT(practitioner_id,kind,cycle_key) DO NOTHING`,[asOf]);
+      AND ($2::uuid[] IS NULL OR s.practitioner_id=ANY($2))
+    ON CONFLICT(practitioner_id,kind,cycle_key) DO NOTHING`,[asOf,onlyPractitioners ?? null]);
   return ended.rows.length + overdue.rows.length;
 }
 
@@ -167,8 +171,8 @@ export async function financeDashboard(c: PoolClient, token: string) {
     FROM medbook_v2.payment_submissions p JOIN medbook_v2.subscription_invoices i ON i.id=p.invoice_id
     JOIN medbook_v2.practitioner_workspaces w ON w.id=i.practitioner_id JOIN medbook_v2.users u ON u.id=w.owner_user_id
     WHERE p.status='submitted' ORDER BY p.submitted_at LIMIT 100`)).rows;
-  const invoices = (await c.query<{ invoice_number: string; status: string; amount_minor: number; cycle_key: Date; public_name: string | null }>(`
-    SELECT i.invoice_number,i.status,i.amount_minor,i.cycle_key,w.public_name FROM medbook_v2.subscription_invoices i
+  const invoices = (await c.query<{ id: string; invoice_number: string; status: string; amount_minor: number; cycle_key: Date; public_name: string | null }>(`
+    SELECT i.id,i.invoice_number,i.status,i.amount_minor,i.cycle_key,w.public_name FROM medbook_v2.subscription_invoices i
     JOIN medbook_v2.practitioner_workspaces w ON w.id=i.practitioner_id ORDER BY i.issued_at DESC LIMIT 100`)).rows;
   const receipts = (await c.query<{ receipt_number: string; invoice_number: string; issued_at: Date; period_starts_at: Date;
     period_ends_at: Date; public_name: string | null }>(`
@@ -178,6 +182,24 @@ export async function financeDashboard(c: PoolClient, token: string) {
   const counts = (await c.query<{ status: string; count: number }>(
     "SELECT status,count(*)::int AS count FROM medbook_v2.subscriptions GROUP BY status")).rows;
   return { instructions,pending,invoices,receipts,counts };
+}
+
+export async function adjustInvoice(c: PoolClient, token: string, id: string, action: "void" | "reopen", note: string) {
+  const adminId = await requireAdmin(c,token,"finance");
+  const invoiceId = z.uuid().parse(id);
+  const decision = z.enum(["void","reopen"]).parse(action);
+  const reason = z.string().trim().min(10).max(1000).parse(note);
+  const expected = decision==="void" ? "outstanding" : "void";
+  const status = decision==="void" ? "void" : "outstanding";
+  const result = await c.query<{ practitioner_id: string }>(`
+    UPDATE medbook_v2.subscription_invoices i SET status=$3 WHERE i.id=$1 AND i.status=$2
+      AND NOT EXISTS(SELECT 1 FROM medbook_v2.payment_submissions p WHERE p.invoice_id=i.id AND p.status IN ('submitted','approved'))
+    RETURNING i.practitioner_id`,[invoiceId,expected,status]);
+  if (!result.rowCount) throw new SubscriptionError("conflict");
+  await c.query("INSERT INTO medbook_v2.subscription_events(practitioner_id,actor_user_id,kind) VALUES($1,$2,$3)",
+    [result.rows[0].practitioner_id,adminId,`invoice_${decision}`]);
+  await c.query("INSERT INTO medbook_v2.audit_events(actor_user_id,action,subject_type,subject_id,detail) VALUES($1,$2,'subscription_invoice',$3,$4)",
+    [adminId,`billing.invoice_${decision}`,invoiceId,reason]);
 }
 
 export async function practitionerReceipt(c: PoolClient, token: string, receiptId: string) {
