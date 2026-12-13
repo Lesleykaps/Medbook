@@ -4,6 +4,7 @@ import { z } from "zod";
 import { openFactor, verifyCode } from "./admin-factor";
 import { AuthError, sessionUser } from "./auth";
 import { deletePrivateBlob, putPrivateBlob } from "./private-blob";
+import { enqueueEmail } from "./email-outbox";
 
 const digest = (value: string) => createHash("sha256").update(value).digest();
 export class VerificationError extends Error {
@@ -143,8 +144,13 @@ export async function reviewApplication(c: PoolClient, token: string, input: z.i
     [data.applicationId,data.decision,data.note || null,adminId]);
   await c.query("UPDATE medbook_v2.practitioner_workspaces SET verification_status=$2,publication_enabled=false WHERE id=$1",
     [result.rows[0].practitioner_id,data.decision]);
-  await c.query("INSERT INTO medbook_v2.verification_events(application_id,actor_user_id,from_status,to_status,note) VALUES($1,$2,'submitted',$3,$4)",
+  const notice = await c.query<{id:string}>("INSERT INTO medbook_v2.verification_events(application_id,actor_user_id,from_status,to_status,note) VALUES($1,$2,'submitted',$3,$4) RETURNING id",
     [data.applicationId,adminId,data.decision,data.note || null]);
+  const owner = await c.query<{email:string}>(`SELECT u.email FROM medbook_v2.practitioner_workspaces w
+    JOIN medbook_v2.users u ON u.id=w.owner_user_id WHERE w.id=$1`,[result.rows[0].practitioner_id]);
+  await enqueueEmail(c,"verification",String(notice.rows[0].id),owner.rows[0].email,
+    "MedBook practitioner verification update",
+    `Your verification application is ${data.decision.replaceAll("_"," ")}.${data.note ? `\n\nReview note: ${data.note}` : ""}\n\nSign in to MedBook to review the next step.`);
   await c.query("INSERT INTO medbook_v2.audit_events(actor_user_id,action,subject_type,subject_id) VALUES($1,$2,'verification_application',$3)",
     [adminId,`verification.${data.decision}`,data.applicationId]);
 }

@@ -22,15 +22,17 @@ if (existsSync(configFile)) {
   await new Promise(resolve => probe.close(resolve));
   config = { port, ownerPassword: randomBytes(24).toString('hex'), authPassword: randomBytes(24).toString('hex'),
     webPassword: randomBytes(24).toString('hex'), publicPassword: randomBytes(24).toString('hex'), scannerPassword: randomBytes(24).toString('hex'),
+    mailerPassword: randomBytes(24).toString('hex'),
     adminFactorKey: randomBytes(32).toString('hex'),
     evidenceKey: randomBytes(32).toString('hex') };
   await writeFile(configFile, JSON.stringify(config), { flag: 'wx', mode: 0o600 });
 }
-if (!config.adminFactorKey || !config.evidenceKey || !config.publicPassword || !config.scannerPassword) {
+if (!config.adminFactorKey || !config.evidenceKey || !config.publicPassword || !config.scannerPassword || !config.mailerPassword) {
   config.adminFactorKey ||= randomBytes(32).toString('hex');
   config.evidenceKey ||= randomBytes(32).toString('hex');
   config.publicPassword ||= randomBytes(24).toString('hex');
   config.scannerPassword ||= randomBytes(24).toString('hex');
+  config.mailerPassword ||= randomBytes(24).toString('hex');
   await writeFile(configFile, JSON.stringify(config), { mode: 0o600 });
 }
 
@@ -66,7 +68,7 @@ try {
         await client.query('INSERT INTO medbook_v2._dev_migrations(name) VALUES($1)', [name]);
       }
     }
-    const roles = await client.query("SELECT rolname FROM pg_roles WHERE rolname IN ('medbook_v2_local_auth','medbook_v2_local_web','medbook_v2_local_public','medbook_v2_local_scanner')");
+    const roles = await client.query("SELECT rolname FROM pg_roles WHERE rolname IN ('medbook_v2_local_auth','medbook_v2_local_web','medbook_v2_local_public','medbook_v2_local_scanner','medbook_v2_local_mailer')");
     const existing = new Set(roles.rows.map(row => row.rolname));
     if (!existing.has('medbook_v2_local_auth')) {
       await client.query(`CREATE ROLE medbook_v2_local_auth LOGIN PASSWORD '${config.authPassword}'`);
@@ -83,6 +85,10 @@ try {
     if (!existing.has('medbook_v2_local_scanner')) {
       await client.query(`CREATE ROLE medbook_v2_local_scanner LOGIN PASSWORD '${config.scannerPassword}'`);
       await client.query('GRANT medbook_v2_scanner TO medbook_v2_local_scanner');
+    }
+    if (!existing.has('medbook_v2_local_mailer')) {
+      await client.query(`CREATE ROLE medbook_v2_local_mailer LOGIN PASSWORD '${config.mailerPassword}'`);
+      await client.query('GRANT medbook_v2_mailer TO medbook_v2_local_mailer');
     }
   } finally { await client.end(); }
   app = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'dev', '--webpack', '-p', '3478', '-H', '127.0.0.1'], {

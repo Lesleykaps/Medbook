@@ -4,6 +4,7 @@ import { z } from "zod";
 import { sessionUser } from "./auth";
 import { requireAdmin } from "./verification";
 import { removePaymentProof, storePaymentProof } from "./payment-proof";
+import { enqueueEmail } from "./email-outbox";
 
 export type Subscription = { status: string; trial_started_at: Date | null; trial_ends_at: Date | null;
   period_ends_at: Date | null; cancel_at_period_end: boolean; updated_at: Date };
@@ -35,7 +36,7 @@ export async function reconcileSubscriptions(c: PoolClient, asOf = new Date(), o
       AND s.status IN ('trial_active','active','expired','past_due')
       AND CASE WHEN s.status IN ('trial_active','expired') THEN s.trial_ends_at ELSE s.period_ends_at END <= $1::timestamptz+interval '7 days'
     ON CONFLICT(practitioner_id,cycle_key) DO NOTHING`,[asOf,onlyPractitioners ?? null]);
-  await c.query(`INSERT INTO medbook_v2.billing_notifications(practitioner_id,kind,cycle_key)
+  const notices = await c.query<{id:string;practitioner_id:string;kind:string;cycle_key:Date}>(`INSERT INTO medbook_v2.billing_notifications(practitioner_id,kind,cycle_key)
     SELECT s.practitioner_id,v.kind,v.cycle_key FROM medbook_v2.subscriptions s
     CROSS JOIN LATERAL (SELECT CASE WHEN s.status IN ('trial_active','expired') THEN s.trial_ends_at ELSE s.period_ends_at END AS cycle_key,
       CASE WHEN s.status IN ('expired','past_due') THEN 'entitlement_expired'
@@ -44,7 +45,13 @@ export async function reconcileSubscriptions(c: PoolClient, asOf = new Date(), o
         ELSE 'due_soon' END AS kind) v
     WHERE s.status IN ('trial_active','active','expired','past_due') AND v.cycle_key<=$1::timestamptz+interval '7 days'
       AND ($2::uuid[] IS NULL OR s.practitioner_id=ANY($2))
-    ON CONFLICT(practitioner_id,kind,cycle_key) DO NOTHING`,[asOf,onlyPractitioners ?? null]);
+    ON CONFLICT(practitioner_id,kind,cycle_key) DO NOTHING RETURNING id,practitioner_id,kind,cycle_key`,[asOf,onlyPractitioners ?? null]);
+  for (const notice of notices.rows) {
+    const owner = await c.query<{email:string}>(`SELECT u.email FROM medbook_v2.practitioner_workspaces w
+      JOIN medbook_v2.users u ON u.id=w.owner_user_id WHERE w.id=$1`,[notice.practitioner_id]);
+    await enqueueEmail(c,"billing",notice.id,owner.rows[0].email,"MedBook Pro subscription update",
+      `Your MedBook Pro subscription has a ${notice.kind.replaceAll("_"," ")} notice for ${notice.cycle_key.toISOString().slice(0,10)}. Sign in to review your subscription and invoice.`);
+  }
   return ended.rows.length + overdue.rows.length;
 }
 
@@ -157,6 +164,11 @@ export async function reviewPayment(c: PoolClient, token: string, input: z.input
   }
   await c.query("INSERT INTO medbook_v2.audit_events(actor_user_id,action,subject_type,subject_id) VALUES($1,$2,'payment_submission',$3)",
     [adminId,`billing.payment_${data.decision}`,data.submissionId]);
+  const owner = await c.query<{email:string}>(`SELECT u.email FROM medbook_v2.practitioner_workspaces w
+    JOIN medbook_v2.users u ON u.id=w.owner_user_id WHERE w.id=$1`,[invoice.practitioner_id]);
+  await enqueueEmail(c,"payment",data.submissionId,owner.rows[0].email,
+    data.decision === "approved" ? "MedBook payment verified" : "MedBook payment needs attention",
+    `Your submitted MedBook Pro payment was ${data.decision}.${data.note ? `\n\nReview note: ${data.note}` : ""}\n\nSign in to review your subscription.`);
   return data.decision;
 }
 

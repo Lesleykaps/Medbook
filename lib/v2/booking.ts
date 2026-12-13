@@ -2,6 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import type { PoolClient } from "pg";
 import { z } from "zod";
 import { sessionUser } from "./auth";
+import { enqueueEmail } from "./email-outbox";
 
 const hash = (value: string) => createHash("sha256").update(value).digest();
 const dayInput = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value => !Number.isNaN(Date.parse(`${value}T00:00:00Z`)) && new Date(`${value}T00:00:00Z`).toISOString().slice(0,10) === value);
@@ -45,12 +46,23 @@ async function event(c: PoolClient, appointmentId: string, kind: string, actorId
     [appointmentId,actorId,kind,detail]);
 }
 async function notify(c: PoolClient, a: Pick<Appointment,"id" | "owner_user_id" | "patient_user_id" | "guest_contact_id">, kind: string) {
-  await c.query(`INSERT INTO medbook_v2.booking_notifications(appointment_id,recipient_user_id,kind)
-    VALUES($1,$2,$3)`, [a.id,a.owner_user_id,kind]);
-  if (a.patient_user_id) await c.query(`INSERT INTO medbook_v2.booking_notifications(appointment_id,recipient_user_id,kind)
-    VALUES($1,$2,$3)`, [a.id,a.patient_user_id,kind]);
-  if (a.guest_contact_id) await c.query(`INSERT INTO medbook_v2.booking_notifications(appointment_id,guest_contact_id,kind)
-    VALUES($1,$2,$3)`,[a.id,a.guest_contact_id,kind]);
+  const reference = (await c.query<{reference:string}>("SELECT reference FROM medbook_v2.appointments WHERE id=$1",[a.id])).rows[0].reference;
+  const subject = "MedBook appointment update";
+  for (const userId of [a.owner_user_id,a.patient_user_id].filter((id): id is string => Boolean(id))) {
+    const notice = await c.query<{id:string}>(`INSERT INTO medbook_v2.booking_notifications(appointment_id,recipient_user_id,kind)
+      VALUES($1,$2,$3) RETURNING id`,[a.id,userId,kind]);
+    const recipient = await c.query<{email:string; enabled:boolean}>(`SELECT u.email,coalesce(p.email_booking_updates,true) AS enabled
+      FROM medbook_v2.users u LEFT JOIN medbook_v2.notification_preferences p ON p.user_id=u.id WHERE u.id=$1`,[userId]);
+    if (recipient.rows[0]?.enabled) await enqueueEmail(c,"booking",notice.rows[0].id,recipient.rows[0].email,
+      subject,`Appointment ${reference} is ${kind.replaceAll("_"," ")}. Sign in to MedBook to review the current details.`);
+  }
+  if (a.guest_contact_id) {
+    const notice = await c.query<{id:string}>(`INSERT INTO medbook_v2.booking_notifications(appointment_id,guest_contact_id,kind)
+      VALUES($1,$2,$3) RETURNING id`,[a.id,a.guest_contact_id,kind]);
+    const guest = await c.query<{email:string}>("SELECT email FROM medbook_v2.guest_contacts WHERE id=$1",[a.guest_contact_id]);
+    await enqueueEmail(c,"booking",notice.rows[0].id,guest.rows[0].email,subject,
+      `Appointment ${reference} is ${kind.replaceAll("_"," ")}. Use guest booking recovery with your email and reference to review it.`);
+  }
 }
 export async function expireRequests(c: PoolClient) {
   const result = await c.query<{ id: string; owner_user_id: string; patient_user_id: string | null; guest_contact_id: string | null }>(
