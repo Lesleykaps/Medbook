@@ -1,24 +1,67 @@
 import { cookies } from "next/headers";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AuthCard } from "@/components/v2/auth-card";
-import { asPractitioner, ownAvailability, ownProfile, ownServices } from "@/lib/v2/practitioner";
+import { applicationHistory, asPractitioner, ownAvailability, ownExceptions, ownProfile, ownServices, professions, specialties } from "@/lib/v2/practitioner";
 
 export const dynamic = "force-dynamic";
-export default async function PractitionerOnboarding({ searchParams }: { searchParams: Promise<{ saved?: string; service?: string; availability?: string; error?: string }> }) {
+export default async function PractitionerOnboarding({ searchParams }: { searchParams: Promise<{ saved?: string; service?: string; availability?: string; scanned?: string; quarantined?: string; submitted?: string; published?: string; error?: string }> }) {
   const token = (await cookies()).get("medbook_v2_session")?.value;
   if (!token) redirect("/signin");
-  const { profile, services, availability } = await asPractitioner(token, async c => ({ profile: await ownProfile(c), services: await ownServices(c), availability: await ownAvailability(c) }));
+  const { profile, services, availability, exceptions, categories, history, specialtyOptions } = await asPractitioner(token, async c => {
+    const profile = await ownProfile(c);
+    return { profile, services: await ownServices(c), availability: await ownAvailability(c), exceptions: await ownExceptions(c), categories: await professions(c),
+      history: await applicationHistory(c), specialtyOptions: await specialties(c, profile?.profession_id ?? null) };
+  });
   if (!profile) redirect("/v2/account");
   const query = await searchParams;
-  return <AuthCard eyebrow="MedBook Pro" title="Your practitioner profile" description="Prepare your private profile. It will not appear in search until professional verification and publication checks are complete." error={query.error} notice={query.saved ? "Your profile draft was saved." : query.service ? "Your service draft was saved." : query.availability ? "Your weekly hours were saved." : undefined}>
+  const steps = [
+    ["Professional profile", Boolean(profile.public_name && profile.title && (profile.biography?.trim().length ?? 0) >= 40)],
+    ["Profession and policy", Boolean(profile.profession_id)],
+    ["Active consultation service", services.some(service => service.active)],
+    ["Weekly availability", availability.length > 0],
+    ["Scanned credential", history.evidence.some(item => item.scan_status === "clean")],
+  ] as const;
+  const ready = steps.every(([,complete]) => complete);
+  const application = history.applications[0];
+  return <AuthCard wide eyebrow="MedBook Pro" title="Your practitioner profile" description="Prepare your private profile. It will not appear in search until professional verification and publication checks are complete." error={query.error} notice={query.saved ? "Your profile draft was saved." : query.service ? "Your service draft was saved." : query.availability ? "Your weekly hours were saved." : query.scanned ? "Your development fixture credential passed the local check." : query.quarantined ? "Your credential is quarantined pending a security scan." : query.submitted ? "Your application was submitted for verification." : query.published ? "Your publication choice was saved." : undefined}>
+    <h2>Onboarding progress</h2>
+    <p>{steps.filter(([,complete]) => complete).length} of {steps.length} steps complete. Your changes are saved as you go.</p>
+    <ol className="v2-steps">{steps.map(([label,complete]) => <li key={label} className={complete ? "complete" : ""}>{complete ? "Complete" : "To do"}: {label}</li>)}</ol>
+    <p>Verification status: <strong>{application?.status.replaceAll("_"," ") ?? "Not started"}</strong></p>
+    {application?.decision_note && <p className="v2-note">Reviewer note: {application.decision_note}</p>}
+    <p><Link href="/v2/preview">Preview your private public profile</Link></p>
     <form className="v2-form" action="/api/v2/practitioner/profile" method="post">
       <label>Public name<input name="publicName" defaultValue={profile.public_name ?? ""} required minLength={2} maxLength={160} /></label>
       <label>Professional title<input name="title" defaultValue={profile.title ?? ""} required minLength={2} maxLength={160} /></label>
-      <label>About your practice<textarea name="biography" defaultValue={profile.biography ?? ""} maxLength={3000} rows={7} /></label>
+      <label>About your practice<textarea name="biography" defaultValue={profile.biography ?? ""} minLength={40} maxLength={3000} rows={7} /></label>
       <button type="submit">Save draft</button>
     </form>
+    {specialtyOptions.available.length > 0 && <section><h2>Specialties</h2><p>Select the areas that describe your practice.</p>
+      <ul>{specialtyOptions.available.map(item => { const selected = specialtyOptions.selected.includes(item.id); return <li key={item.id}>{item.name}
+        <form action="/api/v2/practitioner/manage" method="post"><input type="hidden" name="action" value="specialty" /><input type="hidden" name="id" value={item.id} /><input type="hidden" name="selected" value={selected ? "false" : "true"} /><button type="submit">{selected ? "Remove" : "Add"}</button></form>
+      </li>; })}</ul>
+    </section>}
+    <h2>Profession and booking policy</h2>
+    <form className="v2-form" action="/api/v2/practitioner/manage" method="post">
+      <input type="hidden" name="action" value="settings" />
+      <label>Profession<select name="professionId" defaultValue={profile.profession_id ?? ""} required><option value="">Choose a profession</option>{categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
+      <label>Minimum notice before booking (hours)<input name="bookingNoticeHours" type="number" min={0} max={720} defaultValue={profile.booking_notice_hours} required /></label>
+      <label>Cancellation notice (hours)<input name="cancellationNoticeHours" type="number" min={0} max={720} defaultValue={profile.cancellation_notice_hours} required /></label>
+      <label className="v2-check"><input name="acceptsNewPatients" type="checkbox" defaultChecked={profile.accepts_new_patients} />Accepting new patients</label>
+      <button type="submit">Save profession and policy</button>
+    </form>
     <h2>Services</h2>
-    {services.length ? <ul>{services.map((service, index) => <li key={index}>{service.name} · {service.duration_minutes} minutes · {service.currency} {(service.fee_minor / 100).toFixed(2)}</li>)}</ul> : <p>No services added yet.</p>}
+    {services.length ? <ul>{services.map(service => <li key={service.id}><strong>{service.name}</strong> · {service.active ? "Active" : "Draft"}
+      <form action="/api/v2/practitioner/manage" method="post" className="v2-form"><input type="hidden" name="action" value="service-edit" /><input type="hidden" name="id" value={service.id} />
+        <label>Service name<input name="name" defaultValue={service.name} required minLength={2} maxLength={120} /></label>
+        <label>Description<textarea name="description" defaultValue={service.description ?? ""} maxLength={1000} rows={3} /></label>
+        <label>Duration in minutes<input name="durationMinutes" type="number" min={5} max={480} defaultValue={service.duration_minutes} required /></label>
+        <label>Fee amount<input name="feeMajor" type="number" min={0} step="0.01" defaultValue={(service.fee_minor / 100).toFixed(2)} required /></label>
+        <label>Currency<select name="currency" defaultValue={service.currency}><option value="USD">USD</option><option value="ZWL">ZWL</option></select></label>
+        <button type="submit">Save service</button></form>
+      <form action="/api/v2/practitioner/manage" method="post"><input type="hidden" name="action" value="service-active" /><input type="hidden" name="id" value={service.id} /><input type="hidden" name="active" value={service.active ? "false" : "true"} /><button type="submit">{service.active ? "Pause service" : "Activate service"}</button></form>
+    </li>)}</ul> : <p>No services added yet.</p>}
     <form className="v2-form" action="/api/v2/practitioner/service" method="post">
       <label>Service name<input name="name" required minLength={2} maxLength={120} /></label>
       <label>Description<textarea name="description" maxLength={1000} rows={4} /></label>
@@ -28,12 +71,37 @@ export default async function PractitionerOnboarding({ searchParams }: { searchP
       <button type="submit">Add service draft</button>
     </form>
     <h2>Weekly availability</h2>
-    {availability.length ? <ul>{availability.map(rule => <li key={rule.weekday}>{["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][rule.weekday]} · {rule.starts_local.slice(0,5)}–{rule.ends_local.slice(0,5)} (Harare time)</li>)}</ul> : <p>No weekly hours added yet.</p>}
+    {availability.length ? <ul>{availability.map(rule => <li key={rule.id}>{["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][rule.weekday]} · {rule.starts_local.slice(0,5)}–{rule.ends_local.slice(0,5)} (Harare time)
+      <form action="/api/v2/practitioner/manage" method="post" className="v2-form"><input type="hidden" name="action" value="availability-edit" /><input type="hidden" name="id" value={rule.id} /><input type="hidden" name="weekday" value={rule.weekday} />
+        <label>Start<input type="time" name="startsLocal" defaultValue={rule.starts_local.slice(0,5)} required /></label>
+        <label>End<input type="time" name="endsLocal" defaultValue={rule.ends_local.slice(0,5)} required /></label><button type="submit">Save hours</button></form>
+    </li>)}</ul> : <p>No weekly hours added yet.</p>}
     <form className="v2-form" action="/api/v2/practitioner/availability" method="post">
       <label>Day<select name="weekday">{["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].map((day, index) => <option key={day} value={index + 1}>{day}</option>)}</select></label>
       <label>Start time<input type="time" name="startsLocal" required /></label>
       <label>End time<input type="time" name="endsLocal" required /></label>
       <button type="submit">Add weekly hours</button>
     </form>
+    <h2>Time away</h2><p>Block future hours when you are unavailable. Times are interpreted in Africa/Harare.</p>
+    {exceptions.length > 0 && <ul>{exceptions.map(item => <li key={item.id}>{item.starts_local} to {item.ends_local}
+      <form action="/api/v2/practitioner/manage" method="post"><input type="hidden" name="action" value="exception-remove" /><input type="hidden" name="id" value={item.id} /><button type="submit">Remove block</button></form></li>)}</ul>}
+    <form className="v2-form" action="/api/v2/practitioner/manage" method="post"><input type="hidden" name="action" value="exception-add" />
+      <label>From<input type="datetime-local" name="startsLocal" required /></label>
+      <label>Until<input type="datetime-local" name="endsLocal" required /></label><button type="submit">Block time</button>
+    </form>
+    <h2>Professional credentials</h2>
+    <p>Upload a PDF, PNG or JPEG up to 5 MB. Documents are encrypted and kept private for verification.</p>
+    {history.evidence.length > 0 && <ul>{history.evidence.map((item,index) => <li key={index}>{item.filename} · {item.scan_status}</li>)}</ul>}
+    <form className="v2-form" action="/api/v2/verification/upload" method="post" encType="multipart/form-data">
+      <label>Credential document<input name="evidence" type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" required /></label>
+      <button type="submit">Upload credential</button>
+    </form>
+    <h2>Application history</h2>
+    {history.applications.length ? <ol>{history.applications.map(item => <li key={item.id}>Version {item.version}: {item.status.replaceAll("_"," ")}{item.decision_note ? ` — ${item.decision_note}` : ""}</li>)}</ol> : <p>No application submitted yet.</p>}
+    {(!application || application.status === "draft") && <form className="v2-form" action="/api/v2/verification/submit" method="post"><button type="submit" disabled={!ready}>Submit for verification</button></form>}
+    {application?.status === "approved" && <section><h2>Publication</h2><p>{profile.publication_enabled ? "Your profile is published while your entitlement remains active." : "Your profile is approved. Publish to start your one-time 14-day MedBook Pro trial."}</p>
+      {profile.publication_enabled && <p><Link href={`/v2/practitioners/${profile.slug}`}>View public profile</Link></p>}
+      <form className="v2-form" action="/api/v2/verification/publish" method="post"><input type="hidden" name="enabled" value={profile.publication_enabled ? "false" : "true"} /><button type="submit">{profile.publication_enabled ? "Unpublish profile" : "Publish and start trial"}</button></form>
+    </section>}
   </AuthCard>;
 }

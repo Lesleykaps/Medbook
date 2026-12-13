@@ -33,9 +33,53 @@ export async function asPractitioner<T>(token: string, action: (client: PoolClie
 }
 
 export async function ownProfile(client: PoolClient) {
-  const result = await client.query<{ id: string; public_name: string | null; title: string | null; biography: string | null }>(
-    "SELECT id,public_name,title,biography FROM medbook_v2.practitioner_workspaces WHERE owner_user_id=medbook_v2.actor_id()");
+  const result = await client.query<{ id: string; public_name: string | null; title: string | null; biography: string | null;
+    profession_id: string | null; booking_notice_hours: number; cancellation_notice_hours: number; accepts_new_patients: boolean;
+    publication_enabled: boolean; slug: string }>(
+    "SELECT id,public_name,title,biography,profession_id,booking_notice_hours,cancellation_notice_hours,accepts_new_patients,publication_enabled,slug FROM medbook_v2.practitioner_workspaces WHERE owner_user_id=medbook_v2.actor_id()");
   return result.rows[0] ?? null;
+}
+export async function professions(client: PoolClient) {
+  const result = await client.query<{ id: string; name: string }>("SELECT id,name FROM medbook_v2.professions WHERE active ORDER BY name");
+  return result.rows;
+}
+export async function specialties(client: PoolClient, professionId: string | null) {
+  if (!professionId) return { available: [], selected: [] as string[] };
+  const available = await client.query<{ id: string; name: string }>(
+    "SELECT id,name FROM medbook_v2.specialties WHERE profession_id=$1 ORDER BY name", [professionId]);
+  const selected = await client.query<{ specialty_id: string }>(
+    "SELECT specialty_id FROM medbook_v2.practitioner_specialties WHERE practitioner_id=(SELECT id FROM medbook_v2.practitioner_workspaces WHERE owner_user_id=medbook_v2.actor_id())");
+  return { available: available.rows, selected: selected.rows.map(row => row.specialty_id) };
+}
+export async function saveSpecialty(client: PoolClient, specialtyId: string, selected: boolean) {
+  const id = z.uuid().parse(specialtyId);
+  if (selected) {
+    const result = await client.query(
+      `INSERT INTO medbook_v2.practitioner_specialties(practitioner_id,specialty_id)
+       SELECT p.id,$1 FROM medbook_v2.practitioner_workspaces p JOIN medbook_v2.specialties s ON s.id=$1
+       WHERE p.owner_user_id=medbook_v2.actor_id() AND p.profession_id=s.profession_id
+       ON CONFLICT DO NOTHING RETURNING specialty_id`, [id]);
+    return result.rowCount === 1;
+  }
+  const result = await client.query(
+    `DELETE FROM medbook_v2.practitioner_specialties WHERE specialty_id=$1 AND practitioner_id=(
+       SELECT id FROM medbook_v2.practitioner_workspaces WHERE owner_user_id=medbook_v2.actor_id()) RETURNING specialty_id`, [id]);
+  return result.rowCount === 1;
+}
+export const settingsInput = z.object({ professionId: z.uuid(), bookingNoticeHours: z.coerce.number().int().min(0).max(720),
+  cancellationNoticeHours: z.coerce.number().int().min(0).max(720), acceptsNewPatients: z.boolean() });
+export async function saveSettings(client: PoolClient, input: z.input<typeof settingsInput>) {
+  const data = settingsInput.parse(input);
+  const result = await client.query(
+    `UPDATE medbook_v2.practitioner_workspaces SET profession_id=$1,booking_notice_hours=$2,
+       cancellation_notice_hours=$3,accepts_new_patients=$4
+     WHERE owner_user_id=medbook_v2.actor_id() AND EXISTS(SELECT 1 FROM medbook_v2.professions WHERE id=$1 AND active)
+     RETURNING id`, [data.professionId,data.bookingNoticeHours,data.cancellationNoticeHours,data.acceptsNewPatients]);
+  if (result.rowCount) await client.query(
+    `DELETE FROM medbook_v2.practitioner_specialties WHERE practitioner_id=(
+       SELECT id FROM medbook_v2.practitioner_workspaces WHERE owner_user_id=medbook_v2.actor_id())
+       AND specialty_id NOT IN (SELECT id FROM medbook_v2.specialties WHERE profession_id=$1)`, [data.professionId]);
+  return result.rowCount === 1;
 }
 export async function saveProfile(client: PoolClient, input: z.input<typeof profileInput>) {
   const data = profileInput.parse(input);
@@ -53,9 +97,29 @@ export const serviceInput = z.object({
   currency: z.enum(["USD", "ZWL"]),
 });
 export async function ownServices(client: PoolClient) {
-  const result = await client.query<{ name: string; duration_minutes: number; fee_minor: number; currency: string }>(
-    "SELECT s.name,s.duration_minutes,s.fee_minor,s.currency FROM medbook_v2.services s JOIN medbook_v2.practitioner_workspaces p ON p.id=s.practitioner_id WHERE p.owner_user_id=medbook_v2.actor_id() ORDER BY s.name");
+  const result = await client.query<{ id: string; name: string; description: string | null; duration_minutes: number; fee_minor: number; currency: string; active: boolean }>(
+    "SELECT s.id,s.name,s.description,s.duration_minutes,s.fee_minor,s.currency,s.active FROM medbook_v2.services s JOIN medbook_v2.practitioner_workspaces p ON p.id=s.practitioner_id WHERE p.owner_user_id=medbook_v2.actor_id() ORDER BY s.name");
   return result.rows;
+}
+export async function setServiceActive(client: PoolClient, id: string, active: boolean) {
+  const serviceId = z.uuid().parse(id);
+  const result = await client.query(
+    `UPDATE medbook_v2.services SET active=$2 WHERE id=$1 AND EXISTS(
+       SELECT 1 FROM medbook_v2.practitioner_workspaces p WHERE p.id=practitioner_id AND p.owner_user_id=medbook_v2.actor_id())
+     RETURNING id`, [serviceId,active]);
+  return result.rowCount === 1;
+}
+export async function editService(client: PoolClient, id: string, input: z.input<typeof serviceInput>) {
+  const serviceId = z.uuid().parse(id);
+  const data = serviceInput.parse(input);
+  const [whole, cents = ""] = data.feeMajor.split(".");
+  const feeMinor = Number(whole) * 100 + Number(cents.padEnd(2, "0"));
+  const result = await client.query(
+    `UPDATE medbook_v2.services SET name=$2,description=$3,duration_minutes=$4,fee_minor=$5,currency=$6
+     WHERE id=$1 AND EXISTS(SELECT 1 FROM medbook_v2.practitioner_workspaces p
+       WHERE p.id=practitioner_id AND p.owner_user_id=medbook_v2.actor_id()) RETURNING id`,
+    [serviceId,data.name,data.description,data.durationMinutes,feeMinor,data.currency]);
+  return result.rowCount === 1;
 }
 export async function addService(client: PoolClient, input: z.input<typeof serviceInput>) {
   const data = serviceInput.parse(input);
@@ -74,8 +138,8 @@ export const availabilityInput = z.object({
   endsLocal: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
 }).refine(value => value.startsLocal < value.endsLocal);
 export async function ownAvailability(client: PoolClient) {
-  const result = await client.query<{ weekday: number; starts_local: string; ends_local: string }>(
-    "SELECT r.weekday,r.starts_local::text,r.ends_local::text FROM medbook_v2.availability_rules r JOIN medbook_v2.practitioner_workspaces p ON p.id=r.practitioner_id WHERE p.owner_user_id=medbook_v2.actor_id() ORDER BY r.weekday");
+  const result = await client.query<{ id: string; weekday: number; starts_local: string; ends_local: string }>(
+    "SELECT r.id,r.weekday,r.starts_local::text,r.ends_local::text FROM medbook_v2.availability_rules r JOIN medbook_v2.practitioner_workspaces p ON p.id=r.practitioner_id WHERE p.owner_user_id=medbook_v2.actor_id() ORDER BY r.weekday");
   return result.rows;
 }
 export async function addAvailability(client: PoolClient, input: z.input<typeof availabilityInput>) {
@@ -86,4 +150,52 @@ export async function addAvailability(client: PoolClient, input: z.input<typeof 
      WHERE owner_user_id=medbook_v2.actor_id() ON CONFLICT(practitioner_id,weekday) DO NOTHING RETURNING id`,
     [data.weekday, data.startsLocal, data.endsLocal]);
   return result.rowCount === 1;
+}
+export async function editAvailability(client: PoolClient, id: string, input: z.input<typeof availabilityInput>) {
+  const ruleId = z.uuid().parse(id);
+  const data = availabilityInput.parse(input);
+  const result = await client.query(
+    `UPDATE medbook_v2.availability_rules SET starts_local=$2,ends_local=$3
+     WHERE id=$1 AND weekday=$4 AND EXISTS(SELECT 1 FROM medbook_v2.practitioner_workspaces p
+       WHERE p.id=practitioner_id AND p.owner_user_id=medbook_v2.actor_id()) RETURNING id`,
+    [ruleId,data.startsLocal,data.endsLocal,data.weekday]);
+  return result.rowCount === 1;
+}
+export const exceptionInput = z.object({
+  startsLocal: z.string().regex(/^\d{4}-\d{2}-\d{2}T([01]\d|2[0-3]):[0-5]\d$/),
+  endsLocal: z.string().regex(/^\d{4}-\d{2}-\d{2}T([01]\d|2[0-3]):[0-5]\d$/),
+}).refine(value => value.startsLocal < value.endsLocal);
+export async function ownExceptions(client: PoolClient) {
+  const result = await client.query<{ id: string; starts_local: string; ends_local: string }>(
+    `SELECT e.id,to_char(e.starts_at AT TIME ZONE 'Africa/Harare','YYYY-MM-DD HH24:MI') AS starts_local,
+      to_char(e.ends_at AT TIME ZONE 'Africa/Harare','YYYY-MM-DD HH24:MI') AS ends_local
+     FROM medbook_v2.availability_exceptions e JOIN medbook_v2.practitioner_workspaces p ON p.id=e.practitioner_id
+     WHERE p.owner_user_id=medbook_v2.actor_id() AND e.ends_at>now() ORDER BY e.starts_at LIMIT 50`);
+  return result.rows;
+}
+export async function addException(client: PoolClient, input: z.input<typeof exceptionInput>) {
+  const data = exceptionInput.parse(input);
+  const result = await client.query(
+    `INSERT INTO medbook_v2.availability_exceptions(practitioner_id,starts_at,ends_at,kind)
+     SELECT id,$1::timestamp AT TIME ZONE 'Africa/Harare',$2::timestamp AT TIME ZONE 'Africa/Harare','closed'
+     FROM medbook_v2.practitioner_workspaces WHERE owner_user_id=medbook_v2.actor_id()
+     RETURNING id`, [data.startsLocal.replace('T',' '),data.endsLocal.replace('T',' ')]);
+  return result.rowCount === 1;
+}
+export async function removeException(client: PoolClient, id: string) {
+  const exceptionId = z.uuid().parse(id);
+  const result = await client.query(
+    `DELETE FROM medbook_v2.availability_exceptions WHERE id=$1 AND practitioner_id=(
+      SELECT id FROM medbook_v2.practitioner_workspaces WHERE owner_user_id=medbook_v2.actor_id()) RETURNING id`, [exceptionId]);
+  return result.rowCount === 1;
+}
+export async function applicationHistory(client: PoolClient) {
+  const applications = await client.query<{ id: string; version: number; status: string; decision_note: string | null; submitted_at: Date | null; decided_at: Date | null }>(
+    `SELECT a.id,a.version,a.status,a.decision_note,a.submitted_at,a.decided_at
+     FROM medbook_v2.verification_applications a JOIN medbook_v2.practitioner_workspaces p ON p.id=a.practitioner_id
+     WHERE p.owner_user_id=medbook_v2.actor_id() ORDER BY a.version DESC`);
+  const latest = applications.rows[0];
+  const evidence = latest ? await client.query<{ filename: string; scan_status: string }>(
+    "SELECT filename,scan_status FROM medbook_v2.credential_evidence WHERE application_id=$1 ORDER BY uploaded_at DESC", [latest.id]) : null;
+  return { applications: applications.rows, evidence: evidence?.rows ?? [] };
 }

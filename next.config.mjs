@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   agentRules: false,
+  distDir: process.env.MEDBOOK_V2_BUILD_DIR || '.next',
   async headers() {
     return ['/verify-email', '/reset-password'].map(source => ({ source, headers: [
       { key: 'Referrer-Policy', value: 'no-referrer' },

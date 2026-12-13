@@ -124,8 +124,9 @@ export async function resetPassword(c: PoolClient, token: string, newPassword: s
 }
 
 export async function sessionUser(c: PoolClient, token: string) {
-  const result = await c.query<{ id: string; name: string; email: string; patient: boolean; practitioner: boolean }>(
-    `SELECT u.id,u.name,u.email,(p.user_id IS NOT NULL) AS patient,(w.owner_user_id IS NOT NULL) AS practitioner
+  const result = await c.query<{ id: string; name: string; email: string; patient: boolean; practitioner: boolean; administrator: boolean }>(
+    `SELECT u.id,u.name,u.email,(p.user_id IS NOT NULL) AS patient,(w.owner_user_id IS NOT NULL) AS practitioner,
+      EXISTS(SELECT 1 FROM medbook_v2.platform_grants g WHERE g.user_id=u.id AND g.permission='verification') AS administrator
      FROM medbook_v2.sessions s JOIN medbook_v2.users u ON u.id=s.user_id
      LEFT JOIN medbook_v2.patient_profiles p ON p.user_id=u.id
      LEFT JOIN medbook_v2.practitioner_workspaces w ON w.owner_user_id=u.id

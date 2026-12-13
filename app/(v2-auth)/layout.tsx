@@ -7,7 +7,7 @@ export default function V2AuthLayout({ children }: { children: React.ReactNode }
   return <div className="v2-shell">
     <nav className="v2-nav" aria-label="MedBook V2">
       <Link href="/"><Image src="/brand/wordmark.svg" alt="MedBook" width={132} height={35} /></Link>
-      <div className="v2-links"><Link href="/">Home</Link><Link href="/register">Patient account</Link><Link href="/pro/signup">MedBook Pro</Link><Link href="/signin">Sign in</Link></div>
+      <div className="v2-links"><Link href="/v2/marketplace">Find care</Link><Link href="/register">Create account</Link><Link href="/pro/signup">MedBook Pro</Link><Link href="/signin">Sign in</Link></div>
     </nav>
     <main className="v2-main">{children}</main>
   </div>;

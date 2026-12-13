@@ -33,6 +33,15 @@ test('V2 foundation constraints and default-deny access', async () => {
     await client.query(await readFile(new URL('../db/v2/003-practitioner-profile.sql', import.meta.url), 'utf8'));
     await client.query(await readFile(new URL('../db/v2/004-service-drafts.sql', import.meta.url), 'utf8'));
     await client.query(await readFile(new URL('../db/v2/005-availability-drafts.sql', import.meta.url), 'utf8'));
+    await client.query(await readFile(new URL('../db/v2/006-verification.sql', import.meta.url), 'utf8'));
+    await client.query(await readFile(new URL('../db/v2/007-onboarding-controls.sql', import.meta.url), 'utf8'));
+    await client.query(await readFile(new URL('../db/v2/008-publication.sql', import.meta.url), 'utf8'));
+    await client.query(await readFile(new URL('../db/v2/009-specialties.sql', import.meta.url), 'utf8'));
+    await client.query(await readFile(new URL('../db/v2/010-availability-exceptions.sql', import.meta.url), 'utf8'));
+    await client.query(await readFile(new URL('../db/v2/011-review-access-gate.sql', import.meta.url), 'utf8'));
+    await client.query(await readFile(new URL('../db/v2/012-plan.sql', import.meta.url), 'utf8'));
+    await client.query(await readFile(new URL('../db/v2/013-public-grant-tightening.sql', import.meta.url), 'utf8'));
+    await client.query(await readFile(new URL('../db/v2/014-public-session-lookup.sql', import.meta.url), 'utf8'));
     await client.query('CREATE ROLE medbook_v2_migration_owner NOLOGIN');
     await client.query('GRANT USAGE ON SCHEMA medbook_v2 TO medbook_v2_migration_owner');
     await client.query('ALTER TABLE medbook_v2.users OWNER TO medbook_v2_migration_owner');
@@ -108,6 +117,18 @@ test('V2 foundation constraints and default-deny access', async () => {
     assert.equal((await client.query('SELECT count(*)::int AS n FROM medbook_v2.appointments')).rows[0].n,2);
     await client.query("SELECT set_config('medbook.session_token','wrong',false)");
     assert.equal((await client.query('SELECT count(*)::int AS n FROM medbook_v2.users')).rows[0].n,0);
+    await client.query('RESET ROLE');
+    await client.query("UPDATE medbook_v2.practitioner_workspaces SET public_name='Fictional Clinician',title='Physiotherapist',profession_id=$2,verification_status='approved',publication_enabled=true WHERE owner_user_id=$1",[practitionerSignup.userId,profession]);
+    const publicWorkspace = (await client.query('SELECT id FROM medbook_v2.practitioner_workspaces WHERE owner_user_id=$1',[practitionerSignup.userId])).rows[0].id;
+    await client.query("INSERT INTO medbook_v2.subscriptions(practitioner_id,status,trial_started_at,trial_ends_at) VALUES($1,'trial_active',now(),now()+interval '14 days')",[publicWorkspace]);
+    await client.query('SET ROLE medbook_v2_public');
+    assert.equal((await client.query('SELECT count(*)::int AS n FROM medbook_v2.practitioner_workspaces')).rows[0].n,1);
+    await assert.rejects(client.query('SELECT * FROM medbook_v2.sessions'), { code: '42501' });
+    assert.equal((await client.query('SELECT count(*)::int AS n FROM medbook_v2.sessions')).rows[0].n,0);
+    await client.query('RESET ROLE');
+    await client.query('UPDATE medbook_v2.users SET suspended_at=now() WHERE id=$1',[practitionerSignup.userId]);
+    await client.query('SET ROLE medbook_v2_public');
+    assert.equal((await client.query('SELECT count(*)::int AS n FROM medbook_v2.practitioner_workspaces')).rows[0].n,0);
     await client.query('RESET ROLE');
     for (let attempt = 0; attempt < 8; attempt++) {
       await assert.rejects(authTransaction(c => signIn(c, 'limited@example.test', 'wrong password')),

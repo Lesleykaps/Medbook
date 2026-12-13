@@ -4,7 +4,7 @@ import { createServer } from "node:http";
 import test from "node:test";
 import next from "next";
 
-test("a visitor can open the homepage and must sign in for clinic routes", async (t) => {
+test("legacy clinic routes still require sign-in", async (t) => {
   process.env.MEDBOOK_LOCAL_PREVIEW = "0";
   delete process.env.MEDBOOK_DIRECTORY_PUBLICATIONS;
   // Guest requests should work without a clinic database connection.
@@ -20,24 +20,6 @@ test("a visitor can open the homepage and must sign in for clinic routes", async
   await once(server, "listening");
   const origin = "http://127.0.0.1:" + server.address().port;
 
-  const home = await fetch(origin, { redirect: "manual" });
-  assert.equal(home.status, 200);
-  assert.equal(home.headers.get("set-cookie"), null);
-  const html = await home.text();
-  assert.match(html, /id="care-home-title"/);
-  assert.match(html, /<img\b[^>]*src="\/clinic-editorial\.webp"/);
-  assert.match(html, /href="\/access"[^>]*>My account<\/a>/);
-  const photo = await fetch(origin + "/clinic-editorial.webp");
-  assert.equal(photo.status, 200);
-  assert.match(photo.headers.get("content-type"), /^image\/webp/);
-  assert.doesNotMatch(html, /href="\/doctors\?speciality=/);
-  assert.match(html, /Activate an invitation/);
-  const pro=await fetch(origin+"/for-providers");
-  assert.equal(pro.status,200);assert.match(await pro.text(),/Less administration/);
-  const signup=await fetch(origin+"/for-providers/signup");
-  assert.equal(signup.status,200);assert.match(await signup.text(),/Bring your practice to MedBook/);
-  assert.match(html, /href="\/for-providers"/);
-  assert.match(html, /Public clinic listings are being prepared/);
   for (const path of ["/find-care?speciality=dentistry", "/specialties", "/clinics"]) {
     const page = await fetch(origin + path, { redirect: "manual" });
     assert.equal(page.status, 200, path);

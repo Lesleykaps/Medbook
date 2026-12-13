@@ -1,0 +1,44 @@
+import { cookies } from "next/headers";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { AuthCard } from "@/components/v2/auth-card";
+import { authTransaction } from "@/lib/v2/runtime";
+import { requireAdmin, VerificationError } from "@/lib/v2/verification";
+
+export const dynamic = "force-dynamic";
+export default async function VerificationQueue({ searchParams }: { searchParams: Promise<{ error?: string; reviewed?: string }> }) {
+  const token = (await cookies()).get("medbook_v2_session")?.value;
+  if (!token) redirect("/signin");
+  let rows: { id: string; version: number; public_name: string | null; email: string; status: string; submitted_at: Date | null;
+    evidence_count: number; evidence: { id: string; filename: string }[] }[];
+  try {
+    rows = await authTransaction(async c => {
+      await requireAdmin(c, token);
+      const result = await c.query<typeof rows[number]>(
+        `SELECT a.id,a.version,a.status,a.submitted_at,p.public_name,u.email,
+           (SELECT count(*)::int FROM medbook_v2.credential_evidence e WHERE e.application_id=a.id AND e.scan_status='clean') AS evidence_count,
+           COALESCE((SELECT jsonb_agg(jsonb_build_object('id',e.id,'filename',e.filename)) FROM medbook_v2.credential_evidence e WHERE e.application_id=a.id AND e.scan_status='clean'),'[]'::jsonb) AS evidence
+         FROM medbook_v2.verification_applications a JOIN medbook_v2.practitioner_workspaces p ON p.id=a.practitioner_id
+         JOIN medbook_v2.users u ON u.id=p.owner_user_id
+         WHERE a.status='submitted' ORDER BY a.submitted_at,a.id`);
+      return result.rows;
+    });
+  } catch (error) {
+    if (error instanceof VerificationError) redirect("/v2/admin/challenge");
+    throw error;
+  }
+  const query = await searchParams;
+  return <AuthCard wide eyebrow="MedBook administration" title="Verification queue" description="Review each independent practitioner's application and scanned evidence before making an audited decision." error={query.error} notice={query.reviewed ? "Your decision was recorded." : undefined}>
+    {rows.length ? rows.map(item => <article key={item.id} className="v2-review">
+      <h2>{item.public_name || item.email}</h2>
+      <p>{item.email} · Application version {item.version} · {item.evidence_count} scanned credential(s)</p>
+      <ul>{item.evidence.map(file => <li key={file.id}><Link href={`/api/v2/verification/evidence/${file.id}`}>Download {file.filename}</Link></li>)}</ul>
+      <form className="v2-form" action="/api/v2/verification/review" method="post">
+        <input type="hidden" name="applicationId" value={item.id} />
+        <label>Decision<select name="decision"><option value="changes_requested">Request corrections</option><option value="approved">Approve</option><option value="rejected">Reject</option></select></label>
+        <label>Decision note<textarea name="note" rows={4} maxLength={2000} /></label>
+        <button type="submit">Record decision</button>
+      </form>
+    </article>) : <p>No submitted applications are waiting for review.</p>}
+  </AuthCard>;
+}
