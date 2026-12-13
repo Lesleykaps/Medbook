@@ -1,4 +1,4 @@
-import { createCipheriv, createDecipheriv, randomBytes, randomUUID } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHash, randomBytes, randomUUID } from "node:crypto";
 import type { PoolClient } from "pg";
 import { requireAdmin } from "./verification";
 import { deletePrivateBlob, getPrivateBlob, putPrivateBlob } from "./private-blob";
@@ -26,7 +26,10 @@ export async function storePaymentProof(file: File, submissionId: string) {
   const blob = Buffer.concat([iv,cipher.getAuthTag(),body]);
   const storageKey = `payment-${randomUUID()}.enc`;
   await putPrivateBlob(storageKey,blob);
-  return { storageKey, filename:file.name.slice(0,120), mimeType:type, size:bytes.length };
+  const trustedFixture = process.env.NODE_ENV !== "production" &&
+    process.env.MEDBOOK_V2_DEV_CLEAN_SHA256 === createHash("sha256").update(bytes).digest("hex");
+  return { storageKey, filename:file.name.slice(0,120), mimeType:type, size:bytes.length,
+    scanStatus: trustedFixture ? "clean" : "quarantined" };
 }
 export async function removePaymentProof(storageKey: string) {
   await deletePrivateBlob(storageKey).catch(()=>{});
@@ -34,7 +37,7 @@ export async function removePaymentProof(storageKey: string) {
 export async function readPaymentProof(c: PoolClient, token: string, submissionId: string) {
   const adminId = await requireAdmin(c,token,"finance");
   const result = await c.query<{ proof_storage_key: string | null; proof_filename: string | null }>(
-    "SELECT proof_storage_key,proof_filename FROM medbook_v2.payment_submissions WHERE id=$1",[submissionId]);
+    "SELECT proof_storage_key,proof_filename FROM medbook_v2.payment_submissions WHERE id=$1 AND proof_scan_status='clean'",[submissionId]);
   const row = result.rows[0];
   if (!row?.proof_storage_key) return null;
   const key = storage();

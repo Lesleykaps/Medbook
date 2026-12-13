@@ -27,9 +27,12 @@ export default async function AdminBilling({searchParams}:{searchParams:Promise<
       <h3>{item.public_name || item.email}</h3><p>{item.email} · {item.invoice_number} · USD {(item.amount_minor/100).toFixed(2)}</p>
       <p><strong>Claimed reference:</strong> {item.payment_reference} · Submitted {when(item.submitted_at)}</p>
       {item.note && <p><strong>Practitioner note:</strong> {item.note}</p>}
-      {item.proof_filename && <p><Link href={`/api/v2/billing/proof/${item.id}`}>Download supporting proof: {item.proof_filename}</Link></p>}
+      {item.proof_filename && <p>{item.proof_scan_status === "clean"
+        ? <Link href={`/api/v2/billing/proof/${item.id}`}>Download supporting proof: {item.proof_filename}</Link>
+        : <>Supporting proof: {item.proof_filename} · {item.proof_scan_status === "rejected" ? "rejected by security scan" : "awaiting security scan"}</>}</p>}
       <form className="v2-form" action="/api/v2/billing/review" method="post"><input type="hidden" name="submissionId" value={item.id} />
-        <label>Decision<select name="decision"><option value="rejected">Reject</option><option value="approved">Approve verified payment</option></select></label>
+        <label>Decision<select name="decision"><option value="rejected">Reject</option>{(!item.proof_filename || item.proof_scan_status === "clean") &&
+          <option value="approved">Approve verified payment</option>}</select></label>
         <label className="v2-check"><input type="checkbox" name="verifiedExternally" />I independently verified the payment in the receiving account</label>
         <label>Decision record<textarea name="note" minLength={10} maxLength={1000} rows={3} required /></label>
         <button type="submit">Record payment decision</button></form>

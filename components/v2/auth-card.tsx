@@ -9,6 +9,7 @@ const errors: Record<string, string> = {
   conflict: "This application has changed. Reload and try again.",
   denied: "This account does not have access to that action.",
   mfa: "Enter a fresh authenticator code before reviewing applications.",
+  proof_pending: "The supporting proof is awaiting a clean security scan. Review cannot approve it yet.",
 };
 export function AuthCard({ eyebrow, title, description, error, notice, children, wide = false }: {
   eyebrow: string; title: string; description: string; error?: string; notice?: string; children: React.ReactNode; wide?: boolean;

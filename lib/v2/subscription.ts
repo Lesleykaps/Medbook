@@ -11,7 +11,7 @@ export function remainingTrialDays(subscription: Subscription | null) {
   return subscription?.status === "trial_active" && subscription.trial_ends_at
     ? Math.max(0,Math.ceil((subscription.trial_ends_at.getTime()-Date.now())/86400000)) : null;
 }
-export class SubscriptionError extends Error { constructor(public code: "denied" | "unavailable" | "conflict" | "invalid" | "mfa") { super(code); } }
+export class SubscriptionError extends Error { constructor(public code: "denied" | "unavailable" | "conflict" | "invalid" | "mfa" | "proof_pending") { super(code); } }
 
 export async function reconcileSubscriptions(c: PoolClient, asOf = new Date(), onlyPractitioners?: string[]) {
   if (Number.isNaN(asOf.getTime())) throw new SubscriptionError("invalid");
@@ -112,8 +112,8 @@ export async function submitPayment(c: PoolClient, token: string, input: z.input
       const saved = await storePaymentProof(proof,result.rows[0].id);
       storageKey = saved.storageKey;
       await c.query(`UPDATE medbook_v2.payment_submissions SET proof_storage_key=$2,proof_filename=$3,
-        proof_mime_type=$4,proof_size_bytes=$5 WHERE id=$1`,
-        [result.rows[0].id,saved.storageKey,saved.filename,saved.mimeType,saved.size]);
+        proof_mime_type=$4,proof_size_bytes=$5,proof_scan_status=$6 WHERE id=$1`,
+        [result.rows[0].id,saved.storageKey,saved.filename,saved.mimeType,saved.size,saved.scanStatus]);
     }
     await c.query("INSERT INTO medbook_v2.audit_events(actor_user_id,action,subject_type,subject_id) VALUES($1,'billing.payment_submitted','payment_submission',$2)",[user.id,result.rows[0].id]);
   } catch (error) { if (storageKey) await removePaymentProof(storageKey); throw error; }
@@ -133,6 +133,12 @@ export async function reviewPayment(c: PoolClient, token: string, input: z.input
     FOR UPDATE OF i,p`,[data.submissionId]);
   if (!result.rowCount) throw new SubscriptionError("conflict");
   const invoice = result.rows[0];
+  if (data.decision === "approved") {
+    const proof = await c.query<{ proof_storage_key: string | null; proof_scan_status: string }>(
+      "SELECT proof_storage_key,proof_scan_status FROM medbook_v2.payment_submissions WHERE id=$1", [data.submissionId]);
+    if (proof.rows[0]?.proof_storage_key && proof.rows[0].proof_scan_status !== "clean")
+      throw new SubscriptionError("proof_pending");
+  }
   await c.query(`UPDATE medbook_v2.payment_submissions SET status=$2,reviewed_by=$3,reviewed_at=$4,review_note=$5 WHERE id=$1`,
     [data.submissionId,data.decision,adminId,asOf,data.note]);
   if (data.decision === "approved") {
@@ -165,9 +171,9 @@ export async function configureBilling(c: PoolClient, token: string, instruction
 export async function financeDashboard(c: PoolClient, token: string) {
   await requireAdmin(c,token,"finance");
   const instructions = (await c.query<{ payment_instructions: string }>("SELECT payment_instructions FROM medbook_v2.billing_settings WHERE id=true")).rows[0]?.payment_instructions ?? null;
-  const pending = (await c.query<{ id: string; payment_reference: string; note: string | null; proof_filename: string | null; submitted_at: Date;
+  const pending = (await c.query<{ id: string; payment_reference: string; note: string | null; proof_filename: string | null; proof_scan_status: string; submitted_at: Date;
     invoice_number: string; amount_minor: number; public_name: string | null; email: string }>(`
-    SELECT p.id,p.payment_reference,p.note,p.proof_filename,p.submitted_at,i.invoice_number,i.amount_minor,w.public_name,u.email
+    SELECT p.id,p.payment_reference,p.note,p.proof_filename,p.proof_scan_status,p.submitted_at,i.invoice_number,i.amount_minor,w.public_name,u.email
     FROM medbook_v2.payment_submissions p JOIN medbook_v2.subscription_invoices i ON i.id=p.invoice_id
     JOIN medbook_v2.practitioner_workspaces w ON w.id=i.practitioner_id JOIN medbook_v2.users u ON u.id=w.owner_user_id
     WHERE p.status='submitted' ORDER BY p.submitted_at LIMIT 100`)).rows;

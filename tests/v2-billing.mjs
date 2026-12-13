@@ -85,6 +85,19 @@ try {
   response = await post('billing/review',{submissionId:first,decision:'rejected',note:'Fictional reference could not be matched.'},admin);
   assert.match(response.headers.get('location'),/saved=1/);
   assert.equal((await db.query('SELECT status FROM medbook_v2.subscriptions WHERE practitioner_id=$1',[practitioner])).rows[0].status,'expired');
+  const unscanned = new FormData();
+  unscanned.set('invoiceId',invoice.id); unscanned.set('reference',`FICTIONAL-QUARANTINE-${fixture.slice(0,8)}`);
+  unscanned.set('proof',new File([Buffer.concat([await readFile('.medbook/v2-preview/fictional-credential.pdf'),Buffer.from('\n% unscanned')])],
+    'unscanned-proof.pdf',{type:'application/pdf'}));
+  response = await fetch(`${origin}/api/v2/billing/submit`,{method:'POST',redirect:'manual',headers:{origin,cookie:pro},body:unscanned});
+  assert.match(response.headers.get('location'),/saved=1/);
+  const quarantined = (await db.query("SELECT id,proof_scan_status FROM medbook_v2.payment_submissions WHERE invoice_id=$1 AND status='submitted'",[invoice.id])).rows[0];
+  assert.equal(quarantined.proof_scan_status,'quarantined');
+  assert.equal((await get(`/api/v2/billing/proof/${quarantined.id}`,admin)).status,404);
+  response = await post('billing/review',{submissionId:quarantined.id,decision:'approved',note:'Fictional payment independently verified.',verifiedExternally:'on'},admin);
+  assert.match(response.headers.get('location'),/error=proof_pending/);
+  response = await post('billing/review',{submissionId:quarantined.id,decision:'rejected',note:'Unscanned proof cannot be reviewed.'},admin);
+  assert.match(response.headers.get('location'),/saved=1/);
   const proof = new FormData();
   proof.set('invoiceId',invoice.id); proof.set('reference',`FICTIONAL-RETRY-${fixture.slice(0,8)}`);
   proof.set('proof',new File([await readFile('.medbook/v2-preview/fictional-credential.pdf')],'fictional-proof.pdf',{type:'application/pdf'}));
