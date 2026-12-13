@@ -1,9 +1,8 @@
 import { createDecipheriv } from "node:crypto";
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import { NextRequest } from "next/server";
 import { authTransaction } from "@/lib/v2/runtime";
 import { requireAdmin, VerificationError } from "@/lib/v2/verification";
+import { getPrivateBlob } from "@/lib/v2/private-blob";
 
 export const runtime = "nodejs";
 export async function GET(request: NextRequest, context: { params: Promise<{ id: string }> }) {
@@ -25,10 +24,9 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
     });
     if (!evidence) return new Response(null, { status: 404 });
     const key = process.env.MEDBOOK_V2_EVIDENCE_KEY;
-    const directory = process.env.MEDBOOK_V2_EVIDENCE_DIR;
-    if (!key || !/^[0-9a-f]{64}$/i.test(key) || !directory || !path.isAbsolute(directory) ||
+    if (!key || !/^[0-9a-f]{64}$/i.test(key) ||
         !/^[0-9a-f-]{36}\.enc$/i.test(evidence.private_storage_key)) throw new Error("Evidence storage unavailable");
-    const blob = await readFile(path.join(directory, evidence.private_storage_key));
+    const blob = await getPrivateBlob(evidence.private_storage_key);
     const decipher = createDecipheriv("aes-256-gcm", Buffer.from(key,"hex"), blob.subarray(0,12));
     decipher.setAAD(Buffer.from(evidence.application_id));
     decipher.setAuthTag(blob.subarray(12,28));

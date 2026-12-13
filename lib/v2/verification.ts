@@ -1,10 +1,9 @@
 import { createCipheriv, createHash, randomBytes, randomUUID } from "node:crypto";
-import { mkdir, unlink, writeFile } from "node:fs/promises";
-import path from "node:path";
 import type { PoolClient } from "pg";
 import { z } from "zod";
 import { openFactor, verifyCode } from "./admin-factor";
 import { AuthError, sessionUser } from "./auth";
+import { deletePrivateBlob, putPrivateBlob } from "./private-blob";
 
 const digest = (value: string) => createHash("sha256").update(value).digest();
 export class VerificationError extends Error {
@@ -45,8 +44,7 @@ export async function uploadEvidence(c: PoolClient, token: string, file: File) {
   const mime = evidenceType(bytes);
   const fileHash = createHash("sha256").update(bytes).digest("hex");
   const encryptedKey = process.env.MEDBOOK_V2_EVIDENCE_KEY;
-  const directory = process.env.MEDBOOK_V2_EVIDENCE_DIR;
-  if (!encryptedKey || !/^[a-f0-9]{64}$/i.test(encryptedKey) || !directory || !path.isAbsolute(directory))
+  if (!encryptedKey || !/^[a-f0-9]{64}$/i.test(encryptedKey))
     throw new Error("Private evidence storage is not configured");
   const applicationId = await draftApplication(c, workspaceId);
   const iv = randomBytes(12);
@@ -54,17 +52,15 @@ export async function uploadEvidence(c: PoolClient, token: string, file: File) {
   cipher.setAAD(Buffer.from(applicationId));
   const body = Buffer.concat([cipher.update(bytes), cipher.final()]);
   const blob = Buffer.concat([iv, cipher.getAuthTag(), body]);
-  await mkdir(directory, { recursive: true, mode: 0o700 });
   const storageKey = `${randomUUID()}.enc`;
-  const storagePath = path.join(directory, storageKey);
-  await writeFile(storagePath, blob, { flag: "wx", mode: 0o600 });
+  await putPrivateBlob(storageKey, blob);
   const trustedFixture = process.env.NODE_ENV !== "production" && process.env.MEDBOOK_V2_DEV_CLEAN_SHA256 === fileHash;
   try {
     await c.query(
       `INSERT INTO medbook_v2.credential_evidence(application_id,private_storage_key,sha256,scan_status,filename,mime_type,size_bytes)
        VALUES($1,$2,$3,$4,$5,$6,$7)`,
       [applicationId, storageKey, fileHash, trustedFixture ? "clean" : "quarantined", file.name.slice(0,120), mime, file.size]);
-  } catch (error) { await unlink(storagePath); throw error; }
+  } catch (error) { await deletePrivateBlob(storageKey).catch(() => {}); throw error; }
   return { applicationId, quarantined: !trustedFixture };
 }
 export async function submitApplication(c: PoolClient, token: string) {
