@@ -134,5 +134,6 @@ try {
   await db.query('UPDATE medbook_v2.subscriptions SET period_ends_at=$2 WHERE practitioner_id=$1',[practitioner,renewed]);
   await db.query('UPDATE medbook_v2.practitioner_workspaces SET suspended_at=now() WHERE id=$1',[practitioner]);
   assert.equal((await get(`/api/v2/booking/slots?slug=${slug}&service=${service}&day=${day}`)).status,404);
+  await db.query('UPDATE medbook_v2.practitioner_workspaces SET publication_enabled=false WHERE id=$1',[practitioner]);
   console.log('Controlled-clock trial expiry, invoice, rejection, MFA approval, receipt, restored booking and suspension gates passed');
 } finally { await db.end(); }

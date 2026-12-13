@@ -22,10 +22,10 @@ export async function POST(request: NextRequest) {
       feeMajor: field("feeMajor"), currency: field("currency") as "USD" | "ZWL",
     }));
     if (!saved) return new Response(null, { status: 403 });
-    return NextResponse.redirect(new URL("/v2/onboarding?service=1", request.url), { status: 303 });
+    return NextResponse.redirect(new URL("/v2/onboarding?service=1", request.headers.get("origin")!), { status: 303 });
   } catch (error) {
     if (error instanceof ZodError)
-      return NextResponse.redirect(new URL("/v2/onboarding?error=invalid", request.url), { status: 303 });
+      return NextResponse.redirect(new URL("/v2/onboarding?error=invalid", request.headers.get("origin")!), { status: 303 });
     return new Response("Service draft is temporarily unavailable.", { status: 503 });
   }
 }

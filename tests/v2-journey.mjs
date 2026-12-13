@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { readFile, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import pg from 'pg';
 import { currentCode } from '../lib/v2/admin-factor.ts';
+import { reconcileSubscriptions } from '../lib/v2/subscription.ts';
 
 const origin = 'http://127.0.0.1:3478';
 const root = path.resolve('.medbook/v2-preview');
@@ -32,6 +33,7 @@ async function mailedToken(address) {
 }
 function location(response, expected) {
   assert.equal(response.status,303);
+  assert.equal(new URL(response.headers.get('location')).origin,origin,'form redirect stays on the submitted host');
   assert.ok(response.headers.get('location')?.includes(expected), response.headers.get('location'));
 }
 async function upload(cookie, bytes = fixture, expected = 'scanned=1') {
@@ -77,6 +79,9 @@ try {
   location(await post('/api/v2/verification/submit',new URLSearchParams(),practitionerCookie),'submitted=1');
   response = await fetch(`${origin}/v2/marketplace`);
   assert.ok(!(await response.text()).includes(publicName));
+  for (const account of [accounts.administrator,accounts.patient])
+    await db.query("UPDATE medbook_v2.auth_attempts SET window_start=now()-interval '16 minutes' WHERE key_hash=$1",
+      [createHash('sha256').update(`signin:${account.email}`).digest()]);
   response = await post('/api/v2/auth/signin',new URLSearchParams({email:accounts.administrator.email,password:accounts.administrator.password}));
   location(response,'/v2/account');
   const adminCookie = response.headers.get('set-cookie').split(';')[0];
@@ -113,8 +118,38 @@ try {
   response = await fetch(`${origin}/v2/marketplace`);
   assert.ok(!(await response.text()).includes(publicName));
   location(await post('/api/v2/practitioner/manage',new URLSearchParams({action:'service-active',id:service,active:'true'}),practitionerCookie),'saved=1');
+  const slug=(await db.query('SELECT slug FROM medbook_v2.practitioner_workspaces WHERE id=$1',[workspace])).rows[0].slug;
+  let bookingDay;
+  for (let offset=3;offset<21;offset++) {
+    const day=new Date(Date.now()+offset*86400000);
+    if (day.getUTCDay()===2) { bookingDay=day.toISOString().slice(0,10); break; }
+  }
+  const slotPath=`/api/v2/booking/slots?slug=${slug}&service=${service}&day=${bookingDay}`;
+  let slots=await fetch(`${origin}${slotPath}`);
+  assert.equal(slots.status,200);
+  const firstSlot=(await slots.json()).slots[0];
+  assert.ok(firstSlot);
+  response=await post('/api/v2/auth/signin',new URLSearchParams({email:accounts.patient.email,password:accounts.patient.password}));
+  location(response,'/v2/account');
+  const patientCookie=response.headers.get('set-cookie').split(';')[0];
+  response=await post('/api/v2/booking/create',new URLSearchParams({slug,serviceId:service,startsAt:firstSlot.startsAt,idempotencyKey:randomUUID()}),patientCookie);
+  assert.equal(response.status,303);
+  const reference=new URL(response.headers.get('location')).pathname.split('/').at(-1);
+  assert.match(reference,/^MBV2-/);
+  location(await post('/api/v2/booking/accept',new URLSearchParams({reference}),practitionerCookie),'updated=confirmed');
+  assert.match(await (await fetch(`${origin}/v2/patient/appointments/${reference}`,{headers:{cookie:patientCookie}})).text(),/confirmed/);
   await db.query("UPDATE medbook_v2.subscriptions SET trial_started_at=now()-interval '15 days',trial_ends_at=now()-interval '1 day' WHERE practitioner_id=$1",[workspace]);
-  response = await fetch(`${origin}/v2/marketplace`);
-  assert.ok(!(await response.text()).includes(publicName));
-  console.log('Full fictional registration → corrections → resubmission → MFA review → publication → one-time trial journey passed');
+  assert.equal((await fetch(`${origin}${slotPath}`)).status,404,'new booking blocked before worker runs');
+  assert.equal((await fetch(`${origin}/v2/pro/appointments/${reference}`,{headers:{cookie:practitionerCookie}})).status,200);
+  await db.query('BEGIN');
+  await reconcileSubscriptions(db,new Date(),[workspace]);
+  await db.query('COMMIT');
+  const invoice=(await db.query("SELECT id FROM medbook_v2.subscription_invoices WHERE practitioner_id=$1 AND status='outstanding'",[workspace])).rows[0].id;
+  location(await post('/api/v2/billing/submit',new URLSearchParams({invoiceId:invoice,reference:`FICTIONAL-${id}`}),practitionerCookie),'saved=1');
+  const submission=(await db.query('SELECT id FROM medbook_v2.payment_submissions WHERE invoice_id=$1',[invoice])).rows[0].id;
+  location(await post('/api/v2/billing/review',new URLSearchParams({submissionId:submission,decision:'approved',note:'Fictional payment independently verified in isolated integration test.',verifiedExternally:'on'}),adminCookie),'saved=1');
+  assert.equal((await fetch(`${origin}${slotPath}`)).status,200,'eligible booking restored');
+  assert.equal((await db.query('SELECT count(*)::int AS n FROM medbook_v2.subscription_receipts WHERE invoice_id=$1',[invoice])).rows[0].n,1);
+  await db.query('UPDATE medbook_v2.practitioner_workspaces SET publication_enabled=false WHERE id=$1',[workspace]);
+  console.log('Integrated fictional registration → onboarding → verification → trial → patient booking → expiry → manual payment → restored publication passed');
 } finally { await db.end(); }

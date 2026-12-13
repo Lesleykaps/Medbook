@@ -22,10 +22,10 @@ export async function POST(request: NextRequest) {
       publicName: value("publicName"), title: value("title"), biography: value("biography"),
     }));
     if (!saved) return new Response(null, { status: 403 });
-    return NextResponse.redirect(new URL("/v2/onboarding?saved=1", request.url), { status: 303 });
+    return NextResponse.redirect(new URL("/v2/onboarding?saved=1", origin!), { status: 303 });
   } catch (error) {
     if (error instanceof ZodError)
-      return NextResponse.redirect(new URL("/v2/onboarding?error=invalid", request.url), { status: 303 });
+      return NextResponse.redirect(new URL("/v2/onboarding?error=invalid", origin!), { status: 303 });
     return new Response("Profile service is temporarily unavailable.", { status: 503 });
   }
 }

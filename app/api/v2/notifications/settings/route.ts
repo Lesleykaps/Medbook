@@ -20,6 +20,6 @@ export async function POST(request: NextRequest) {
     return user.practitioner ? "pro" : "patient";
   });
     if (!role) return new Response(null,{status:403});
-    return NextResponse.redirect(new URL(`/v2/${role}/settings?saved=1`,request.url),{status:303});
+    return NextResponse.redirect(new URL(`/v2/${role}/settings?saved=1`,request.headers.get("origin")!),{status:303});
   } catch { return new Response("Settings unavailable",{status:503}); }
 }

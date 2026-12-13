@@ -43,10 +43,10 @@ export async function POST(request: NextRequest) {
       saved = await asPractitioner(token, c => removeException(c, field("id")));
     else return new Response(null, { status: 400 });
     if (!saved) return new Response(null, { status: 403 });
-    return NextResponse.redirect(new URL("/v2/onboarding?saved=1", request.url), { status: 303 });
+    return NextResponse.redirect(new URL("/v2/onboarding?saved=1", request.headers.get("origin")!), { status: 303 });
   } catch (error) {
     if (error instanceof ZodError)
-      return NextResponse.redirect(new URL("/v2/onboarding?error=invalid", request.url), { status: 303 });
+      return NextResponse.redirect(new URL("/v2/onboarding?error=invalid", request.headers.get("origin")!), { status: 303 });
     return new Response("Settings service is temporarily unavailable.", { status: 503 });
   }
 }

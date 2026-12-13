@@ -47,12 +47,12 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ac
       }));
       next = "/v2/admin/verification?reviewed=1";
     }
-    return NextResponse.redirect(new URL(next, request.url), { status: 303 });
+    return NextResponse.redirect(new URL(next, request.headers.get("origin")!), { status: 303 });
   } catch (error) {
     if (error instanceof VerificationError || error instanceof ZodError || error instanceof AuthError) {
       const code = error instanceof VerificationError || error instanceof AuthError ? error.code : "invalid";
       const page = action === "mfa" ? "/v2/admin/challenge" : action === "review" ? "/v2/admin/verification" : "/v2/onboarding";
-      return NextResponse.redirect(new URL(`${page}?error=${code}`, request.url), { status: 303 });
+      return NextResponse.redirect(new URL(`${page}?error=${code}`, request.headers.get("origin")!), { status: 303 });
     }
     return new Response("Verification service is temporarily unavailable.", { status: 503, headers: { "Cache-Control": "no-store" } });
   }

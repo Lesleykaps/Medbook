@@ -24,10 +24,10 @@ export async function POST(request: NextRequest) {
       });
     });
     if (saved === null) return new Response(null, { status: 403 });
-    return NextResponse.redirect(new URL(saved ? "/v2/onboarding?availability=1" : "/v2/onboarding?error=exists", request.url), { status: 303 });
+    return NextResponse.redirect(new URL(saved ? "/v2/onboarding?availability=1" : "/v2/onboarding?error=exists", request.headers.get("origin")!), { status: 303 });
   } catch (error) {
     if (error instanceof ZodError)
-      return NextResponse.redirect(new URL("/v2/onboarding?error=invalid", request.url), { status: 303 });
+      return NextResponse.redirect(new URL("/v2/onboarding?error=invalid", request.headers.get("origin")!), { status: 303 });
     return new Response("Availability draft is temporarily unavailable.", { status: 503 });
   }
 }
