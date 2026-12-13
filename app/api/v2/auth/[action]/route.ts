@@ -19,6 +19,11 @@ function field(form: FormData, key: string) {
   const value = form.get(key);
   return typeof value === "string" ? value : "";
 }
+function safeNext(value: string, request: NextRequest) {
+  if (!value.startsWith("/v2/book/") || value.startsWith("//") || /[\r\n\\]/.test(value)) return "";
+  try { const url = new URL(value,request.url); return url.origin === request.nextUrl.origin ? url.pathname + url.search : ""; }
+  catch { return ""; }
+}
 
 export async function POST(request: NextRequest, context: { params: Promise<{ action: string }> }) {
   const { action } = await context.params;
@@ -34,6 +39,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ac
       !request.headers.get("content-type")?.startsWith("application/x-www-form-urlencoded"))
     return new Response(null, { status: 403 });
   const form = await request.formData();
+  const next = safeNext(field(form,"next"),request);
   try {
     if (action === "register-patient" || action === "register-practitioner") {
       const kind = action === "register-patient" ? "patient" : "practitioner";
@@ -41,17 +47,20 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ac
         kind, name: field(form, "name"), email: field(form, "email"), password: field(form, "password"),
         phone: field(form, "phone"), termsAccepted: field(form, "terms") === "on",
       }));
-      await deliverAccountLink(result.email, "verify_email", result.verificationToken, request.nextUrl.origin);
-      return destination(request, "/verify-email", "sent", "1");
+      await deliverAccountLink(result.email, "verify_email", result.verificationToken, request.nextUrl.origin,next);
+      const url = new URL("/verify-email",request.url); url.searchParams.set("sent","1"); if (next) url.searchParams.set("next",next);
+      return NextResponse.redirect(url,{ status: 303 });
     }
     if (action === "verify") {
       await authTransaction(c => verifyEmail(c, field(form, "token")));
-      return destination(request, "/signin", "verified", "1");
+      const url = new URL("/signin",request.url); url.searchParams.set("verified","1"); if (next) url.searchParams.set("next",next);
+      return NextResponse.redirect(url,{ status: 303 });
     }
     if (action === "resend") {
       const result = await authTransaction(c => resendVerification(c, field(form, "email")));
-      if (result) await deliverAccountLink(result.email, "verify_email", result.token, request.nextUrl.origin);
-      return destination(request, "/verify-email", "sent", "1");
+      if (result) await deliverAccountLink(result.email, "verify_email", result.token, request.nextUrl.origin,next);
+      const url = new URL("/verify-email",request.url); url.searchParams.set("sent","1"); if (next) url.searchParams.set("next",next);
+      return NextResponse.redirect(url,{ status: 303 });
     }
     if (action === "recover") {
       const result = await authTransaction(c => beginPasswordReset(c, field(form, "email")));
@@ -64,7 +73,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ac
     }
     if (action === "signin") {
       const result = await authTransaction(c => signIn(c, field(form, "email"), field(form, "password")));
-      const response = destination(request, "/v2/account");
+      const response = destination(request, next || "/v2/account");
       response.cookies.set(cookieName, result.token, { httpOnly: true, sameSite: "lax", secure: request.nextUrl.protocol === "https:", path: "/", maxAge: 7 * 86400 });
       return response;
     }
@@ -78,6 +87,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ac
       const code = error instanceof AuthError ? error.code : "invalid";
       const returnPath = routes[action];
       const response = destination(request, returnPath, "error", code);
+      if (next) { const url = new URL(response.headers.get("location") || returnPath,request.url); url.searchParams.set("next",next); response.headers.set("location",url.href); }
       if (action === "reset") response.headers.set("Cache-Control", "no-store");
       return response;
     }

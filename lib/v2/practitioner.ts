@@ -35,8 +35,9 @@ export async function asPractitioner<T>(token: string, action: (client: PoolClie
 export async function ownProfile(client: PoolClient) {
   const result = await client.query<{ id: string; public_name: string | null; title: string | null; biography: string | null;
     profession_id: string | null; booking_notice_hours: number; cancellation_notice_hours: number; accepts_new_patients: boolean;
+    confirmation_mode: "instant" | "review"; review_window_hours: number;
     publication_enabled: boolean; slug: string }>(
-    "SELECT id,public_name,title,biography,profession_id,booking_notice_hours,cancellation_notice_hours,accepts_new_patients,publication_enabled,slug FROM medbook_v2.practitioner_workspaces WHERE owner_user_id=medbook_v2.actor_id()");
+    "SELECT id,public_name,title,biography,profession_id,booking_notice_hours,cancellation_notice_hours,accepts_new_patients,confirmation_mode,review_window_hours,publication_enabled,slug FROM medbook_v2.practitioner_workspaces WHERE owner_user_id=medbook_v2.actor_id()");
   return result.rows[0] ?? null;
 }
 export async function professions(client: PoolClient) {
@@ -67,14 +68,16 @@ export async function saveSpecialty(client: PoolClient, specialtyId: string, sel
   return result.rowCount === 1;
 }
 export const settingsInput = z.object({ professionId: z.uuid(), bookingNoticeHours: z.coerce.number().int().min(0).max(720),
-  cancellationNoticeHours: z.coerce.number().int().min(0).max(720), acceptsNewPatients: z.boolean() });
+  cancellationNoticeHours: z.coerce.number().int().min(0).max(720), acceptsNewPatients: z.boolean(),
+  confirmationMode: z.enum(["instant","review"]), reviewWindowHours: z.coerce.number().int().min(1).max(168) });
 export async function saveSettings(client: PoolClient, input: z.input<typeof settingsInput>) {
   const data = settingsInput.parse(input);
   const result = await client.query(
     `UPDATE medbook_v2.practitioner_workspaces SET profession_id=$1,booking_notice_hours=$2,
-       cancellation_notice_hours=$3,accepts_new_patients=$4
+       cancellation_notice_hours=$3,accepts_new_patients=$4,confirmation_mode=$5,review_window_hours=$6
      WHERE owner_user_id=medbook_v2.actor_id() AND EXISTS(SELECT 1 FROM medbook_v2.professions WHERE id=$1 AND active)
-     RETURNING id`, [data.professionId,data.bookingNoticeHours,data.cancellationNoticeHours,data.acceptsNewPatients]);
+     RETURNING id`, [data.professionId,data.bookingNoticeHours,data.cancellationNoticeHours,data.acceptsNewPatients,
+       data.confirmationMode,data.reviewWindowHours]);
   if (result.rowCount) await client.query(
     `DELETE FROM medbook_v2.practitioner_specialties WHERE practitioner_id=(
        SELECT id FROM medbook_v2.practitioner_workspaces WHERE owner_user_id=medbook_v2.actor_id())

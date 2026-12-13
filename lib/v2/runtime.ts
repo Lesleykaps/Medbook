@@ -40,9 +40,10 @@ export function publicOrigin(requestOrigin: string) {
   return url.origin;
 }
 
-export async function deliverAccountLink(address: string, purpose: "verify_email" | "reset_password", token: string, origin: string) {
+export async function deliverAccountLink(address: string, purpose: "verify_email" | "reset_password", token: string, origin: string, next?: string) {
   const url = new URL(purpose === "verify_email" ? "/verify-email" : "/reset-password", publicOrigin(origin));
   url.searchParams.set("token", token);
+  if (next) url.searchParams.set("next", next);
   const subject = purpose === "verify_email" ? "Verify your MedBook email" : "Reset your MedBook password";
   const text = `${subject}. This link expires in 30 minutes. If you did not request it, you can ignore this message.\n\n${url.href}`;
   if (process.env.MEDBOOK_V2_EMAIL_MODE === "preview" && process.env.NODE_ENV !== "production") {
@@ -57,6 +58,27 @@ export async function deliverAccountLink(address: string, purpose: "verify_email
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify({ from, to: [address], subject, text }),
+  });
+  if (!response.ok) throw new Error(`V2 email provider returned ${response.status}`);
+}
+
+export async function deliverGuestBookingLink(address: string, token: string, origin: string) {
+  const url = new URL("/v2/guest/access", publicOrigin(origin));
+  url.searchParams.set("token", token);
+  const subject = "Manage your MedBook booking";
+  const message = `Use this single-use link to access your booking. It expires in 30 minutes. If you did not request it, ignore this message.\n\n${url.href}`;
+  if (process.env.MEDBOOK_V2_EMAIL_MODE === "preview" && process.env.NODE_ENV !== "production") {
+    const directory = path.resolve(".medbook/v2-mail");
+    await mkdir(directory, { recursive: true });
+    await writeFile(path.join(directory, `${randomUUID()}.txt`), `To: ${address}\nSubject: ${subject}\n\n${message}`, { flag: "wx", mode: 0o600 });
+    return;
+  }
+  const key = process.env.RESEND_API_KEY;
+  const from = process.env.MEDBOOK_V2_EMAIL_FROM;
+  if (!key || !from) throw new Error("V2 email delivery is not configured");
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ from, to: [address], subject, text: message }),
   });
   if (!response.ok) throw new Error(`V2 email provider returned ${response.status}`);
 }

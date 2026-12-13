@@ -18,6 +18,7 @@
     "typecheck": "tsc --noEmit",
     "test": "node scripts/local.mjs test",
     "test:v2-foundation": "node --import tsx --test tests/v2-foundation.test.mjs",
+    "booking:v2-expire": "node --env-file-if-exists=.env.local --import tsx scripts/v2-booking-expire.mjs",
     "test:discovery": "node scripts/local.mjs test-discovery",
     "test:candidate": "node scripts/local.mjs test-candidate",
     "test:requests": "node scripts/local.mjs test-request-booking",

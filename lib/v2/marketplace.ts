@@ -56,8 +56,8 @@ export async function publicPractitioner(slug: string) {
      LIMIT 1`, [slug]);
   const profile = result.rows[0];
   if (!profile) return null;
-  const services = await publicPool().query<{ name: string; description: string | null; duration_minutes: number; fee_minor: number; currency: string }>(
-    "SELECT name,description,duration_minutes,fee_minor,currency FROM medbook_v2.services WHERE practitioner_id=$1 AND active ORDER BY name", [profile.id]);
+  const services = await publicPool().query<{ id: string; name: string; description: string | null; duration_minutes: number; fee_minor: number; currency: string }>(
+    "SELECT id,name,description,duration_minutes,fee_minor,currency FROM medbook_v2.services WHERE practitioner_id=$1 AND active ORDER BY name", [profile.id]);
   const hours = await publicPool().query<{ weekday: number; starts_local: string; ends_local: string }>(
     "SELECT weekday,starts_local::text,ends_local::text FROM medbook_v2.availability_rules WHERE practitioner_id=$1 ORDER BY weekday", [profile.id]);
   const specialties = await publicPool().query<{ name: string }>(

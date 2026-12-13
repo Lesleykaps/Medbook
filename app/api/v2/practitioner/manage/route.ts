@@ -22,6 +22,7 @@ export async function POST(request: NextRequest) {
       saved = await asPractitioner(token, c => saveSettings(c, {
         professionId: field("professionId"), bookingNoticeHours: field("bookingNoticeHours"),
         cancellationNoticeHours: field("cancellationNoticeHours"), acceptsNewPatients: field("acceptsNewPatients") === "on",
+        confirmationMode: field("confirmationMode") as "instant" | "review", reviewWindowHours: field("reviewWindowHours"),
       }));
     else if (field("action") === "service-active")
       saved = await asPractitioner(token, c => setServiceActive(c, field("id"), field("active") === "true"));

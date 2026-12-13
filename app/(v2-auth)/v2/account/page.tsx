@@ -13,7 +13,8 @@ export default async function V2Account() {
   if (!user) redirect("/signin");
   return <AuthCard eyebrow={user.practitioner ? "MedBook Pro" : "Patient account"} title={`Welcome, ${user.name}`} description={user.practitioner ? "Your independent practitioner account is active. Your public listing remains private until verification and publication requirements are met." : "Your verified MedBook account is active."}>
     <p><strong>Email:</strong> {user.email}</p>
-    {user.practitioner && <p><Link href="/v2/onboarding">Edit your private practitioner profile</Link></p>}
+    {user.practitioner && <p><Link href="/v2/pro">Open MedBook Pro workspace</Link> · <Link href="/v2/onboarding">Manage your profile</Link></p>}
+    {user.patient && <p><Link href="/v2/patient">Open patient workspace</Link></p>}
     {user.administrator && <p><Link href="/v2/admin/challenge">Review practitioner applications</Link></p>}
     <form className="v2-form" action="/api/v2/auth/signout" method="post"><button type="submit">Sign out</button></form>
   </AuthCard>;

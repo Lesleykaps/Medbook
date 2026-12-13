@@ -42,6 +42,8 @@ test('V2 foundation constraints and default-deny access', async () => {
     await client.query(await readFile(new URL('../db/v2/012-plan.sql', import.meta.url), 'utf8'));
     await client.query(await readFile(new URL('../db/v2/013-public-grant-tightening.sql', import.meta.url), 'utf8'));
     await client.query(await readFile(new URL('../db/v2/014-public-session-lookup.sql', import.meta.url), 'utf8'));
+    await client.query(await readFile(new URL('../db/v2/015-booking.sql', import.meta.url), 'utf8'));
+    await client.query(await readFile(new URL('../db/v2/016-notification-preferences.sql', import.meta.url), 'utf8'));
     await client.query('CREATE ROLE medbook_v2_migration_owner NOLOGIN');
     await client.query('GRANT USAGE ON SCHEMA medbook_v2 TO medbook_v2_migration_owner');
     await client.query('ALTER TABLE medbook_v2.users OWNER TO medbook_v2_migration_owner');

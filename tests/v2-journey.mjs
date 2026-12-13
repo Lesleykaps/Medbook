@@ -62,6 +62,7 @@ try {
   }),practitionerCookie),'saved=1');
   location(await post('/api/v2/practitioner/manage',new URLSearchParams({
     action:'settings',professionId:category,bookingNoticeHours:'24',cancellationNoticeHours:'24',acceptsNewPatients:'on',
+    confirmationMode:'review',reviewWindowHours:'24',
   }),practitionerCookie),'saved=1');
   location(await post('/api/v2/practitioner/service',new URLSearchParams({
     name:'Consultation',description:'Fictional general visit',durationMinutes:'30',feeMajor:'30.00',currency:'USD',

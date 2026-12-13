@@ -48,6 +48,8 @@ export default async function PractitionerOnboarding({ searchParams }: { searchP
       <label>Profession<select name="professionId" defaultValue={profile.profession_id ?? ""} required><option value="">Choose a profession</option>{categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
       <label>Minimum notice before booking (hours)<input name="bookingNoticeHours" type="number" min={0} max={720} defaultValue={profile.booking_notice_hours} required /></label>
       <label>Cancellation notice (hours)<input name="cancellationNoticeHours" type="number" min={0} max={720} defaultValue={profile.cancellation_notice_hours} required /></label>
+      <label>Appointment confirmation<select name="confirmationMode" defaultValue={profile.confirmation_mode}><option value="review">Review each request</option><option value="instant">Confirm available times instantly</option></select></label>
+      <label>Request review window (hours)<input name="reviewWindowHours" type="number" min={1} max={168} defaultValue={profile.review_window_hours} required /></label>
       <label className="v2-check"><input name="acceptsNewPatients" type="checkbox" defaultChecked={profile.accepts_new_patients} />Accepting new patients</label>
       <button type="submit">Save profession and policy</button>
     </form>
