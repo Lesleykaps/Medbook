@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 const origin = 'http://127.0.0.1:3478';
 const get = path => fetch(`${origin}${path}`,{redirect:'manual'});
 for (const [path,heading] of [
-  ['/','Find care that fits your life'],['/pricing','One plan for independent practice'],
+  ['/','Find the right care, with confidence'],['/pro','A calmer way to run your independent practice'],
   ['/privacy','Your privacy'],['/terms','Booking terms'],['/help','Booking help'],
   ['/verification','Practitioner verification'],['/v2/marketplace','Find an independent practitioner'],
 ]) {
@@ -12,6 +12,7 @@ for (const [path,heading] of [
   assert.match(await response.text(),new RegExp(heading),path);
 }
 for (const [path,destination] of [
+  ['/pricing','/pro#pricing'],
   ['/clinics','/v2/marketplace'],['/find-care','/v2/marketplace'],
   ['/for-providers','/pro/signup'],['/access','/signin'],
 ]) {
