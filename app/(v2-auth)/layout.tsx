@@ -10,6 +10,6 @@ export default async function V2AuthLayout({ children }: { children: React.React
       <Link href="/"><Image src="/brand/wordmark.svg" alt="MedBook" width={132} height={35} /></Link>
       <div className="v2-links"><Link href="/v2/marketplace">Find care</Link><Link href="/register">Create account</Link><Link href="/pro/signup">MedBook Pro</Link><Link href={hasSession ? "/v2/account" : "/signin"}>{hasSession ? "Account" : "Sign in"}</Link></div>
     </nav>
-    <main className="v2-main">{children}</main>
+    <main id="main-content" tabIndex={-1} className="v2-main">{children}</main>
   </div>;
 }

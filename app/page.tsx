@@ -10,7 +10,7 @@ export default async function HomePage() {
     <nav className="v2-nav" aria-label="MedBook"><Link href="/"><Image src="/brand/wordmark.svg" alt="MedBook" width={132} height={35} /></Link>
       <div className="v2-links"><Link href="/v2/marketplace">Find care</Link><Link href="/pro/signup">For practitioners</Link><Link href="/signin">Sign in</Link><Link href="/register">Create account</Link></div>
     </nav>
-    <main className="v2-main"><div className="v2-market">
+    <main id="main-content" tabIndex={-1} className="v2-main"><div className="v2-market">
       <section className="v2-market-hero"><span className="v2-eyebrow">Healthcare in Zimbabwe</span>
         <h1>Find care that fits your life.</h1><p>Compare verified independent practitioners, their services and consultation fees in one place.</p>
         <form className="v2-search" action="/v2/marketplace" method="get"><label>Who are you looking for?<input name="q" type="search" placeholder="Practitioner name or profession" /></label><button type="submit">Find a practitioner</button></form>

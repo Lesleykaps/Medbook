@@ -44,6 +44,7 @@ export default function RootLayout({
     <html lang="en-ZW">
       <body className="antialiased">
         <OfflineNotice />
+        <a className="ui-skip" href="#main-content">Skip to main content</a>
         {children}
       </body>
     </html>

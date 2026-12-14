@@ -55,7 +55,7 @@ export default async function Guide({params}:{params:Promise<{guide:string}>}) {
   const approved = "approved" in content ? approvedUrl(content.approved) : null;
   return <div className="v2-shell"><nav className="v2-nav" aria-label="MedBook"><Link href="/">MedBook</Link>
     <div className="v2-links"><Link href="/v2/marketplace">Find care</Link><Link href="/signin">Sign in</Link><Link href="/register">Create account</Link></div></nav>
-    <main className="v2-main"><AuthCard wide eyebrow="MedBook information" title={content.title} description={content.intro}>
+    <main id="main-content" tabIndex={-1} className="v2-main"><AuthCard wide eyebrow="MedBook information" title={content.title} description={content.intro}>
       {content.sections.map(([heading,body])=><section key={heading}><h2>{heading}</h2><p>{body}</p></section>)}
       <p><Link href={content.action[0]}>{content.action[1]}</Link></p>
       {approved && <p><a href={approved}>Read the approved policy</a></p>}
