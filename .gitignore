@@ -12,4 +12,6 @@ dist
 .DS_Store
 .vercel
 .turbo
+output/pdf/
+__pycache__/
 next-env.d.ts.bak
