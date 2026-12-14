@@ -10,17 +10,19 @@ export const dynamic = "force-dynamic";
 export default async function VerificationQueue({ searchParams }: { searchParams: Promise<{ error?: string; reviewed?: string }> }) {
   const token = (await cookies()).get("medbook_v2_session")?.value;
   if (!token) redirect("/signin");
-  let rows: { id: string; version: number; public_name: string | null; email: string; status: string; submitted_at: Date | null;
+  let rows: { id: string; version: number; public_name: string | null; title: string | null; biography: string | null; profession: string | null; prior_note: string | null; email: string; status: string; submitted_at: Date | null;
     evidence_count: number; evidence: { id: string; filename: string }[] }[];
   try {
     rows = await authTransaction(async c => {
       await requireAdmin(c, token);
       const result = await c.query<typeof rows[number]>(
-        `SELECT a.id,a.version,a.status,a.submitted_at,p.public_name,u.email,
+        `SELECT a.id,a.version,a.status,a.submitted_at,p.public_name,p.title,p.biography,f.name AS profession,u.email,
+           (SELECT prev.decision_note FROM medbook_v2.verification_applications prev WHERE prev.practitioner_id=a.practitioner_id AND prev.version<a.version ORDER BY prev.version DESC LIMIT 1) AS prior_note,
            (SELECT count(*)::int FROM medbook_v2.credential_evidence e WHERE e.application_id=a.id AND e.scan_status='clean') AS evidence_count,
            COALESCE((SELECT jsonb_agg(jsonb_build_object('id',e.id,'filename',e.filename)) FROM medbook_v2.credential_evidence e WHERE e.application_id=a.id AND e.scan_status='clean'),'[]'::jsonb) AS evidence
          FROM medbook_v2.verification_applications a JOIN medbook_v2.practitioner_workspaces p ON p.id=a.practitioner_id
          JOIN medbook_v2.users u ON u.id=p.owner_user_id
+         LEFT JOIN medbook_v2.professions f ON f.id=p.profession_id
          WHERE a.status='submitted' ORDER BY a.submitted_at,a.id`);
       return result.rows;
     });
@@ -33,7 +35,11 @@ export default async function VerificationQueue({ searchParams }: { searchParams
     <AdminNav />
     {rows.length ? rows.map(item => <article key={item.id} className="v2-review">
       <h2>{item.public_name || item.email}</h2>
-      <p>{item.email} · Application version {item.version} · {item.evidence_count} scanned credential(s)</p>
+      <p><strong>{item.title || "Professional title missing"}</strong> · {item.profession || "Profession missing"}</p>
+      <p>{item.email} · Application version {item.version} · Submitted {item.submitted_at ? item.submitted_at.toLocaleString("en-ZW",{timeZone:"Africa/Harare"}) : "date unavailable"}</p>
+      {item.prior_note && <p className="v2-note"><strong>Previous reviewer feedback:</strong> {item.prior_note}</p>}
+      <details><summary>Review professional profile</summary><p>{item.biography || "Biography missing"}</p></details>
+      <h3>Clean credentials · {item.evidence_count}</h3>
       <ul>{item.evidence.map(file => <li key={file.id}><Link href={`/api/v2/verification/evidence/${file.id}`}>Download {file.filename}</Link></li>)}</ul>
       <form className="v2-form" action="/api/v2/verification/review" method="post">
         <input type="hidden" name="applicationId" value={item.id} />

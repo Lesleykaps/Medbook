@@ -55,7 +55,7 @@ try {
   })),'/verify-email');
   location(await post('/api/v2/auth/verify',new URLSearchParams({token:await mailedToken(email)})),'/signin');
   response = await post('/api/v2/auth/signin',new URLSearchParams({email,password}));
-  location(response,'/v2/account');
+  location(response,'/v2/pro');
   const practitionerCookie = response.headers.get('set-cookie').split(';')[0];
   const category = (await db.query("SELECT id FROM medbook_v2.professions WHERE slug='general-practice'")).rows[0].id;
   location(await post('/api/v2/practitioner/profile',new URLSearchParams({
@@ -83,7 +83,7 @@ try {
     await db.query("UPDATE medbook_v2.auth_attempts SET window_start=now()-interval '16 minutes' WHERE key_hash=$1",
       [createHash('sha256').update(`signin:${account.email}`).digest()]);
   response = await post('/api/v2/auth/signin',new URLSearchParams({email:accounts.administrator.email,password:accounts.administrator.password}));
-  location(response,'/v2/account');
+  location(response,'/v2/admin/challenge');
   const adminCookie = response.headers.get('set-cookie').split(';')[0];
   const unverifiedReview = await post('/api/v2/verification/review',new URLSearchParams({applicationId:(await db.query('SELECT id FROM medbook_v2.verification_applications WHERE practitioner_id=$1 ORDER BY version DESC LIMIT 1',[workspace])).rows[0].id,decision:'approved',note:'No MFA yet'}),adminCookie);
   location(unverifiedReview,'error=mfa');
@@ -96,6 +96,8 @@ try {
   }),adminCookie),'saved=1');
   let app = (await db.query('SELECT id,version FROM medbook_v2.verification_applications WHERE practitioner_id=$1 ORDER BY version DESC LIMIT 1',[workspace])).rows[0];
   location(await post('/api/v2/verification/review',new URLSearchParams({applicationId:app.id,decision:'changes_requested',note:'Please upload an updated fictional credential.'}),adminCookie),'reviewed=1');
+  location(await post('/api/v2/verification/revise',new URLSearchParams(),practitionerCookie),'revised=1');
+  location(await post('/api/v2/verification/submit',new URLSearchParams(),practitionerCookie),'error=incomplete');
   await upload(practitionerCookie);
   location(await post('/api/v2/verification/submit',new URLSearchParams(),practitionerCookie),'submitted=1');
   app = (await db.query('SELECT id,version FROM medbook_v2.verification_applications WHERE practitioner_id=$1 ORDER BY version DESC LIMIT 1',[workspace])).rows[0];
@@ -133,7 +135,7 @@ try {
   const firstSlot=(await slots.json()).slots[0];
   assert.ok(firstSlot);
   response=await post('/api/v2/auth/signin',new URLSearchParams({email:accounts.patient.email,password:accounts.patient.password}));
-  location(response,'/v2/account');
+  location(response,'/v2/patient');
   const patientCookie=response.headers.get('set-cookie').split(';')[0];
   response=await post('/api/v2/booking/create',new URLSearchParams({slug,serviceId:service,startsAt:firstSlot.startsAt,idempotencyKey:randomUUID()}),patientCookie);
   assert.equal(response.status,303);

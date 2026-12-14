@@ -109,7 +109,7 @@ pdf.setFillColor(INK)
 pdf.drawString(46, H - 177, "Actual local-preview screens | 14 December 2026 | Isolated fictional data")
 y = H - 265
 for paragraph in [
-    "This guide records the retained V2 routes and important states. Captures come from the isolated development preview. Refined screens were recaptured on 14 December; unchanged screens retain earlier local captures. Desktop and mobile images show the initial viewport; selected tablet and lower-page images follow.",
+    "INTERIM VISUAL REFERENCE: This is not the final release candidate acceptance guide. Captures come from the isolated development preview. Some screens still show an earlier implementation commit and must be recaptured after the remaining refinement work. Desktop and mobile images show the initial viewport; selected tablet and lower-page images follow.",
     "The guide is visual acceptance evidence, not proof of live email delivery, current production backup, real payment receipt, malware scanning deployment or production readiness. Those operational requirements remain tracked in IMPLEMENTATION_STATUS.md.",
     "No passwords, recovery tokens, MFA codes or credential document contents are shown. Fictional names, appointment references and statistics belong only to the local test database. Before and after examples show real local renders, not mockups.",
 ]:
@@ -131,7 +131,7 @@ for index, (title, route, purpose, status, name) in enumerate(PAGES, start=1):
     y = H - 112
     y = fit_text(pdf, "Purpose: " + purpose, 40, y, W - 80, 10, 14)
     refreshed = {"home", "marketplace", "practitioner-profile", "pro-landing", "patient-dashboard", "practitioner-dashboard", "practitioner-calendar", "profile-preview", "practitioner-onboarding"}
-    capture_status = "Refreshed on 14 December 2026." if name in refreshed else "Earlier local capture; screen behavior retained."
+    capture_status = "Local capture from 14 December; current state must be rechecked." if name in refreshed else "Earlier local capture; current state must be recaptured."
     y = fit_text(pdf, "Status: " + status + " " + capture_status, 40, y - 1, W - 80, 10, 14, MUTED)
     desktop = ASSETS / f"{name}-desktop.jpg"
     mobile = ASSETS / f"{name}-mobile.jpg"

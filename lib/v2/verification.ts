@@ -32,6 +32,12 @@ async function draftApplication(c: PoolClient, workspaceId: string) {
     [workspaceId, (latest?.version ?? 0) + 1]);
   return result.rows[0].id;
 }
+export async function beginRevision(c: PoolClient, token: string) {
+  const { workspaceId } = await practitioner(c, token);
+  const latest = await latestApplication(c, workspaceId);
+  if (!latest || !["changes_requested", "rejected"].includes(latest.status)) throw new VerificationError("conflict");
+  return draftApplication(c, workspaceId);
+}
 function evidenceType(bytes: Buffer) {
   if (bytes.subarray(0,5).toString() === "%PDF-") return "application/pdf";
   if (bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))) return "image/png";

@@ -48,7 +48,13 @@ export function WorkspaceFrame({ area, children }: { area: Area; children: React
     <aside className="v2-workspace-rail">
       <p className="v2-workspace-kicker">Workspace</p>
       <p className="v2-workspace-name">{names[area]}</p>
-      <nav aria-label={`${names[area]} navigation`} className="v2-workspace-nav">
+      <details className="v2-workspace-mobile-menu"><summary>Workspace menu · {names[area]}</summary>
+        <nav aria-label={`${names[area]} mobile navigation`} className="v2-workspace-nav">
+          {navigation[area].map(item => <Link key={item.href} href={item.href}>{item.label}</Link>)}
+          <Link href="/v2/account">Account</Link><Link href="/">MedBook home</Link>
+        </nav>
+      </details>
+      <nav aria-label={`${names[area]} navigation`} className="v2-workspace-nav v2-workspace-desktop-nav">
         {navigation[area].map(item => {
           const exact = item.href.split("#")[0];
           const active = pathname === exact && !item.href.includes("#");

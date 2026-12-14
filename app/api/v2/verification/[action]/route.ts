@@ -2,10 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { ZodError } from "zod";
 import { authTransaction } from "@/lib/v2/runtime";
 import { AuthError } from "@/lib/v2/auth";
-import { reviewApplication, setPublication, submitApplication, uploadEvidence, VerificationError, verifyAdminMfa } from "@/lib/v2/verification";
+import { beginRevision, reviewApplication, setPublication, submitApplication, uploadEvidence, VerificationError, verifyAdminMfa } from "@/lib/v2/verification";
 
 export const runtime = "nodejs";
-const actions = new Set(["upload", "submit", "mfa", "review", "publish"]);
+const actions = new Set(["upload", "revise", "submit", "mfa", "review", "publish"]);
 export async function POST(request: NextRequest, context: { params: Promise<{ action: string }> }) {
   const { action } = await context.params;
   if (!actions.has(action)) return new Response(null, { status: 404 });
@@ -32,6 +32,9 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ac
       if (!(file instanceof File)) throw new VerificationError("invalid");
       const result = await authTransaction(c => uploadEvidence(c, token, file));
       next = `/v2/onboarding?${result.quarantined ? "quarantined" : "scanned"}=1`;
+    } else if (action === "revise") {
+      await authTransaction(c => beginRevision(c, token));
+      next = "/v2/onboarding?revised=1#verification";
     } else if (action === "submit") {
       await authTransaction(c => submitApplication(c, token));
       next = "/v2/onboarding?submitted=1";

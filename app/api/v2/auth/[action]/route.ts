@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ZodError } from "zod";
-import { AuthError, beginPasswordReset, register, resendVerification, resetPassword, signIn, signOut, verifyEmail } from "@/lib/v2/auth";
+import { AuthError, beginPasswordReset, register, resendVerification, resetPassword, sessionUser, signIn, signOut, verifyEmail } from "@/lib/v2/auth";
 import { authTransaction, deliverAccountLink } from "@/lib/v2/runtime";
 
 export const runtime = "nodejs";
@@ -72,8 +72,11 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ac
       return destination(request, "/signin", "reset", "1");
     }
     if (action === "signin") {
-      const result = await authTransaction(c => signIn(c, field(form, "email"), field(form, "password")));
-      const response = destination(request, next || "/v2/account");
+      const { result, user } = await authTransaction(async c => {
+        const result = await signIn(c, field(form, "email"), field(form, "password"));
+        return { result, user: await sessionUser(c, result.token) };
+      });
+      const response = destination(request, next || (user?.administrator ? "/v2/admin/challenge" : user?.practitioner ? "/v2/pro" : "/v2/patient"));
       response.cookies.set(cookieName, result.token, { httpOnly: true, sameSite: "lax", secure: new URL(submittedOrigin!).protocol === "https:", path: "/", maxAge: 7 * 86400 });
       return response;
     }

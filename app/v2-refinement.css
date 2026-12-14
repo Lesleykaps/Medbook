@@ -37,6 +37,7 @@
 .v2-workspace-kicker { margin: 0 .75rem .25rem; color: #557268; font-size: .7rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
 .v2-workspace-name { margin: 0 .75rem 1.7rem; font-size: 1.22rem; font-weight: 800; letter-spacing: -.035em; }
 .v2-workspace-nav { display: grid; gap: .2rem; }
+.v2-workspace-mobile-menu { display: none; }
 .v2-workspace-nav a { display: flex; align-items: center; min-height: 42px; border-radius: 9px; padding: .55rem .8rem; color: #36594d; font-size: .89rem; font-weight: 650; text-decoration: none; }
 .v2-workspace-nav a:hover, .v2-workspace-nav a[aria-current=page] { color: #124637; background: #e9f3eb; }
 .v2-workspace-nav a[aria-current=page] { box-shadow: inset 3px 0 0 #1b7355; }
@@ -60,6 +61,23 @@
 .v2-workspace .v2-foot { margin-top: 3rem; }
 .v2-workspace .v2-appointment-list li { background: #fff; border: 1px solid var(--v2-line); border-radius: 10px; padding: 1rem 1.2rem !important; margin-bottom: .6rem; }
 .v2-workspace .v2-appointment-list a { font-weight: 700; }
+.v2-detail-status { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; font-weight: 650; }
+.v2-status-pill { display: inline-flex; align-items: center; min-height: 30px; border-radius: 999px; padding: .2rem .75rem; background: #e8f0eb; color: #285345; font-size: .78rem; font-weight: 800; text-transform: capitalize; }
+.v2-status-pill--confirmed, .v2-status-pill--completed { background: #dff3e6; color: #145a38; }
+.v2-status-pill--pending { background: #fff0cb; color: #76551c; }
+.v2-status-pill--cancelled, .v2-status-pill--declined, .v2-status-pill--no_show { background: #f9e4e0; color: #863a30; }
+.v2-event-list { list-style: none; padding: 0; border-left: 2px solid #b8d4bf; margin-left: .4rem; }
+.v2-event-list li { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1rem; padding: .65rem 0 .65rem 1rem; }
+.v2-event-list li::before { content: ""; position: absolute; width: 9px; height: 9px; border-radius: 50%; background: #1b7355; left: -5.5px; top: 1rem; }
+.v2-event-list span { color: #557268; }
+.v2-billing-list { list-style: none; padding: 0; display: grid; gap: .6rem; }
+.v2-billing-list li { background: #fff; border: 1px solid var(--v2-line); border-radius: 10px; padding: .9rem 1.1rem; }
+.v2-billing-list .v2-status-pill { margin-left: .6rem; }
+.v2-time-group { margin: 1.2rem 0; }
+.v2-time-group h3 { font-size: 1rem; color: #36594d; }
+.v2-status-pill--trial_active, .v2-status-pill--active, .v2-status-pill--approved { background: #dff3e6; color: #145a38; }
+.v2-status-pill--submitted, .v2-status-pill--payment_pending { background: #fff0cb; color: #76551c; }
+.v2-status-pill--rejected, .v2-status-pill--expired, .v2-status-pill--past_due { background: #f9e4e0; color: #863a30; }
 .v2-workspace .v2-steps li { box-shadow: none; }
 .v2-workspace details { border: 1px solid var(--v2-line); background: #fff; border-radius: 10px; padding: 1rem; }
 .v2-workspace details summary { cursor: pointer; }
@@ -82,9 +100,13 @@
   .v2-workspace-body, .v2-workspace-content, .v2-workspace .v2-card { min-width: 0; }
   .v2-workspace .v2-card h1, .v2-workspace .v2-card p { overflow-wrap: anywhere; }
   .v2-workspace-rail { position: static; min-height: auto; border-right: 0; border-bottom: 1px solid var(--v2-line); padding: 1rem; }
-  .v2-workspace-kicker, .v2-workspace-name, .v2-workspace-rail-foot { display: none; }
-  .v2-workspace-nav { display: flex; overflow-x: auto; gap: .4rem; padding-bottom: .25rem; scrollbar-width: thin; }
-  .v2-workspace-nav a { white-space: nowrap; flex: none; min-height: 44px; }
+  .v2-workspace-kicker, .v2-workspace-name, .v2-workspace-rail-foot, .v2-workspace-desktop-nav { display: none; }
+  .v2-workspace .v2-workspace-mobile-menu { display: block; padding: .35rem .6rem; }
+  .v2-workspace-mobile-menu summary { min-height: 44px; display: flex; align-items: center; font-weight: 750; color: #124637; }
+  .v2-workspace-mobile-menu summary::after { content: "▾"; margin-left: auto; padding: 0 .45rem; font-size: 1.2rem; }
+  .v2-workspace-mobile-menu[open] summary::after { content: "▴"; }
+  .v2-workspace-mobile-menu .v2-workspace-nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .25rem; padding: .5rem 0; }
+  .v2-workspace-nav a { min-height: 44px; }
   .v2-workspace-nav a[aria-current=page] { box-shadow: inset 0 -3px 0 #1b7355; }
   .v2-workspace-topline { display: none; }
 }

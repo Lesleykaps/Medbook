@@ -29,11 +29,14 @@ export default async function ChooseBooking({ params, searchParams }: { params: 
       href={`/v2/book/${slug}?serviceId=${item.id}&day=${encodeURIComponent(day)}`}>{item.name} · {item.duration_minutes} min · {item.currency} {(item.fee_minor/100).toFixed(2)}</Link>)}</div>
     <h2>Appointment date</h2>
     <form className="v2-form v2-inline-form" action={`/v2/book/${slug}`} method="get"><input type="hidden" name="serviceId" value={service.id} />
-      <label>Choose a date<input name="day" type="date" defaultValue={day} required /></label><button type="submit">Show available times</button></form>
+      <label>Choose a date<input name="day" type="date" defaultValue={day} min={dayInHarare(0)} max={dayInHarare(60)} required /></label><button type="submit">Show available times</button></form>
     <h2>Available times</h2>
-    {slots.length ? <div className="v2-slot-grid">{slots.map(slot => <Link key={slot.startsAt}
+    {slots.length ? ["Morning", "Afternoon"].map(period => {
+      const periodSlots = slots.filter(slot => Number(new Intl.DateTimeFormat("en-US",{timeZone:"Africa/Harare",hour:"2-digit",hourCycle:"h23"}).format(new Date(slot.startsAt))) < 12 === (period === "Morning"));
+      return periodSlots.length ? <section key={period} className="v2-time-group"><h3>{period}</h3><div className="v2-slot-grid">{periodSlots.map(slot => <Link key={slot.startsAt}
       href={`/v2/book/${slug}/review?serviceId=${service.id}&startsAt=${encodeURIComponent(slot.startsAt)}`}>
-      {new Intl.DateTimeFormat("en-ZW",{ timeZone: "Africa/Harare", hour: "2-digit", minute: "2-digit" }).format(new Date(slot.startsAt))}</Link>)}</div>
+      {new Intl.DateTimeFormat("en-ZW",{ timeZone: "Africa/Harare", hour: "2-digit", minute: "2-digit" }).format(new Date(slot.startsAt))}</Link>)}</div></section> : null;
+    })
       : <p className="v2-note">No available times for this date. Choose another day.</p>}
   </AuthCard>;
 }

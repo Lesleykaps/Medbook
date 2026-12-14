@@ -5,7 +5,7 @@ import { AuthCard } from "@/components/v2/auth-card";
 import { applicationHistory, asPractitioner, ownAvailability, ownExceptions, ownProfile, ownServices, professions, specialties } from "@/lib/v2/practitioner";
 
 export const dynamic = "force-dynamic";
-export default async function PractitionerOnboarding({ searchParams }: { searchParams: Promise<{ saved?: string; service?: string; availability?: string; scanned?: string; quarantined?: string; submitted?: string; published?: string; error?: string }> }) {
+export default async function PractitionerOnboarding({ searchParams }: { searchParams: Promise<{ saved?: string; service?: string; availability?: string; scanned?: string; quarantined?: string; submitted?: string; published?: string; revised?: string; error?: string }> }) {
   const token = (await cookies()).get("medbook_v2_session")?.value;
   if (!token) redirect("/signin");
   const { profile, services, availability, exceptions, categories, history, specialtyOptions } = await asPractitioner(token, async c => {
@@ -22,17 +22,19 @@ export default async function PractitionerOnboarding({ searchParams }: { searchP
     ["Weekly availability", availability.length > 0],
     ["Scanned credential", history.evidence.some(item => item.scan_status === "clean")],
   ] as const;
-  const ready = steps.every(([,complete]) => complete);
   const application = history.applications[0];
-  return <AuthCard wide eyebrow="MedBook Pro" title={application?.status === "approved" ? "Manage your public profile" : "Complete your practitioner profile"} description="Save each section as you go. Your profile appears in search only after verification, publication and entitlement checks." error={query.error} notice={query.saved ? "Your profile draft was saved." : query.service ? "Your service draft was saved." : query.availability ? "Your weekly hours were saved." : query.scanned ? "Your credential passed the security check." : query.quarantined ? "Your credential is awaiting a security scan." : query.submitted ? "Your application was submitted for verification." : query.published ? "Your publication choice was saved." : undefined}>
+  const ready = steps.every(([,complete]) => complete);
+  const needsRevision = application?.status === "changes_requested" || application?.status === "rejected";
+  return <AuthCard wide eyebrow="MedBook Pro" title={application?.status === "approved" ? "Manage your public profile" : "Complete your practitioner profile"} description="Save each section as you go. Your profile appears in search only after verification, publication and entitlement checks." error={query.error} notice={query.saved ? "Your profile draft was saved." : query.service ? "Your service draft was saved." : query.availability ? "Your weekly hours were saved." : query.scanned ? "Your credential passed the security check." : query.quarantined ? "Your credential is awaiting a security scan." : query.submitted ? "Your application was submitted for verification." : query.published ? "Your publication choice was saved." : query.revised ? "Your revision is ready. Upload a credential for this application before resubmitting." : undefined}>
     {application?.status === "approved" && <p className="v2-note"><Link href="/v2/pro">Go to MedBook Pro overview</Link> · Your profile remains editable here.</p>}
-    {application?.status === "changes_requested" && <div className="v2-action-notice"><strong>Corrections requested</strong><p>{application.decision_note || "Review your professional details and update the requested information before resubmitting."}</p><a href="#verification">Review your application</a></div>}
+    {needsRevision && <div className="v2-action-notice"><strong>{application.status === "rejected" ? "Application rejected" : "Corrections requested"}</strong><p>{application.decision_note || "Review your professional details and update the requested information before resubmitting."}</p><p>Start a revision, update the requested details and upload a credential for the new application.</p><form action="/api/v2/verification/revise" method="post"><button type="submit">Start revised application</button></form></div>}
+    {application?.status === "draft" && application.version > 1 && <div className="v2-action-notice"><strong>Revision in progress</strong><p>Update the requested details and upload a credential for this version. A clean scan is required before resubmission.</p><a href="#verification">Go to credential upload</a></div>}
     {application?.status === "submitted" && <div className="v2-action-notice"><strong>Application under review</strong><p>Your submitted details are being reviewed. You can continue using your workspace while you wait.</p></div>}
     <h2>Onboarding progress</h2>
-    <p>{steps.filter(([,complete]) => complete).length} of {steps.length} steps complete. Your changes are saved as you go.</p>
+    <p>{steps.filter(([,complete]) => complete).length} of {steps.length} preparation steps complete. {needsRevision ? "Reviewer corrections are still required." : application?.status === "submitted" ? "Your application is awaiting review." : "Your changes are saved as you go."}</p>
     <progress value={steps.filter(([,complete]) => complete).length} max={steps.length} aria-label="Onboarding progress" />
     <ol className="v2-steps">{steps.map(([label,complete]) => <li key={label} className={complete ? "complete" : ""}>{complete ? "Complete" : "To do"}: {label}</li>)}</ol>
-    <p>Verification status: <strong>{application?.status.replaceAll("_"," ") ?? "Not started"}</strong></p>
+    <p>Verification status: <strong>{application?.status.replaceAll("_"," ") ?? "Not started"}</strong>{needsRevision && " · action needed"}</p>
     {application?.decision_note && <p className="v2-note">Reviewer note: {application.decision_note}</p>}
     <p><Link href="/v2/preview">Preview your private public profile</Link></p>
     <form className="v2-form" action="/api/v2/practitioner/profile" method="post">
