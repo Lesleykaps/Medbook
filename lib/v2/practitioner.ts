@@ -36,8 +36,8 @@ export async function ownProfile(client: PoolClient) {
   const result = await client.query<{ id: string; public_name: string | null; title: string | null; biography: string | null;
     profession_id: string | null; booking_notice_hours: number; cancellation_notice_hours: number; accepts_new_patients: boolean;
     confirmation_mode: "instant" | "review"; review_window_hours: number;
-    publication_enabled: boolean; slug: string }>(
-    "SELECT id,public_name,title,biography,profession_id,booking_notice_hours,cancellation_notice_hours,accepts_new_patients,confirmation_mode,review_window_hours,publication_enabled,slug FROM medbook_v2.practitioner_workspaces WHERE owner_user_id=medbook_v2.actor_id()");
+    publication_enabled: boolean; verification_status: string; slug: string }>(
+    "SELECT id,public_name,title,biography,profession_id,booking_notice_hours,cancellation_notice_hours,accepts_new_patients,confirmation_mode,review_window_hours,publication_enabled,verification_status,slug FROM medbook_v2.practitioner_workspaces WHERE owner_user_id=medbook_v2.actor_id()");
   return result.rows[0] ?? null;
 }
 export async function professions(client: PoolClient) {

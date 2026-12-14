@@ -20,15 +20,16 @@ export default async function PatientWorkspace() {
   const upcoming = appointments.filter(a => a.status === "confirmed" && a.starts_at > new Date());
   const pending = appointments.filter(a => a.status === "pending");
   const previous = appointments.filter(a => !upcoming.includes(a) && !pending.includes(a));
+  const next = [...upcoming].sort((a,b) => a.starts_at.getTime() - b.starts_at.getTime())[0];
   const render = (items: typeof appointments) => items.length ? <ul className="v2-appointment-list">{items.map(a =>
     <li key={a.id}><Link href={`/v2/patient/appointments/${a.reference}`}><strong>{a.service_name}</strong> with {a.public_name}</Link>
       <span>{new Intl.DateTimeFormat("en-ZW",{ dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Harare" }).format(a.starts_at)} · {a.status}</span></li>)}</ul>
     : <p>No appointments in this section.</p>;
-  return <AuthCard wide eyebrow="Patient workspace" title={`Hello, ${user.name}`} description="Manage appointments with every MedBook practitioner from one account.">
-    <div className="v2-summary-grid"><div><strong>{upcoming.length}</strong><span>Upcoming</span></div><div><strong>{pending.length}</strong><span>Pending</span></div><div><strong>{previous.length}</strong><span>Previous</span></div></div>
-    <p><Link href="/v2/marketplace">Find another practitioner</Link> · <Link href="/v2/patient/settings">Account settings</Link></p>
+  return <AuthCard wide eyebrow="Your appointments" title={`Hello, ${user.name}`} description="Your consultations and appointment requests in one place.">
+    <section className="v2-next-appointment"><div><span className="v2-eyebrow">Next appointment</span>{next ? <><h2>{next.service_name}</h2><p>With {next.public_name}</p><p>{new Intl.DateTimeFormat("en-ZW",{ dateStyle: "full", timeStyle: "short", timeZone: "Africa/Harare" }).format(next.starts_at)}</p><Link className="v2-button" href={`/v2/patient/appointments/${next.reference}`}>View appointment</Link></> : <><h2>No upcoming appointment</h2><p>Explore verified practitioners and choose a consultation that suits you.</p><Link className="v2-button" href="/v2/marketplace">Find care</Link></>}</div><div className="v2-next-side"><strong>{pending.length}</strong><span>Pending requests</span><Link href="#pending-requests">Review requests →</Link></div></section>
+    <div className="v2-workspace-actions"><Link href="/v2/marketplace">Find another practitioner</Link><Link href="/v2/patient/settings">Account settings</Link></div>
     <h2>Upcoming appointments</h2>{render(upcoming)}
-    <h2>Pending requests</h2>{render(pending)}
+    <h2 id="pending-requests">Pending requests</h2>{render(pending)}
     <h2>Previous appointments</h2>{render(previous)}
     <h2>Notifications</h2>{notifications.length ? <ul className="v2-appointment-list">{notifications.map(n => <li key={n.id}>
       <Link href={`/v2/patient/appointments/${n.reference}`}>{n.kind.replaceAll("_"," ")} · {n.reference}</Link>

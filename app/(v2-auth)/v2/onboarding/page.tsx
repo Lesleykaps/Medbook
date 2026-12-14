@@ -24,9 +24,13 @@ export default async function PractitionerOnboarding({ searchParams }: { searchP
   ] as const;
   const ready = steps.every(([,complete]) => complete);
   const application = history.applications[0];
-  return <AuthCard wide eyebrow="MedBook Pro" title="Your practitioner profile" description="Prepare your private profile. It will not appear in search until professional verification and publication checks are complete." error={query.error} notice={query.saved ? "Your profile draft was saved." : query.service ? "Your service draft was saved." : query.availability ? "Your weekly hours were saved." : query.scanned ? "Your development fixture credential passed the local check." : query.quarantined ? "Your credential is quarantined pending a security scan." : query.submitted ? "Your application was submitted for verification." : query.published ? "Your publication choice was saved." : undefined}>
+  return <AuthCard wide eyebrow="MedBook Pro" title={application?.status === "approved" ? "Manage your public profile" : "Complete your practitioner profile"} description="Save each section as you go. Your profile appears in search only after verification, publication and entitlement checks." error={query.error} notice={query.saved ? "Your profile draft was saved." : query.service ? "Your service draft was saved." : query.availability ? "Your weekly hours were saved." : query.scanned ? "Your credential passed the security check." : query.quarantined ? "Your credential is awaiting a security scan." : query.submitted ? "Your application was submitted for verification." : query.published ? "Your publication choice was saved." : undefined}>
+    {application?.status === "approved" && <p className="v2-note"><Link href="/v2/pro">Go to MedBook Pro overview</Link> · Your profile remains editable here.</p>}
+    {application?.status === "changes_requested" && <div className="v2-action-notice"><strong>Corrections requested</strong><p>{application.decision_note || "Review your professional details and update the requested information before resubmitting."}</p><a href="#verification">Review your application</a></div>}
+    {application?.status === "submitted" && <div className="v2-action-notice"><strong>Application under review</strong><p>Your submitted details are being reviewed. You can continue using your workspace while you wait.</p></div>}
     <h2>Onboarding progress</h2>
     <p>{steps.filter(([,complete]) => complete).length} of {steps.length} steps complete. Your changes are saved as you go.</p>
+    <progress value={steps.filter(([,complete]) => complete).length} max={steps.length} aria-label="Onboarding progress" />
     <ol className="v2-steps">{steps.map(([label,complete]) => <li key={label} className={complete ? "complete" : ""}>{complete ? "Complete" : "To do"}: {label}</li>)}</ol>
     <p>Verification status: <strong>{application?.status.replaceAll("_"," ") ?? "Not started"}</strong></p>
     {application?.decision_note && <p className="v2-note">Reviewer note: {application.decision_note}</p>}
@@ -53,7 +57,7 @@ export default async function PractitionerOnboarding({ searchParams }: { searchP
       <label className="v2-check"><input name="acceptsNewPatients" type="checkbox" defaultChecked={profile.accepts_new_patients} />Accepting new patients</label>
       <button type="submit">Save profession and policy</button>
     </form>
-    <h2>Services</h2>
+    <h2 id="services">Services and pricing</h2>
     {services.length ? <ul>{services.map(service => <li key={service.id}><strong>{service.name}</strong> · {service.active ? "Active" : "Draft"}
       <form action="/api/v2/practitioner/manage" method="post" className="v2-form"><input type="hidden" name="action" value="service-edit" /><input type="hidden" name="id" value={service.id} />
         <label>Service name<input name="name" defaultValue={service.name} required minLength={2} maxLength={120} /></label>
@@ -72,7 +76,7 @@ export default async function PractitionerOnboarding({ searchParams }: { searchP
       <label>Currency<select name="currency"><option value="USD">USD</option><option value="ZWL">ZWL</option></select></label>
       <button type="submit">Add service draft</button>
     </form>
-    <h2>Weekly availability</h2>
+    <h2 id="availability">Weekly availability</h2>
     {availability.length ? <ul>{availability.map(rule => <li key={rule.id}>{["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][rule.weekday]} · {rule.starts_local.slice(0,5)}–{rule.ends_local.slice(0,5)} (Harare time)
       <form action="/api/v2/practitioner/manage" method="post" className="v2-form"><input type="hidden" name="action" value="availability-edit" /><input type="hidden" name="id" value={rule.id} /><input type="hidden" name="weekday" value={rule.weekday} />
         <label>Start<input type="time" name="startsLocal" defaultValue={rule.starts_local.slice(0,5)} required /></label>
@@ -91,7 +95,7 @@ export default async function PractitionerOnboarding({ searchParams }: { searchP
       <label>From<input type="datetime-local" name="startsLocal" required /></label>
       <label>Until<input type="datetime-local" name="endsLocal" required /></label><button type="submit">Block time</button>
     </form>
-    <h2>Professional credentials</h2>
+    <h2 id="verification">Professional credentials and verification</h2>
     <p>Upload a PDF, PNG or JPEG up to 5 MB. Documents are encrypted and kept private for verification.</p>
     {history.evidence.length > 0 && <ul>{history.evidence.map((item,index) => <li key={index}>{item.filename} · {item.scan_status}</li>)}</ul>}
     <form className="v2-form" action="/api/v2/verification/upload" method="post" encType="multipart/form-data">

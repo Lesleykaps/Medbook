@@ -10,6 +10,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "docs/design/v2-visual/assets"
+BEFORE = ROOT / "docs/design/v2-visual/before"
 OUTPUT = ROOT / "output/pdf/MedBook_V2_Visual_Page_Guide.pdf"
 GREEN = colors.HexColor("#135447")
 PALE = colors.HexColor("#eaf5ec")
@@ -22,7 +23,7 @@ PAGES = [
     ("Home", "/", "Find independent care and start a practitioner search.", "Implemented; desktop and mobile inspected.", "home"),
     ("Marketplace", "/v2/marketplace", "Filter approved, published and entitled practitioners.", "Implemented; public eligibility tested.", "marketplace"),
     ("Public practitioner profile", "/v2/practitioners/:slug", "Compare a verified practitioner's services, fee and booking policy.", "Implemented; fictional approved listing shown.", "practitioner-profile"),
-    ("MedBook Pro pricing", "/pricing", "Explain the single plan and one-time trial.", "Implemented; real payment instructions remain operational.", "pricing"),
+    ("MedBook Pro landing and pricing", "/pro", "Explain actual workspace capabilities, the single plan and one-time trial.", "Refined landing page; real payment instructions remain operational.", "pro-landing"),
     ("Patient registration", "/register", "Create a patient account independently of a booking.", "Implemented; positive and negative auth tests passed.", "patient-registration"),
     ("Practitioner registration", "/pro/signup", "Create an independent practitioner identity and workspace.", "Implemented; onboarding journey tested.", "practitioner-registration"),
     ("Sign in", "/signin", "Open a verified patient, practitioner or administrator account.", "Implemented; session and role tests passed.", "signin"),
@@ -108,9 +109,9 @@ pdf.setFillColor(INK)
 pdf.drawString(46, H - 177, "Actual local-preview screens | 14 December 2026 | Isolated fictional data")
 y = H - 265
 for paragraph in [
-    "This guide records the retained V2 routes and the visible state of each important screen. Every capture was taken from the isolated development preview. The desktop images show the initial viewport; mobile images show a 390 px viewport when available.",
+    "This guide records the retained V2 routes and important states. Captures come from the isolated development preview. Refined screens were recaptured on 14 December; unchanged screens retain earlier local captures. Desktop and mobile images show the initial viewport; selected tablet and lower-page images follow.",
     "The guide is visual acceptance evidence, not proof of live email delivery, current production backup, real payment receipt, malware scanning deployment or production readiness. Those operational requirements remain tracked in IMPLEMENTATION_STATUS.md.",
-    "No passwords, recovery tokens, MFA codes or credential document contents are shown. Fictional names, appointment references and statistics belong only to the local test database.",
+    "No passwords, recovery tokens, MFA codes or credential document contents are shown. Fictional names, appointment references and statistics belong only to the local test database. Before and after examples show real local renders, not mockups.",
 ]:
     y = fit_text(pdf, paragraph, 46, y, W - 92, 12, 18)
     y -= 17
@@ -129,7 +130,9 @@ for index, (title, route, purpose, status, name) in enumerate(PAGES, start=1):
     pdf.drawString(40, H - 61, route)
     y = H - 112
     y = fit_text(pdf, "Purpose: " + purpose, 40, y, W - 80, 10, 14)
-    y = fit_text(pdf, "Status: " + status, 40, y - 1, W - 80, 10, 14, MUTED)
+    refreshed = {"home", "marketplace", "practitioner-profile", "pro-landing", "patient-dashboard", "practitioner-dashboard", "practitioner-calendar", "profile-preview", "practitioner-onboarding"}
+    capture_status = "Refreshed on 14 December 2026." if name in refreshed else "Earlier local capture; screen behavior retained."
+    y = fit_text(pdf, "Status: " + status + " " + capture_status, 40, y - 1, W - 80, 10, 14, MUTED)
     desktop = ASSETS / f"{name}-desktop.jpg"
     mobile = ASSETS / f"{name}-mobile.jpg"
     top = y - 8
@@ -147,6 +150,45 @@ for index, (title, route, purpose, status, name) in enumerate(PAGES, start=1):
         pdf.drawString(40, 48, "Desktop viewport")
     pdf.setFont("Helvetica", 8)
     pdf.drawRightString(W - 40, 29, f"{index} / {len(PAGES)}")
+    pdf.showPage()
+
+for title, name in [("Homepage", "home"), ("Marketplace", "marketplace"), ("Public profile", "practitioner-profile"),
+                    ("Patient dashboard", "patient-dashboard"), ("Pro dashboard", "practitioner-dashboard"),
+                    ("Pro calendar", "practitioner-calendar")]:
+    pdf.setFillColor(PALE)
+    pdf.rect(0, H-72, W, 72, fill=1, stroke=0)
+    pdf.setFillColor(GREEN)
+    pdf.setFont("Helvetica-Bold", 18)
+    pdf.drawString(40, H-43, title + " | before and after")
+    image_fit(pdf, BEFORE / f"{name}-desktop.jpg", 40, 76, 365, H-175)
+    image_fit(pdf, ASSETS / f"{name}-desktop.jpg", 435, 76, 365, H-175)
+    pdf.setFont("Helvetica", 9)
+    pdf.setFillColor(MUTED)
+    pdf.drawString(40, 50, "Before | previous local preview")
+    pdf.drawString(435, 50, "After | refined local preview")
+    pdf.showPage()
+
+for title, name in [("Homepage tablet", "home"), ("MedBook Pro tablet", "pro-landing")]:
+    pdf.setFillColor(PALE)
+    pdf.rect(0, H-72, W, 72, fill=1, stroke=0)
+    pdf.setFillColor(GREEN)
+    pdf.setFont("Helvetica-Bold", 18)
+    pdf.drawString(40, H-43, title)
+    image_fit(pdf, ASSETS / f"{name}-tablet.jpg", 40, 65, W-80, H-165)
+    pdf.setFont("Helvetica", 9)
+    pdf.drawString(40, 45, "768 px tablet viewport | isolated local preview")
+    pdf.showPage()
+
+for title, name in [("Homepage discovery and footer", "home"), ("MedBook Pro features and pricing", "pro-landing"),
+                    ("Practitioner onboarding sections", "practitioner-onboarding")]:
+    pdf.setFillColor(PALE)
+    pdf.rect(0, H-72, W, 72, fill=1, stroke=0)
+    pdf.setFillColor(GREEN)
+    pdf.setFont("Helvetica-Bold", 18)
+    pdf.drawString(40, H-43, title)
+    image_fit(pdf, ASSETS / f"{name}-lower-desktop.jpg", 40, 65, W-80, H-165)
+    pdf.setFont("Helvetica", 9)
+    pdf.drawString(40, 45, "Below initial viewport | isolated local preview")
     pdf.showPage()
 
 pdf.save()

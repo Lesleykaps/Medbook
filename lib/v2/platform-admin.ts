@@ -36,7 +36,7 @@ export async function platformOverview(c: PoolClient, token: string) {
   return { metrics, grants, projectedMrrMinor:metrics.active_paid*4000 };
 }
 
-export async function practitionerDirectory(c: PoolClient, token: string, search = "", filter = "") {
+export async function practitionerDirectory(c: PoolClient, token: string, search = "", filter = "", page = 1) {
   await requireAdmin(c,token,"operations");
   return (await c.query<{ id: string; owner_user_id: string; public_name: string | null; email: string; title: string | null;
     biography: string | null; verification_status: string; publication_enabled: boolean; suspended_at: Date | null;
@@ -48,10 +48,10 @@ export async function practitionerDirectory(c: PoolClient, token: string, search
     LEFT JOIN medbook_v2.subscriptions s ON s.practitioner_id=w.id
     WHERE ($1='' OR u.email ILIKE '%'||$1||'%' OR w.public_name ILIKE '%'||$1||'%')
       AND ($2='' OR ($2='suspended' AND w.suspended_at IS NOT NULL) OR w.verification_status=$2 OR s.status=$2)
-    ORDER BY w.created_at DESC LIMIT 100`,[search.trim().slice(0,100),filter.slice(0,40)])).rows;
+    ORDER BY w.created_at DESC,w.id DESC LIMIT 101 OFFSET $3`,[search.trim().slice(0,100),filter.slice(0,40),(Math.min(Math.max(Math.trunc(page) || 1,1),10000)-1)*100])).rows;
 }
 
-export async function patientDirectory(c: PoolClient, token: string, search = "", filter = "") {
+export async function patientDirectory(c: PoolClient, token: string, search = "", filter = "", page = 1) {
   await requireAdmin(c,token,"support");
   return (await c.query<{ id: string; name: string; email: string; created_at: Date; suspended_at: Date | null; appointment_count: number }>(`
     SELECT u.id,u.name,u.email,u.created_at,u.suspended_at,
@@ -59,7 +59,7 @@ export async function patientDirectory(c: PoolClient, token: string, search = ""
     FROM medbook_v2.users u JOIN medbook_v2.patient_profiles p ON p.user_id=u.id
     WHERE ($1='' OR u.name ILIKE '%'||$1||'%' OR u.email ILIKE '%'||$1||'%')
       AND ($2='' OR ($2='suspended' AND u.suspended_at IS NOT NULL) OR ($2='active' AND u.suspended_at IS NULL))
-    ORDER BY u.created_at DESC LIMIT 100`,[search.trim().slice(0,100),filter.slice(0,40)])).rows;
+    ORDER BY u.created_at DESC,u.id DESC LIMIT 101 OFFSET $3`,[search.trim().slice(0,100),filter.slice(0,40),(Math.min(Math.max(Math.trunc(page) || 1,1),10000)-1)*100])).rows;
 }
 
 export async function practitionerAccountDetails(c: PoolClient, token: string, id: string) {

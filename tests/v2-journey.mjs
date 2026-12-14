@@ -45,7 +45,7 @@ try {
   let response = await fetch(origin);
   assert.equal(response.status,200);
   const home = await response.text();
-  assert.match(home,/Find care that fits your life/);
+  assert.match(home,/Find the right care, with confidence/);
   assert.match(home,/href="\/signin"/);
   assert.match(home,/href="\/register"/);
   assert.ok(home.includes('Dr Amara Moyo'));

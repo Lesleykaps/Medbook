@@ -22,6 +22,7 @@ export default async function ChooseBooking({ params, searchParams }: { params: 
   return <AuthCard wide eyebrow="Book an appointment" title={`Choose a time with ${data.profile.public_name}`}
     description="Available times are shown in Harare time. Your appointment is reserved only after you review and submit it."
     error={q.error}>
+    <ol className="v2-booking-progress" aria-label="Booking progress"><li aria-current="step">1. Service</li><li aria-current="step">2. Date and time</li><li>3. Review and book</li></ol>
     <p><Link href={`/v2/practitioners/${slug}`}>← Practitioner profile</Link></p>
     <h2>Consultation service</h2>
     <div className="v2-book-services">{data.services.map(item => <Link key={item.id} className={service.id === item.id ? "selected" : ""}

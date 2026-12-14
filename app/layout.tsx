@@ -4,6 +4,7 @@ import "./tokens.css";
 import "./globals.css";
 import "./foundations.css";
 import "./(v2-auth)/auth.css";
+import "./v2-refinement.css";
 
 const shareHost =
   process.env.VERCEL_ENV === "production"
