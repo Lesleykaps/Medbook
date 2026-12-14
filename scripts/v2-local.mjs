@@ -10,6 +10,8 @@ import pg from 'pg';
 // This database lives only in the ignored local preview directory. It survives
 // a stopped Next.js process, so user testing can resume without losing accounts.
 const root = path.resolve('.medbook/v2-preview');
+if (process.argv.slice(2).some(argument => argument !== '--seed')) throw new Error('Only --seed is supported');
+const seed = process.argv.includes('--seed');
 await mkdir(root, { recursive: true });
 const configFile = path.join(root, 'config.json');
 let config;
@@ -91,6 +93,10 @@ try {
       await client.query('GRANT medbook_v2_mailer TO medbook_v2_local_mailer');
     }
   } finally { await client.end(); }
+  if (seed && !existsSync(path.join(root, 'test-accounts.json'))) {
+    await import('./v2-seed.mjs');
+    config = JSON.parse(await readFile(configFile, 'utf8'));
+  }
   app = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'dev', '--webpack', '-p', '3478', '-H', '127.0.0.1'], {
     stdio: 'inherit', env: { ...process.env,
       MEDBOOK_V2_AUTH_DATABASE_URL: `postgresql://medbook_v2_local_auth:${config.authPassword}@127.0.0.1:${config.port}/postgres`,

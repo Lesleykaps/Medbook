@@ -1,14 +1,14 @@
-name: Booking checks
+name: MedBook V2 checks
 on: [push, pull_request]
 permissions:
   contents: read
 concurrency:
-  group: booking-checks-${{ github.event_name }}-${{ github.ref }}
+  group: medbook-v2-checks-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -16,11 +16,27 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Booking lifecycle, guest recovery and clinic isolation
+      - name: V2 database security and authorization
         run: npm test
+      - name: V2-only migration and checksum guard
+        run: node tests/v2-migrate.mjs
       - run: npm run lint
       - run: npm run build
-      - run: node --test tests/public-home.test.mjs
-      - name: Published and patient routes
-        run: npm run test:discovery
       - run: npm run typecheck
+      - name: Start isolated V2 preview
+        run: |
+          node --import tsx scripts/v2-local.mjs --seed > /tmp/medbook-v2-preview.log 2>&1 &
+          for attempt in $(seq 1 90); do
+            if curl --silent --fail http://127.0.0.1:3478/ > /dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat /tmp/medbook-v2-preview.log
+          exit 1
+      - name: V2 routes and authentication
+        run: |
+          node tests/v2-route-retirement.mjs
+          node tests/v2-http.mjs
+      - name: V2 commercial journey and notification failure
+        run: |
+          node --import tsx tests/v2-journey.mjs
+          node --import tsx tests/v2-notification-failure.mjs
