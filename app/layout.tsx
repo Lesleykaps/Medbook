@@ -2,12 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { OfflineNotice } from "@/components/ui/offline-notice";
 import "./tokens.css";
 import "./globals.css";
-import "./booking.css";
-import "./discovery.css";
 import "./foundations.css";
-import "./marketplace.css";
-import "./patient-portal.css";
-import "./modern-care.css";
 import "./(v2-auth)/auth.css";
 
 const shareHost =
