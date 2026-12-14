@@ -15,7 +15,9 @@ export default async function PractitionerCalendar({ searchParams }: { searchPar
   if (!user.practitioner) redirect("/v2/account");
   const query = await searchParams;
   const today = new Intl.DateTimeFormat("en-CA",{ timeZone: "Africa/Harare", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-  const day = /^\d{4}-\d{2}-\d{2}$/.test(query.day || "") ? query.day! : today;
+  const requestedDay = query.day || "";
+  const parsedDay = /^\d{4}-\d{2}-\d{2}$/.test(requestedDay) ? new Date(`${requestedDay}T00:00:00Z`) : null;
+  const day = parsedDay && !Number.isNaN(parsedDay.getTime()) && parsedDay.toISOString().slice(0,10) === requestedDay ? requestedDay : today;
   const view = query.view === "day" ? "day" : "week";
   const base = new Date(`${day}T00:00:00Z`);
   const monday = new Date(base);
