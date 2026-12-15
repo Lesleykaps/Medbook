@@ -16,6 +16,8 @@ export const profileInput = z.object({
   publicName: z.string().trim().min(2).max(160),
   title: z.string().trim().min(2).max(160),
   biography: z.string().trim().max(3000),
+  qualifications: z.string().trim().max(1000).optional(),
+  languages: z.string().trim().max(300).optional(),
 });
 
 export async function asPractitioner<T>(token: string, action: (client: PoolClient) => Promise<T>) {
@@ -34,10 +36,11 @@ export async function asPractitioner<T>(token: string, action: (client: PoolClie
 
 export async function ownProfile(client: PoolClient) {
   const result = await client.query<{ id: string; public_name: string | null; title: string | null; biography: string | null;
+    qualifications: string; languages: string;
     profession_id: string | null; booking_notice_hours: number; cancellation_notice_hours: number; accepts_new_patients: boolean;
     confirmation_mode: "instant" | "review"; review_window_hours: number;
     publication_enabled: boolean; verification_status: string; slug: string }>(
-    "SELECT id,public_name,title,biography,profession_id,booking_notice_hours,cancellation_notice_hours,accepts_new_patients,confirmation_mode,review_window_hours,publication_enabled,verification_status,slug FROM medbook_v2.practitioner_workspaces WHERE owner_user_id=medbook_v2.actor_id()");
+    "SELECT id,public_name,title,biography,qualifications,languages,profession_id,booking_notice_hours,cancellation_notice_hours,accepts_new_patients,confirmation_mode,review_window_hours,publication_enabled,verification_status,slug FROM medbook_v2.practitioner_workspaces WHERE owner_user_id=medbook_v2.actor_id()");
   return result.rows[0] ?? null;
 }
 export async function professions(client: PoolClient) {
@@ -87,9 +90,39 @@ export async function saveSettings(client: PoolClient, input: z.input<typeof set
 export async function saveProfile(client: PoolClient, input: z.input<typeof profileInput>) {
   const data = profileInput.parse(input);
   const result = await client.query(
-    "UPDATE medbook_v2.practitioner_workspaces SET public_name=$1,title=$2,biography=$3 WHERE owner_user_id=medbook_v2.actor_id() RETURNING id",
-    [data.publicName, data.title, data.biography]);
+    "UPDATE medbook_v2.practitioner_workspaces SET public_name=$1,title=$2,biography=$3,qualifications=COALESCE($4,qualifications),languages=COALESCE($5,languages) WHERE owner_user_id=medbook_v2.actor_id() RETURNING id",
+    [data.publicName, data.title, data.biography, data.qualifications ?? null, data.languages ?? null]);
   return result.rowCount === 1;
+}
+
+const locationInput = z.object({ label: z.string().trim().min(2).max(120), city: z.string().trim().min(2).max(120),
+  address: z.string().trim().min(4).max(300) });
+export async function ownLocations(client: PoolClient) {
+  return (await client.query<{ id: string; label: string; city: string; address: string; active: boolean }>(
+    `SELECT l.id,l.label,l.city,l.address,l.active FROM medbook_v2.locations l
+     JOIN medbook_v2.practitioner_workspaces p ON p.id=l.practitioner_id
+     WHERE p.owner_user_id=medbook_v2.actor_id() ORDER BY l.active DESC,l.city,l.label`)).rows;
+}
+export async function saveLocation(client: PoolClient, input: z.input<typeof locationInput>, id?: string) {
+  const value = locationInput.parse(input);
+  if (id) {
+    const locationId = z.uuid().parse(id);
+    return (await client.query(`UPDATE medbook_v2.locations l SET label=$2,city=$3,address=$4
+      WHERE l.id=$1 AND l.practitioner_id=(SELECT id FROM medbook_v2.practitioner_workspaces WHERE owner_user_id=medbook_v2.actor_id()) RETURNING id`,
+      [locationId,value.label,value.city,value.address])).rowCount === 1;
+  }
+  const count = await client.query<{ count: number }>(`SELECT count(*)::int AS count FROM medbook_v2.locations l
+    JOIN medbook_v2.practitioner_workspaces p ON p.id=l.practitioner_id WHERE p.owner_user_id=medbook_v2.actor_id()`);
+  if (count.rows[0].count >= 5) return false;
+  return (await client.query(`INSERT INTO medbook_v2.locations(practitioner_id,label,city,address)
+    SELECT id,$1,$2,$3 FROM medbook_v2.practitioner_workspaces WHERE owner_user_id=medbook_v2.actor_id() RETURNING id`,
+    [value.label,value.city,value.address])).rowCount === 1;
+}
+export async function setLocationActive(client: PoolClient, id: string, active: boolean) {
+  const locationId = z.uuid().parse(id);
+  return (await client.query(`UPDATE medbook_v2.locations l SET active=$2 WHERE l.id=$1
+    AND l.practitioner_id=(SELECT id FROM medbook_v2.practitioner_workspaces WHERE owner_user_id=medbook_v2.actor_id()) RETURNING id`,
+    [locationId,active])).rowCount === 1;
 }
 
 export const serviceInput = z.object({

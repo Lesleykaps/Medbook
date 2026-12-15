@@ -2,15 +2,15 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AuthCard } from "@/components/v2/auth-card";
-import { applicationHistory, asPractitioner, ownAvailability, ownExceptions, ownProfile, ownServices, professions, specialties } from "@/lib/v2/practitioner";
+import { applicationHistory, asPractitioner, ownAvailability, ownExceptions, ownLocations, ownProfile, ownServices, professions, specialties } from "@/lib/v2/practitioner";
 
 export const dynamic = "force-dynamic";
 export default async function PractitionerOnboarding({ searchParams }: { searchParams: Promise<{ saved?: string; service?: string; availability?: string; scanned?: string; quarantined?: string; submitted?: string; published?: string; revised?: string; error?: string }> }) {
   const token = (await cookies()).get("medbook_v2_session")?.value;
   if (!token) redirect("/signin");
-  const { profile, services, availability, exceptions, categories, history, specialtyOptions } = await asPractitioner(token, async c => {
+  const { profile, services, availability, exceptions, locations, categories, history, specialtyOptions } = await asPractitioner(token, async c => {
     const profile = await ownProfile(c);
-    return { profile, services: await ownServices(c), availability: await ownAvailability(c), exceptions: await ownExceptions(c), categories: await professions(c),
+    return { profile, services: await ownServices(c), availability: await ownAvailability(c), exceptions: await ownExceptions(c), locations: await ownLocations(c), categories: await professions(c),
       history: await applicationHistory(c), specialtyOptions: await specialties(c, profile?.profession_id ?? null) };
   });
   if (!profile) redirect("/v2/account");
@@ -41,8 +41,22 @@ export default async function PractitionerOnboarding({ searchParams }: { searchP
       <label>Public name<input name="publicName" defaultValue={profile.public_name ?? ""} required minLength={2} maxLength={160} /></label>
       <label>Professional title<input name="title" defaultValue={profile.title ?? ""} required minLength={2} maxLength={160} /></label>
       <label>About your practice<textarea name="biography" defaultValue={profile.biography ?? ""} minLength={40} maxLength={3000} rows={7} /></label>
+      <label>Qualifications you want to show publicly<textarea name="qualifications" defaultValue={profile.qualifications} maxLength={1000} rows={3} /></label>
+      <label>Consultation languages (comma separated)<input name="languages" defaultValue={profile.languages} maxLength={300} /></label>
+      <p>Qualifications and languages are practitioner supplied. Only list information you can support with your professional credentials.</p>
       <button type="submit">Save draft</button>
     </form>
+    <h2 id="locations">Consulting locations</h2><p>These addresses are descriptive and appear publicly while active. Confirm the visit location directly with the patient; weekly availability is shared across your practice.</p>
+    {locations.length ? <ul>{locations.map(item=><li key={item.id}><strong>{item.label}</strong> · {item.city} · {item.active ? "Visible" : "Hidden"}
+      <form className="v2-form" action="/api/v2/practitioner/manage" method="post"><input type="hidden" name="action" value="location-save" /><input type="hidden" name="id" value={item.id} />
+        <label>Location name<input name="label" defaultValue={item.label} minLength={2} maxLength={120} required /></label>
+        <label>City<input name="city" defaultValue={item.city} minLength={2} maxLength={120} required /></label>
+        <label>Public address<input name="address" defaultValue={item.address} minLength={4} maxLength={300} required /></label><button type="submit">Save location</button></form>
+      <form action="/api/v2/practitioner/manage" method="post"><input type="hidden" name="action" value="location-active" /><input type="hidden" name="id" value={item.id} /><input type="hidden" name="active" value={item.active ? "false" : "true"} /><button type="submit">{item.active ? "Hide location" : "Show location"}</button></form>
+    </li>)}</ul> : <p>No consulting location added. Patients will be asked to confirm the venue with you.</p>}
+    {locations.length < 5 && <form className="v2-form" action="/api/v2/practitioner/manage" method="post"><input type="hidden" name="action" value="location-save" />
+      <label>Location name<input name="label" minLength={2} maxLength={120} required /></label><label>City<input name="city" minLength={2} maxLength={120} required /></label>
+      <label>Public address<input name="address" minLength={4} maxLength={300} required /></label><button type="submit">Add consulting location</button></form>}
     {specialtyOptions.available.length > 0 && <section><h2>Specialties</h2><p>Select the areas that describe your practice.</p>
       <ul>{specialtyOptions.available.map(item => { const selected = specialtyOptions.selected.includes(item.id); return <li key={item.id}>{item.name}
         <form action="/api/v2/practitioner/manage" method="post"><input type="hidden" name="action" value="specialty" /><input type="hidden" name="id" value={item.id} /><input type="hidden" name="selected" value={selected ? "false" : "true"} /><button type="submit">{selected ? "Remove" : "Add"}</button></form>

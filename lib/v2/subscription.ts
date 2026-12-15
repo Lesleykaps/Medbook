@@ -189,6 +189,12 @@ export async function financeDashboard(c: PoolClient, token: string) {
     FROM medbook_v2.payment_submissions p JOIN medbook_v2.subscription_invoices i ON i.id=p.invoice_id
     JOIN medbook_v2.practitioner_workspaces w ON w.id=i.practitioner_id JOIN medbook_v2.users u ON u.id=w.owner_user_id
     WHERE p.status='submitted' ORDER BY p.submitted_at LIMIT 100`)).rows;
+  const rejected = (await c.query<{ id: string; payment_reference: string; reviewed_at: Date | null; review_note: string | null;
+    invoice_number: string; public_name: string | null; email: string }>(`
+    SELECT p.id,p.payment_reference,p.reviewed_at,p.review_note,i.invoice_number,w.public_name,u.email
+    FROM medbook_v2.payment_submissions p JOIN medbook_v2.subscription_invoices i ON i.id=p.invoice_id
+    JOIN medbook_v2.practitioner_workspaces w ON w.id=i.practitioner_id JOIN medbook_v2.users u ON u.id=w.owner_user_id
+    WHERE p.status='rejected' ORDER BY p.reviewed_at DESC LIMIT 100`)).rows;
   const invoices = (await c.query<{ id: string; invoice_number: string; status: string; amount_minor: number; cycle_key: Date; public_name: string | null }>(`
     SELECT i.id,i.invoice_number,i.status,i.amount_minor,i.cycle_key,w.public_name FROM medbook_v2.subscription_invoices i
     JOIN medbook_v2.practitioner_workspaces w ON w.id=i.practitioner_id ORDER BY i.issued_at DESC LIMIT 100`)).rows;
@@ -199,7 +205,7 @@ export async function financeDashboard(c: PoolClient, token: string) {
     JOIN medbook_v2.practitioner_workspaces w ON w.id=i.practitioner_id ORDER BY r.issued_at DESC LIMIT 100`)).rows;
   const counts = (await c.query<{ status: string; count: number }>(
     "SELECT status,count(*)::int AS count FROM medbook_v2.subscriptions GROUP BY status")).rows;
-  return { instructions,pending,invoices,receipts,counts };
+  return { instructions,pending,rejected,invoices,receipts,counts };
 }
 
 export async function adjustInvoice(c: PoolClient, token: string, id: string, action: "void" | "reopen", note: string) {

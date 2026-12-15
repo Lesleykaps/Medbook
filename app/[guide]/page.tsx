@@ -59,5 +59,5 @@ export default async function Guide({params}:{params:Promise<{guide:string}>}) {
       {content.sections.map(([heading,body])=><section key={heading}><h2>{heading}</h2><p>{body}</p></section>)}
       <p><Link href={content.action[0]}>{content.action[1]}</Link></p>
       {approved && <p><a href={approved}>Read the approved policy</a></p>}
-    </AuthCard></main></div>;
+    </AuthCard></main><nav aria-label="Information pages" className="v2-foot"><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/accessibility">Accessibility</Link><Link href="/contact">Help</Link></nav></div>;
 }

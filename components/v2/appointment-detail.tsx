@@ -19,6 +19,7 @@ export function AppointmentDetail({ appointment: a, history, slots, day, role, u
       <p><strong>Practitioner:</strong> {a.public_name}</p><p><strong>Service:</strong> {a.service_name}</p>
       <p><strong>Date and time:</strong> {when(a.starts_at)} (Africa/Harare)</p>
       <p><strong>Fee:</strong> {a.currency} {(a.fee_minor/100).toFixed(2)}</p>
+      <p><strong>Consulting venue:</strong> Confirm the location directly with the practitioner before visiting.</p>
       {a.status === "pending" && a.request_expires_at && <p><strong>Approval deadline:</strong> {when(a.request_expires_at)}</p>}
       {role === "practitioner" && <p><strong>Patient:</strong> {a.patient_name || a.guest_name} · {a.patient_email || a.guest_email}{a.guest_phone && ` · ${a.guest_phone}`}</p>}
     </div>

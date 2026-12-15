@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ZodError } from "zod";
-import { addException, asPractitioner, editAvailability, editService, removeException, saveSettings, saveSpecialty, setServiceActive } from "@/lib/v2/practitioner";
+import { addException, asPractitioner, editAvailability, editService, removeException, saveLocation, saveSettings, saveSpecialty, setLocationActive, setServiceActive } from "@/lib/v2/practitioner";
 
 export const runtime = "nodejs";
 export async function POST(request: NextRequest) {
@@ -24,6 +24,10 @@ export async function POST(request: NextRequest) {
         cancellationNoticeHours: field("cancellationNoticeHours"), acceptsNewPatients: field("acceptsNewPatients") === "on",
         confirmationMode: field("confirmationMode") as "instant" | "review", reviewWindowHours: field("reviewWindowHours"),
       }));
+    else if (field("action") === "location-save")
+      saved = await asPractitioner(token, c => saveLocation(c, { label: field("label"), city: field("city"), address: field("address") },field("id") || undefined));
+    else if (field("action") === "location-active")
+      saved = await asPractitioner(token, c => setLocationActive(c, field("id"), field("active") === "true"));
     else if (field("action") === "service-active")
       saved = await asPractitioner(token, c => setServiceActive(c, field("id"), field("active") === "true"));
     else if (field("action") === "specialty")

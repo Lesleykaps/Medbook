@@ -7,5 +7,5 @@ export default async function PractitionerProfile({ params }: { params: Promise<
   const { slug } = await params;
   const data = await publicPractitioner(slug);
   if (!data) notFound();
-  return <PractitionerProfileView profile={data.profile} services={data.services} hours={data.hours} specialties={data.specialties.map(item => item.name)} />;
+  return <PractitionerProfileView profile={data.profile} services={data.services} hours={data.hours} locations={data.locations} specialties={data.specialties.map(item => item.name)} />;
 }

@@ -6,6 +6,7 @@ export function PractitionerCard({ practitioner }: { practitioner: Practitioner 
   return <article className="v2-practitioner-card">
     <div className="v2-practitioner-card-head"><span className="v2-avatar" aria-hidden="true">{initials}</span><span className="v2-badge">Verified practitioner</span></div>
     <p className="v2-card-category">{practitioner.profession_name}</p>
+    {practitioner.city && <p>Consulting in {practitioner.city}</p>}
     <h3><Link href={`/v2/practitioners/${practitioner.slug}`}>{practitioner.public_name}</Link></h3>
     <p className="v2-card-title">{practitioner.title}</p>
     <p className="v2-card-bio">{practitioner.biography.slice(0, 140)}{practitioner.biography.length > 140 ? "…" : ""}</p>

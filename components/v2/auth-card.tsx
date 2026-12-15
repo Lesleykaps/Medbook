@@ -18,6 +18,6 @@ export function AuthCard({ eyebrow, title, description, error, notice, children,
     {error && <p role="alert" className="v2-error">{errors[error] || errors.invalid}</p>}
     {notice && <p role="status" className="v2-note">{notice}</p>}
     {children}
-    <div className="v2-foot"><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/contact">Help</Link></div>
+    <div className="v2-foot"><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/accessibility">Accessibility</Link><Link href="/contact">Help</Link></div>
   </section>;
 }

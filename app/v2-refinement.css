@@ -72,6 +72,8 @@
 .v2-event-list span { color: #557268; }
 .v2-billing-list { list-style: none; padding: 0; display: grid; gap: .6rem; }
 .v2-billing-list li { background: #fff; border: 1px solid var(--v2-line); border-radius: 10px; padding: .9rem 1.1rem; }
+.v2-status-row { display: flex; flex-wrap: wrap; gap: .4rem; margin: .75rem 0; }
+.v2-preserve-lines { white-space: pre-line; }
 .v2-billing-list .v2-status-pill { margin-left: .6rem; }
 .v2-time-group { margin: 1.2rem 0; }
 .v2-time-group h3 { font-size: 1rem; color: #36594d; }

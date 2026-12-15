@@ -17,21 +17,29 @@ export default async function PractitionerSubscription({ searchParams }: { searc
   const query = await searchParams;
   const end = subscription?.status === "trial_active" ? subscription.trial_ends_at : subscription?.period_ends_at;
   const trialDays = remainingTrialDays(subscription);
+  const entitlementActive = Boolean(subscription && ((subscription.status === "trial_active" && subscription.trial_ends_at && subscription.trial_ends_at > new Date()) ||
+    (subscription.status === "active" && subscription.period_ends_at && subscription.period_ends_at > new Date())));
+  const outstanding = invoices.filter(item=>item.status==="outstanding");
+  const submitted = payments.filter(item=>item.status==="submitted");
+  const rejected = payments.filter(item=>item.status==="rejected");
   return <AuthCard wide eyebrow="MedBook Pro" title="Subscription" description="Your publication depends on an active trial or verified paid entitlement."
     notice={query.saved ? "Your cancellation preference was saved." : undefined} error={query.error}>
     {subscription ? <div className="v2-review-summary"><p><strong>Plan:</strong> MedBook Pro · USD 40.00 per month after the trial</p>
       <p><strong>Access:</strong> <span className={`v2-status-pill v2-status-pill--${subscription.status}`}>{subscription.status.replaceAll("_"," ")}</span></p>
-      {payments.some(item=>item.status==="submitted") && <p className="v2-action-notice">Payment verification is pending. Access changes only after independent approval.</p>}
+      <p><strong>New bookings and public listing:</strong> {entitlementActive ? "Available while your profile is approved and published." : "Unavailable until a verified entitlement is active. Existing appointments remain accessible."}</p>
+      {submitted.length > 0 && <p className="v2-action-notice">{submitted.length} payment submission(s) await administrator review. Submission does not activate paid access.</p>}
+      {rejected.length > 0 && <p className="v2-action-notice">A payment was rejected. Review the decision note below and submit a corrected reference for an outstanding invoice.</p>}
       {subscription.trial_started_at && <p><strong>Trial started:</strong> {when(subscription.trial_started_at)}</p>}
       {subscription.trial_ends_at && <p><strong>One-time trial ends:</strong> {when(subscription.trial_ends_at)}</p>}
-      {trialDays !== null && <p><strong>Trial days remaining:</strong> {trialDays}</p>}
+      {trialDays !== null && <p><strong>Trial days remaining:</strong> {trialDays}{trialDays <= 7 ? " · Review the renewal invoice and payment instructions before expiry." : ""}</p>}
+      {subscription.trial_ends_at && subscription.trial_ends_at <= new Date() && subscription.status !== "active" && <p><strong>Trial ended:</strong> Your one-time trial cannot be restarted by republishing.</p>}
       {subscription.period_ends_at && <p><strong>Paid period ends:</strong> {when(subscription.period_ends_at)}</p>}
       {subscription.status === "active" && subscription.period_ends_at && <p><strong>Next renewal:</strong> {when(subscription.period_ends_at)}</p>}
       {subscription.cancel_at_period_end && end && <p>Your entitlement is scheduled to end on {when(end)}.</p>}
       {["past_due","expired","cancelled","payment_pending"].includes(subscription.status) && <p>Your profile is hidden from public discovery and cannot receive new bookings until a verified entitlement is active.</p>}
     </div> : <p>Your one-time trial starts when your approved profile is first published.</p>}
-    <h2>Outstanding invoices</h2>
-    {invoices.filter(item=>item.status==="outstanding").length ? invoices.filter(item=>item.status==="outstanding").map(item=><section key={item.id} className="v2-review">
+    <h2>Outstanding invoices · {outstanding.length}</h2>
+    {outstanding.length ? outstanding.map(item=><section key={item.id} className="v2-review">
       <p><strong>{item.invoice_number}</strong> · USD {(item.amount_minor/100).toFixed(2)} · Due {when(item.cycle_key)}</p>
       {instructions ? <><p><strong>Payment instructions</strong></p><p className="v2-instructions">{instructions}</p>
         {subscription?.cancel_at_period_end ? <p>Remove the scheduled cancellation before submitting a payment for another period.</p>
@@ -44,7 +52,7 @@ export default async function PractitionerSubscription({ searchParams }: { searc
           <button type="submit">Submit payment for verification</button></form>}</>
       : <p>Payment instructions have not been configured. You cannot submit payment until MedBook administration provides them.</p>}
     </section>) : <p>No outstanding invoice. Renewal invoices appear seven days before your period ends.</p>}
-    <h2>Payment submissions</h2>{payments.length ? <ul className="v2-billing-list">{payments.map(item=><li key={item.id}><strong>{item.payment_reference}</strong><span className={`v2-status-pill v2-status-pill--${item.status}`}>{item.status}</span>{item.review_note && <p>{item.review_note}</p>}</li>)}</ul> : <p>No payment submissions yet.</p>}
+    <h2>Payment submissions · {payments.length}</h2>{payments.length ? <ul className="v2-billing-list">{payments.map(item=><li key={item.id}><strong>{item.payment_reference}</strong><span className={`v2-status-pill v2-status-pill--${item.status}`}>{item.status}</span><p>Submitted {when(item.submitted_at)}{item.review_note ? ` · Reviewer note: ${item.review_note}` : ""}</p></li>)}</ul> : <p>No payment submissions yet.</p>}
     <h2>Verified receipts</h2>{receipts.length ? <ul className="v2-billing-list">{receipts.map(item=><li key={item.id}>
       <Link href={`/v2/pro/subscription/receipts/${item.id}`}>{item.receipt_number}</Link> · {when(item.period_starts_at)} to {when(item.period_ends_at)}
     </li>)}</ul> : <p>No verified payments yet.</p>}

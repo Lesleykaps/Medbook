@@ -50,7 +50,7 @@ export function WorkspaceFrame({ area, children }: { area: Area; children: React
       <p className="v2-workspace-name">{names[area]}</p>
       <details className="v2-workspace-mobile-menu"><summary>Workspace menu · {names[area]}</summary>
         <nav aria-label={`${names[area]} mobile navigation`} className="v2-workspace-nav">
-          {navigation[area].map(item => <Link key={item.href} href={item.href}>{item.label}</Link>)}
+          {navigation[area].map(item => <Link key={item.href} href={item.href} aria-current={pathname === item.href && !item.href.includes("#") ? "page" : undefined}>{item.label}</Link>)}
           <Link href="/v2/account">Account</Link><Link href="/">MedBook home</Link>
         </nav>
       </details>

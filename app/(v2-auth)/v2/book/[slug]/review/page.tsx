@@ -29,6 +29,7 @@ export default async function BookingReview({ params, searchParams }: { params: 
     <div className="v2-review-summary"><p><strong>Practitioner:</strong> {data.profile.public_name}</p><p><strong>Service:</strong> {service.name}</p>
       <p><strong>Date and time:</strong> {dateText} (Harare)</p><p><strong>Duration:</strong> {service.duration_minutes} minutes</p>
       <p><strong>Consultation fee:</strong> {service.currency} {(service.fee_minor/100).toFixed(2)}</p>
+      <p><strong>Consulting location:</strong> {data.locations.length ? `${data.locations.map(item=>`${item.label}, ${item.city}`).join("; ")}. Confirm the venue directly with the practitioner before visiting.` : "Confirm the venue directly with the practitioner before visiting."}</p>
       <p><strong>Confirmation:</strong> {slots.offering.confirmation_mode === "review" ? "The practitioner must approve your request." : "Instant confirmation if the time remains available."}</p>
       <p><strong>Booking policy:</strong> Book at least {data.profile.booking_notice_hours} hours ahead. Cancellation notice: {data.profile.cancellation_notice_hours} hours.</p></div>
     <p><Link href={`/v2/book/${slug}?serviceId=${serviceId}&day=${day}`}>Change time</Link></p>

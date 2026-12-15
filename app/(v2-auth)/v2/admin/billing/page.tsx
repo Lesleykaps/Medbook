@@ -23,7 +23,7 @@ export default async function AdminBilling({searchParams}:{searchParams:Promise<
     <form className="v2-form" action="/api/v2/billing/configure" method="post">
       <label>Approved instructions<textarea name="instructions" minLength={20} maxLength={3000} rows={5} defaultValue={data.instructions || ""} required /></label>
       <button type="submit">Save payment instructions</button></form>
-    <h2>Verification queue</h2>{data.pending.length ? data.pending.map(item=><section key={item.id} className="v2-review">
+    <h2>Submitted payments · {data.pending.length}</h2><p>Check the receiving account and any clean supporting proof before approving. A submitted reference does not activate access.</p>{data.pending.length ? data.pending.map(item=><section key={item.id} className="v2-review">
       <h3>{item.public_name || item.email}</h3><p>{item.email} · {item.invoice_number} · USD {(item.amount_minor/100).toFixed(2)}</p>
       <p><strong>Claimed reference:</strong> {item.payment_reference} · Submitted {when(item.submitted_at)}</p>
       {item.note && <p><strong>Practitioner note:</strong> {item.note}</p>}
@@ -37,7 +37,8 @@ export default async function AdminBilling({searchParams}:{searchParams:Promise<
         <label>Decision record<textarea name="note" minLength={10} maxLength={1000} rows={3} required /></label>
         <button type="submit">Record payment decision</button></form>
     </section>) : <p>No payment submissions await review.</p>}
-    <h2>Recent invoices</h2>{data.invoices.map(item=><section className="v2-review" key={item.id}>
+    <h2>Rejected payments · {data.rejected.length}</h2>{data.rejected.length ? <ul className="v2-billing-list">{data.rejected.map(item=><li key={item.id}><strong>{item.public_name || item.email}</strong> · {item.invoice_number} · {item.payment_reference}<p>{item.review_note || "No review note recorded."}{item.reviewed_at ? ` · ${when(item.reviewed_at)}` : ""}</p></li>)}</ul> : <p>No rejected payments in the recent review history.</p>}
+    <h2>Outstanding invoices · {data.invoices.filter(item=>item.status==="outstanding").length}</h2>{data.invoices.filter(item=>item.status==="outstanding").map(item=><section className="v2-review" key={item.id}>
       <p>{item.invoice_number} · {item.public_name} · USD {(item.amount_minor/100).toFixed(2)} · {item.status} · Due {when(item.cycle_key)}</p>
       {item.status!=="paid" && <details><summary>{item.status==="void" ? "Reopen invoice" : "Void invoice"}</summary>
         <form className="v2-form" action="/api/v2/billing/adjust-invoice" method="post"><input type="hidden" name="invoiceId" value={item.id} />
@@ -45,6 +46,8 @@ export default async function AdminBilling({searchParams}:{searchParams:Promise<
           <label>Administrative reason<input name="note" minLength={10} maxLength={1000} required /></label>
           <button type="submit">{item.status==="void" ? "Reopen invoice" : "Void invoice"}</button></form></details>}
     </section>)}
-    <h2>Verified payments</h2><ul>{data.receipts.map(item=><li key={item.receipt_number}>{item.receipt_number} · {item.public_name} · {item.invoice_number} · {when(item.issued_at)}</li>)}</ul>
+    {data.invoices.filter(item=>item.status==="outstanding").length === 0 && <p>No outstanding invoices in the recent finance view.</p>}
+    <h2>Verified payments and receipts · {data.receipts.length}</h2>{data.receipts.length ? <ul className="v2-billing-list">{data.receipts.map(item=><li key={item.receipt_number}><strong>{item.receipt_number}</strong> · {item.public_name} · {item.invoice_number}<p>Issued {when(item.issued_at)} · Covers {when(item.period_starts_at)} to {when(item.period_ends_at)}</p></li>)}</ul> : <p>No verified payments or receipts yet.</p>}
+    {data.invoices.some(item=>item.status==="void") && <details><summary>Voided invoices</summary><ul>{data.invoices.filter(item=>item.status==="void").map(item=><li key={item.id}>{item.invoice_number} · {item.public_name} · USD {(item.amount_minor/100).toFixed(2)}<form className="v2-form" action="/api/v2/billing/adjust-invoice" method="post"><input type="hidden" name="invoiceId" value={item.id} /><input type="hidden" name="adjustment" value="reopen" /><label>Reason to reopen<input name="note" minLength={10} maxLength={1000} required /></label><button type="submit">Reopen invoice</button></form></li>)}</ul></details>}
   </AuthCard>;
 }

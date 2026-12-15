@@ -20,6 +20,7 @@ export async function POST(request: NextRequest) {
   try {
     const saved = await asPractitioner(token, c => saveProfile(c, {
       publicName: value("publicName"), title: value("title"), biography: value("biography"),
+      qualifications: value("qualifications"), languages: value("languages"),
     }));
     if (!saved) return new Response(null, { status: 403 });
     return NextResponse.redirect(new URL("/v2/onboarding?saved=1", origin!), { status: 303 });
