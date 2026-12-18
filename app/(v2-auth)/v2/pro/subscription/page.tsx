@@ -7,7 +7,7 @@ import { practitionerBilling, remainingTrialDays, SubscriptionError } from "@/li
 
 export const dynamic = "force-dynamic";
 const when = (date: Date) => new Intl.DateTimeFormat("en-ZW",{dateStyle:"long",timeZone:"Africa/Harare"}).format(date);
-export default async function PractitionerSubscription({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
+export default async function PractitionerSubscription({ searchParams }: { searchParams: Promise<{ saved?: string; kind?: string; error?: string }> }) {
   const token = (await cookies()).get("medbook_v2_session")?.value;
   if (!token) redirect("/signin");
   let data;
@@ -23,7 +23,7 @@ export default async function PractitionerSubscription({ searchParams }: { searc
   const submitted = payments.filter(item=>item.status==="submitted");
   const rejected = payments.filter(item=>item.status==="rejected");
   return <AuthCard wide eyebrow="MedBook Pro" title="Subscription" description="Your publication depends on an active trial or verified paid entitlement."
-    notice={query.saved ? "Your cancellation preference was saved." : undefined} error={query.error}>
+    notice={query.saved ? (query.kind === "payment" ? "Payment submitted for verification. Your access will change only after an administrator verifies it." : "Your cancellation preference was saved.") : undefined} error={query.error}>
     {subscription ? <div className="v2-review-summary"><p><strong>Plan:</strong> MedBook Pro · USD 40.00 per month after the trial</p>
       <p><strong>Access:</strong> <span className={`v2-status-pill v2-status-pill--${subscription.status}`}>{subscription.status.replaceAll("_"," ")}</span></p>
       <p><strong>New bookings and public listing:</strong> {entitlementActive ? "Available while your profile is approved and published." : "Unavailable until a verified entitlement is active. Existing appointments remain accessible."}</p>

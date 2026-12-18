@@ -78,7 +78,9 @@ try {
   response = await fetch(`${origin}/api/v2/billing/submit`,{method:'POST',redirect:'manual',headers:{origin,cookie:pro},body:invalidProof});
   assert.match(response.headers.get('location'),/error=invalid/);
   response = await post('billing/submit',{invoiceId:invoice.id,reference:`FICTIONAL-${fixture.slice(0,8)}`},pro);
-  assert.match(response.headers.get('location'),/saved=1/);
+  assert.match(response.headers.get('location'),/saved=1&kind=payment/);
+  const paymentReturn = new URL(response.headers.get('location'));
+  assert.match(await (await get(paymentReturn.pathname+paymentReturn.search,pro)).text(),/Payment submitted for verification/);
   const first = (await db.query('SELECT id FROM medbook_v2.payment_submissions WHERE invoice_id=$1 ORDER BY submitted_at LIMIT 1',[invoice.id])).rows[0].id;
   response = await post('billing/review',{submissionId:first,decision:'approved',note:'No independent confirmation.',verifiedExternally:''},admin);
   assert.match(response.headers.get('location'),/error=invalid/);

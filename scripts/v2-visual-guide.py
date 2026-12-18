@@ -14,7 +14,7 @@ GREEN = colors.HexColor("#135447")
 PALE = colors.HexColor("#eaf5ec")
 INK = colors.HexColor("#173d35")
 
-# All images in this set were captured after the present changes on 14 December.
+# All images in this set were captured from the present isolated implementation.
 PAGES = [
     ("Home", "/", "homepage"),
     ("Marketplace", "/v2/marketplace", "marketplace"),
@@ -28,6 +28,11 @@ PAGES = [
     ("Password recovery", "/forgot-password", "password-recovery"),
     ("Email verification", "/verify-email", "email-verification"),
     ("Booking selection", "/v2/book/:slug", "guest-times"),
+    ("Patient booking review", "/v2/book/:slug/review", "patient-review"),
+    ("Pending appointment request", "/v2/patient/appointments/:reference", "booking-pending"),
+    ("Practitioner request review", "/v2/pro/appointments/:reference", "practitioner-request"),
+    ("Confirmed appointment", "/v2/pro/appointments/:reference", "booking-confirmed"),
+    ("Patient confirmation", "/v2/patient/appointments/:reference", "patient-confirmed"),
     ("Guest recovery", "/v2/guest/recover", "guest-recovery"),
     ("Patient account", "/v2/account", "patient-account"),
     ("Patient dashboard", "/v2/patient", "patient-dashboard"),
@@ -44,6 +49,11 @@ PAGES = [
     ("Practitioner appointments", "/v2/pro/appointments", "practitioner-appointments"),
     ("Practitioner calendar", "/v2/pro/calendar", "practitioner-calendar"),
     ("Practitioner subscription", "/v2/pro/subscription", "practitioner-subscription"),
+    ("Expired trial and outstanding invoice", "/v2/pro/subscription", "practitioner-expired"),
+    ("Payment awaiting review", "/v2/pro/subscription", "practitioner-payment-submitted"),
+    ("Active paid subscription", "/v2/pro/subscription", "practitioner-paid"),
+    ("Approved and rejected payment history", "/v2/pro/subscription", "practitioner-payment-history"),
+    ("Verified practitioner receipt", "/v2/pro/subscription/receipts/:id", "practitioner-receipt"),
     ("Practitioner settings", "/v2/pro/settings", "practitioner-settings"),
     ("Administrator overview", "/v2/admin", "administrator-overview"),
     ("Verification review", "/v2/admin/verification", "administrator-verification"),
@@ -51,6 +61,9 @@ PAGES = [
     ("Patient management", "/v2/admin/patients", "administrator-patients"),
     ("Appointment operations", "/v2/admin/appointments", "administrator-appointments"),
     ("Subscription finance", "/v2/admin/billing", "administrator-billing"),
+    ("Rejected finance decisions", "/v2/admin/billing", "administrator-payments-rejected"),
+    ("Verified finance receipts", "/v2/admin/billing", "administrator-receipts"),
+    ("Patient denied administrator access", "/v2/admin -> /v2/account", "restricted-admin"),
     ("Marketplace controls", "/v2/admin/marketplace", "administrator-marketplace"),
     ("Support queue", "/v2/admin/support", "administrator-support"),
     ("Security audit", "/v2/admin/audit", "administrator-audit"),
@@ -81,7 +94,7 @@ pdf.setFont("Helvetica", 23)
 pdf.drawString(44, H - 125, "Visual Page Guide")
 pdf.setFillColor(INK)
 pdf.setFont("Helvetica", 12)
-pdf.drawString(44, H - 166, "Acceptance review | 14 December 2026 | Isolated fictional data")
+pdf.drawString(44, H - 166, "Acceptance review | 14-15 December 2026 | Isolated fictional data")
 pdf.drawString(44, H - 270, f"{len(PAGES)} current screens and states; desktop and selected 390 px mobile views.")
 pdf.drawString(44, H - 300, "Earlier captures and blank lower-page panels are excluded.")
 pdf.drawString(44, H - 330, "Product acceptance and production operations remain in IMPLEMENTATION_STATUS.md.")

@@ -35,7 +35,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ac
       note:field("note"),verifiedExternally:field("verifiedExternally")==="on" }));
     else if (action === "adjust-invoice") await authTransaction(c => adjustInvoice(c,token,field("invoiceId"),field("adjustment") as "void" | "reopen",field("note")));
     else await authTransaction(c => configureBilling(c,token,field("instructions")));
-    return go("saved=1");
+    return go(action === "submit" ? "saved=1&kind=payment" : "saved=1");
   } catch (error) {
     if (error instanceof SubscriptionError || error instanceof VerificationError || error instanceof ZodError) {
       const code = error instanceof ZodError ? "invalid" : error.code;
