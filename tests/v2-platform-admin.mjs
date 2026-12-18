@@ -1,0 +1,92 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import pg from 'pg';
+import { currentCode } from '../lib/v2/admin-factor.ts';
+import { hashPassword } from '../lib/v2/auth.ts';
+
+const origin='http://127.0.0.1:3478';
+const config=JSON.parse(await readFile('.medbook/v2-preview/config.json','utf8'));
+const accounts=JSON.parse(await readFile('.medbook/v2-preview/test-accounts.json','utf8'));
+const db=new pg.Client({host:'127.0.0.1',port:config.port,user:'medbook',password:config.ownerPassword,database:'postgres'});
+await db.connect();
+const get=(route,cookie)=>fetch(`${origin}${route}`,{redirect:'manual',headers:cookie?{cookie}:{}});
+const post=(route,fields,cookie)=>fetch(`${origin}/api/v2/${route}`,{method:'POST',redirect:'manual',headers:{origin,'content-type':'application/x-www-form-urlencoded',...(cookie?{cookie}:{})},body:new URLSearchParams(fields)});
+const nextMonday=()=>{const d=new Date(Date.now()+8*86400000);while(d.getUTCDay()!==1)d.setUTCDate(d.getUTCDate()+1);return d.toISOString().slice(0,10);};
+async function login(email,password) { const r=await post('auth/signin',{email,password}); assert.equal(r.status,303); return r.headers.get('set-cookie').split(';')[0]; }
+try {
+  const fixture=randomUUID();
+  const admin=await login(accounts.administrator.email,accounts.administrator.password);
+  const patient=await login(accounts.patient.email,accounts.patient.password);
+  assert.equal((await get('/v2/admin',patient)).status,307);
+  const adminId=(await db.query('SELECT id FROM medbook_v2.users WHERE email=$1',[accounts.administrator.email])).rows[0].id;
+  await db.query('UPDATE medbook_v2.admin_factors SET last_totp_step=-1 WHERE user_id=$1',[adminId]);
+  let r=await post('verification/mfa',{code:currentCode(accounts.administrator.authenticatorSecret)},admin);
+  assert.match(r.headers.get('location'),/\/v2\/admin$/);
+  for (const page of ['/v2/admin','/v2/admin/practitioners','/v2/admin/patients','/v2/admin/appointments',
+    '/v2/admin/marketplace','/v2/admin/support','/v2/admin/audit','/v2/admin/billing','/v2/admin/verification']) {
+    r=await get(page,admin); assert.equal(r.status,200,`${page} ${r.status}`);
+  }
+  const overview=await (await get('/v2/admin',admin)).text();
+  assert.match(overview,/Projected monthly recurring revenue/); assert.match(overview,/Actual verified subscription payments/);
+  const ticketSubject=`Fictional support ${fixture.slice(0,8)}`;
+  r=await post('platform/ticket',{category:'complaint',subject:ticketSubject,detail:'Fictional account assistance requested for isolated testing.'},patient);
+  assert.match(r.headers.get('location'),/saved=1/);
+  const ticket=(await db.query('SELECT id FROM medbook_v2.support_cases WHERE subject=$1',[ticketSubject])).rows[0].id;
+  assert.match(await (await get('/v2/admin/support',admin)).text(),new RegExp(ticketSubject));
+  r=await post('platform/support',{id:ticket,status:'resolved',note:'Fictional support issue resolved in isolated test.'},admin);
+  assert.match(r.headers.get('location'),/saved=1/);
+  assert.match(await (await get('/v2/support',patient)).text(),/resolved/);
+  const categoryName=`Fixture category ${fixture.slice(0,8)}`;
+  const categorySlug=`fixture-category-${fixture.slice(0,8)}`;
+  r=await post('platform/catalog',{catalogAction:'category-create',slug:categorySlug,name:categoryName,note:'Fictional category created for isolated administration test.'},admin);
+  assert.match(r.headers.get('location'),/saved=1/);
+  const category=(await db.query('SELECT id FROM medbook_v2.professions WHERE slug=$1',[categorySlug])).rows[0].id;
+  r=await post('platform/catalog',{catalogAction:'requirement',id:category,count:'2',note:'Require two clean fictional credentials for test category.'},admin);
+  assert.match(r.headers.get('location'),/saved=1/);
+  assert.equal((await db.query('SELECT required_clean_credentials FROM medbook_v2.verification_requirements WHERE profession_id=$1',[category])).rows[0].required_clean_credentials,2);
+  r=await post('platform/catalog',{catalogAction:'specialty-create',professionId:category,slug:`fixture-specialty-${fixture.slice(0,8)}`,name:'Fixture specialty',note:'Fictional specialty for marketplace configuration test.'},admin);
+  assert.match(r.headers.get('location'),/saved=1/);
+  const specialty=(await db.query('SELECT id FROM medbook_v2.specialties WHERE profession_id=$1',[category])).rows[0].id;
+  r=await post('platform/catalog',{catalogAction:'specialty-status',id:specialty,active:'false',note:'Hide the fictional specialty during configuration test.'},admin);
+  assert.match(r.headers.get('location'),/saved=1/);
+  assert.equal((await db.query('SELECT active FROM medbook_v2.specialties WHERE id=$1',[specialty])).rows[0].active,false);
+  r=await post('platform/catalog',{catalogAction:'category-status',id:category,active:'false',note:'Hide fictional category after isolated configuration test.'},admin);
+  assert.match(r.headers.get('location'),/saved=1/);
+  assert.equal((await db.query('SELECT active FROM medbook_v2.professions WHERE id=$1',[category])).rows[0].active,false);
+  const testEmail=`admin-patient-${fixture}@medbook.test`;
+  const password='FictionalAccount!2026';
+  const user=(await db.query('INSERT INTO medbook_v2.users(email,name,password_hash,email_verified_at) VALUES($1,$2,$3,now()) RETURNING id',
+    [testEmail,'Fictional Restricted Patient',await hashPassword(password)])).rows[0].id;
+  await db.query('INSERT INTO medbook_v2.patient_profiles(user_id) VALUES($1)',[user]);
+  const owned=await login(testEmail,password);
+  r=await post('platform/account',{kind:'patient',id:user,suspended:'true',note:'Fictional patient account restricted for isolated test.'},patient);
+  assert.match(r.headers.get('location'),/error=mfa/);
+  r=await post('platform/account',{kind:'patient',id:user,suspended:'true',note:'Fictional patient account restricted for isolated test.'},admin);
+  assert.match(r.headers.get('location'),/saved=1/);
+  assert.equal((await get('/v2/patient',owned)).status,307);
+  r=await post('platform/account',{kind:'patient',id:user,suspended:'false',note:'Fictional patient account restored after isolated test.'},admin);
+  assert.match(r.headers.get('location'),/saved=1/);
+  assert.equal((await post('auth/signin',{email:testEmail,password})).status,303);
+  const actionCount=(await db.query("SELECT count(*)::int AS n FROM medbook_v2.account_action_history WHERE target_user_id=$1",[user])).rows[0].n;
+  assert.equal(actionCount,2);
+  assert.equal((await get(`/v2/admin/patients/${user}`,admin)).status,200);
+  assert.equal((await get(`/v2/admin/patients/${user}`,patient)).status,307);
+  const approved=(await db.query('SELECT w.id,w.slug,w.public_name,s.id AS service_id FROM medbook_v2.practitioner_workspaces w JOIN medbook_v2.users u ON u.id=w.owner_user_id JOIN medbook_v2.services s ON s.practitioner_id=w.id AND s.active WHERE u.email=$1 LIMIT 1',[accounts.approved.email])).rows[0];
+  assert.equal((await get(`/v2/admin/practitioners/${approved.id}`,admin)).status,200);
+  const slots=`/api/v2/booking/slots?slug=${approved.slug}&service=${approved.service_id}&day=${nextMonday()}`;
+  assert.equal((await get(slots)).status,200);
+  r=await post('platform/account',{kind:'practitioner',id:approved.id,suspended:'true',note:'Fictional listing suspended for isolated administration test.'},admin);
+  assert.match(r.headers.get('location'),/saved=1/);
+  assert.equal((await get(slots)).status,404);
+  r=await post('platform/account',{kind:'practitioner',id:approved.id,suspended:'false',note:'Fictional listing restored after isolated administration test.'},admin);
+  assert.match(r.headers.get('location'),/saved=1/);
+  assert.equal((await get(slots)).status,200);
+  r=await post('platform/account',{kind:'moderate',id:approved.id,publicName:'Dr Fictional Moderated',note:'Fictional public name moderation for isolated administration test.'},admin);
+  assert.match(r.headers.get('location'),/saved=1/);
+  assert.match(await (await get('/v2/marketplace')).text(),/Dr Fictional Moderated/);
+  r=await post('platform/account',{kind:'moderate',id:approved.id,publicName:approved.public_name,note:'Restore fictional public name after isolated administration test.'},admin);
+  assert.match(r.headers.get('location'),/saved=1/);
+  assert.match(await (await get('/v2/admin/audit',admin)).text(),/patient.suspended/);
+  console.log('MFA platform overview, scoped directories, support, catalog controls, restrictions and audit passed');
+} finally { await db.end(); }

@@ -1,10 +1,4 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "git": { "deploymentEnabled": { "codex/prd-v2-release-candidate": false, "cipher/medbook-launch-readiness": false } },
-  "functions": {
-    "app/api/queues/booking/route.ts": {
-      "experimentalTriggers": [{ "type": "queue/v2beta", "topic": "medbook-booking-jobs" }]
-    }
-  },
-  "crons": [{ "path": "/api/jobs/recover", "schedule": "13 3 * * *" }]
+  "git": { "deploymentEnabled": { "codex/prd-v2-release-candidate": false, "cipher/medbook-launch-readiness": false } }
 }
