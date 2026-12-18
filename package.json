@@ -2,7 +2,9 @@
   "name": "medbook-zimbabwe",
   "version": "0.1.0",
   "private": true,
-  "engines": { "node": "22.x || 24.x" },
+  "engines": {
+    "node": "22.x || 24.x"
+  },
   "scripts": {
     "dev": "node scripts/v2-local.mjs",
     "build": "next build --webpack",
@@ -52,6 +54,7 @@
     }
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@types/node": "^22.7.4",
     "@types/pg": "^8.15.0",
     "@types/react": "^19.2.0",
@@ -61,6 +64,7 @@
     "eslint": "^9.0.0",
     "eslint-config-next": "^16.4.6",
     "jsqr": "1.4.0",
+    "playwright-core": "^1.66.1",
     "postcss": "^8.4.47",
     "tailwindcss": "^3.4.13",
     "tsx": "^4.20.0",

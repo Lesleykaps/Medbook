@@ -22,13 +22,14 @@ export default async function PractitionerSubscription({ searchParams }: { searc
   const outstanding = invoices.filter(item=>item.status==="outstanding");
   const submitted = payments.filter(item=>item.status==="submitted");
   const rejected = payments.filter(item=>item.status==="rejected");
+  const rejectedOutstanding = rejected.filter(item=>outstanding.some(invoice=>invoice.id===item.invoice_id));
   return <AuthCard wide eyebrow="MedBook Pro" title="Subscription" description="Your publication depends on an active trial or verified paid entitlement."
     notice={query.saved ? (query.kind === "payment" ? "Payment submitted for verification. Your access will change only after an administrator verifies it." : "Your cancellation preference was saved.") : undefined} error={query.error}>
     {subscription ? <div className="v2-review-summary"><p><strong>Plan:</strong> MedBook Pro · USD 40.00 per month after the trial</p>
       <p><strong>Access:</strong> <span className={`v2-status-pill v2-status-pill--${subscription.status}`}>{subscription.status.replaceAll("_"," ")}</span></p>
       <p><strong>New bookings and public listing:</strong> {entitlementActive ? "Available while your profile is approved and published." : "Unavailable until a verified entitlement is active. Existing appointments remain accessible."}</p>
       {submitted.length > 0 && <p className="v2-action-notice">{submitted.length} payment submission(s) await administrator review. Submission does not activate paid access.</p>}
-      {rejected.length > 0 && <p className="v2-action-notice">A payment was rejected. Review the decision note below and submit a corrected reference for an outstanding invoice.</p>}
+      {rejectedOutstanding.length > 0 && <p className="v2-action-notice">A payment was rejected for an outstanding invoice. Review the decision note below and submit a corrected reference.</p>}
       {subscription.trial_started_at && <p><strong>Trial started:</strong> {when(subscription.trial_started_at)}</p>}
       {subscription.trial_ends_at && <p><strong>One-time trial ends:</strong> {when(subscription.trial_ends_at)}</p>}
       {trialDays !== null && <p><strong>Trial days remaining:</strong> {trialDays}{trialDays <= 7 ? " · Review the renewal invoice and payment instructions before expiry." : ""}</p>}

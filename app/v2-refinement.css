@@ -27,6 +27,7 @@
 .v2-form button:disabled { cursor: not-allowed; opacity: .55; }
 .v2-note, .v2-error { line-height: 1.5; }
 .v2-note { color: #174d35; }
+.v2-note a { text-decoration: underline; text-underline-offset: 3px; }
 .v2-error { color: #8d2d20; }
 .v2-foot { border-top: 1px solid var(--v2-line); padding-top: 1rem; }
 

@@ -40,3 +40,5 @@ jobs:
         run: |
           node --import tsx tests/v2-journey.mjs
           node --import tsx tests/v2-notification-failure.mjs
+      - name: Desktop and mobile accessibility
+        run: node --import tsx tests/v2-accessibility.mjs

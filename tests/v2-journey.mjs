@@ -73,6 +73,7 @@ try {
   const service = (await db.query('SELECT id FROM medbook_v2.services WHERE practitioner_id=$1',[workspace])).rows[0].id;
   location(await post('/api/v2/practitioner/manage',new URLSearchParams({action:'service-active',id:service,active:'true'}),practitionerCookie),'saved=1');
   location(await post('/api/v2/practitioner/availability',new URLSearchParams({weekday:'2',startsLocal:'09:00',endsLocal:'17:00'}),practitionerCookie),'availability=1');
+  location(await post('/api/v2/practitioner/manage',new URLSearchParams({action:'location-save',label:'Fictional consulting room',city:'Harare',address:'1 Fictional Avenue'}),practitionerCookie),'saved=1');
   await upload(practitionerCookie,Buffer.concat([fixture,Buffer.from('changed')]),'quarantined=1');
   location(await post('/api/v2/verification/submit',new URLSearchParams(),practitionerCookie),'error=incomplete');
   await upload(practitionerCookie);

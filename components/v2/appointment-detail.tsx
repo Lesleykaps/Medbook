@@ -11,6 +11,10 @@ export function AppointmentDetail({ appointment: a, history, slots, day, role, u
 }) {
   const canChange = canChangeAppointment(a,role === "practitioner");
   const base = role === "practitioner" ? "/v2/pro/appointments" : role === "guest" ? "/v2/guest/booking" : "/v2/patient/appointments";
+  const snapshot = a.policy_snapshot?.consultingVenue;
+  const venue = snapshot && typeof snapshot === "object" && "label" in snapshot && "address" in snapshot && "city" in snapshot &&
+    typeof snapshot.label === "string" && typeof snapshot.address === "string" && typeof snapshot.city === "string"
+    ? `${snapshot.label}, ${snapshot.address}, ${snapshot.city}` : null;
   return <div className="v2-appointment-detail">
     <p>{role === "guest" ? <Link href="/v2/guest/recover">← Guest booking recovery</Link> : <Link href={base}>← All appointments</Link>}</p>
     {updated && <p role="status" className="v2-note">Appointment updated: {updated.replaceAll("_"," ")}.</p>}
@@ -19,7 +23,7 @@ export function AppointmentDetail({ appointment: a, history, slots, day, role, u
       <p><strong>Practitioner:</strong> {a.public_name}</p><p><strong>Service:</strong> {a.service_name}</p>
       <p><strong>Date and time:</strong> {when(a.starts_at)} (Africa/Harare)</p>
       <p><strong>Fee:</strong> {a.currency} {(a.fee_minor/100).toFixed(2)}</p>
-      <p><strong>Consulting venue:</strong> Confirm the location directly with the practitioner before visiting.</p>
+      <p><strong>Consulting venue:</strong> {venue ?? "This older booking has no saved venue. Confirm the location directly with the practitioner before visiting."}</p>
       {a.status === "pending" && a.request_expires_at && <p><strong>Approval deadline:</strong> {when(a.request_expires_at)}</p>}
       {role === "practitioner" && <p><strong>Patient:</strong> {a.patient_name || a.guest_name} · {a.patient_email || a.guest_email}{a.guest_phone && ` · ${a.guest_phone}`}</p>}
     </div>

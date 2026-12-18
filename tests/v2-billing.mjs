@@ -37,6 +37,7 @@ try {
   const service = (await db.query(`INSERT INTO medbook_v2.services(practitioner_id,name,duration_minutes,fee_minor,currency,active)
     VALUES($1,'Fictional consultation',30,4000,'USD',true) RETURNING id`,[practitioner])).rows[0].id;
   await db.query("INSERT INTO medbook_v2.availability_rules(practitioner_id,weekday,starts_local,ends_local) VALUES($1,1,'09:00','16:00')",[practitioner]);
+  await db.query("INSERT INTO medbook_v2.locations(practitioner_id,label,city,address) VALUES($1,'Fictional billing room','Harare','3 Fictional Avenue')",[practitioner]);
   await db.query(`INSERT INTO medbook_v2.subscriptions(practitioner_id,status,trial_started_at,trial_ends_at)
     VALUES($1,'trial_active',now()-interval '13 days',now()+interval '1 day')`,[practitioner]);
   const pro = await login(email,password);
@@ -86,6 +87,7 @@ try {
   assert.match(response.headers.get('location'),/error=invalid/);
   response = await post('billing/review',{submissionId:first,decision:'rejected',note:'Fictional reference could not be matched.'},admin);
   assert.match(response.headers.get('location'),/saved=1/);
+  assert.match(await (await get('/v2/pro/subscription',pro)).text(),/A payment was rejected for an outstanding invoice/);
   assert.equal((await db.query('SELECT status FROM medbook_v2.subscriptions WHERE practitioner_id=$1',[practitioner])).rows[0].status,'expired');
   const unscanned = new FormData();
   unscanned.set('invoiceId',invoice.id); unscanned.set('reference',`FICTIONAL-QUARANTINE-${fixture.slice(0,8)}`);
@@ -118,6 +120,7 @@ try {
   assert.match(response.headers.get('location'),/error=conflict/);
   const paid = (await db.query('SELECT status,period_ends_at,trial_started_at FROM medbook_v2.subscriptions WHERE practitioner_id=$1',[practitioner])).rows[0];
   assert.equal(paid.status,'active'); assert.ok(paid.period_ends_at>new Date()); assert.ok(paid.trial_started_at);
+  assert.doesNotMatch(await (await get('/v2/pro/subscription',pro)).text(),/A payment was rejected for an outstanding invoice/);
   assert.equal((await get(`/api/v2/booking/slots?slug=${slug}&service=${service}&day=${day}`)).status,200);
   const receipt = (await db.query('SELECT id FROM medbook_v2.subscription_receipts WHERE invoice_id=$1',[invoice.id])).rows[0].id;
   assert.equal((await get(`/v2/pro/subscription/receipts/${receipt}`,pro)).status,200);

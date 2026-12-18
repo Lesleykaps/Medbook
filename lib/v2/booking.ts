@@ -17,6 +17,7 @@ export class BookingError extends Error {
 type Offering = { practitioner_id: string; service_id: string; name: string; duration_minutes: number; fee_minor: number;
   currency: string; public_name: string; booking_notice_hours: number; cancellation_notice_hours: number;
   confirmation_mode: "instant" | "review"; review_window_hours: number; owner_user_id: string };
+type ConsultingVenue = { id: string; label: string; address: string; city: string };
 export type Appointment = { id: string; reference: string; practitioner_id: string; owner_user_id: string; slug: string;
   service_id: string; patient_user_id: string | null; patient_name: string | null; patient_email: string | null;
   guest_contact_id: string | null; guest_email: string | null; guest_name: string | null; guest_phone: string | null;
@@ -37,6 +38,7 @@ async function offering(c: PoolClient, slug: string, serviceId: string, lock = f
       AND p.profession_id IS NOT NULL AND length(trim(coalesce(p.biography,'')))>=40
       AND ((sub.status='trial_active' AND sub.trial_ends_at>now()) OR (sub.status='active' AND sub.period_ends_at>now()))
       AND EXISTS(SELECT 1 FROM medbook_v2.availability_rules r WHERE r.practitioner_id=p.id)
+      AND EXISTS(SELECT 1 FROM medbook_v2.locations l WHERE l.practitioner_id=p.id AND l.active)
     ${lock ? "FOR UPDATE OF p" : ""}`, [slug,serviceId]);
   if (!result.rowCount) throw new BookingError("unavailable");
   return result.rows[0];
@@ -124,6 +126,9 @@ export async function createBooking(c: PoolClient, input: z.input<typeof booking
     return { appointment: old, guestToken: user ? null : await issueGuestChallenge(c,old.id), guestEmail: old.guest_email };
   }
   const selected = await offering(c,data.slug,data.serviceId,true);
+  const venue = await c.query<ConsultingVenue>(`SELECT id,label,address,city FROM medbook_v2.locations
+    WHERE practitioner_id=$1 AND active ORDER BY city,label,id LIMIT 1`,[selected.practitioner_id]);
+  if (!venue.rowCount) throw new BookingError("unavailable");
   const day = new Intl.DateTimeFormat("en-CA",{ timeZone: "Africa/Harare", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(data.startsAt));
   const slots = await availableSlots(c,data.slug,data.serviceId,day);
   if (!slots.slots.some(slot => slot.startsAt === new Date(data.startsAt).toISOString())) throw new BookingError("unavailable");
@@ -133,14 +138,15 @@ export async function createBooking(c: PoolClient, input: z.input<typeof booking
   const status = selected.confirmation_mode === "instant" ? "confirmed" : "pending";
   const reference = `MBV2-${randomBytes(10).toString("hex").toUpperCase()}`;
   const result = await c.query<Appointment>(
-    `INSERT INTO medbook_v2.appointments(reference,practitioner_id,service_id,patient_user_id,guest_contact_id,
+    `INSERT INTO medbook_v2.appointments(reference,practitioner_id,service_id,patient_user_id,guest_contact_id,location_id,
       starts_at,ends_at,status,fee_minor,currency,service_name,policy_snapshot,idempotency_key,request_expires_at)
-     VALUES($1,$2,$3,$4,$5,$6,$6::timestamptz+make_interval(mins=>$7),$8,$9,$10,$11,$12,$13,
-       CASE WHEN $8='pending' THEN LEAST(now()+make_interval(hours=>$14),$6::timestamptz-interval '1 hour') END)
+     VALUES($1,$2,$3,$4,$5,$6,$7,$7::timestamptz+make_interval(mins=>$8),$9,$10,$11,$12,$13,$14,
+       CASE WHEN $9='pending' THEN LEAST(now()+make_interval(hours=>$15),$7::timestamptz-interval '1 hour') END)
      RETURNING *`,[reference,selected.practitioner_id,selected.service_id,user?.id ?? null,guest?.rows[0].id ?? null,
-      data.startsAt,selected.duration_minutes,status,selected.fee_minor,selected.currency,selected.name,
+      venue.rows[0].id,data.startsAt,selected.duration_minutes,status,selected.fee_minor,selected.currency,selected.name,
       { requestFingerprint: fingerprint(data), cancellationNoticeHours: selected.cancellation_notice_hours,
-        confirmationMode: selected.confirmation_mode, durationMinutes: selected.duration_minutes },data.idempotencyKey,selected.review_window_hours]);
+        confirmationMode: selected.confirmation_mode, durationMinutes: selected.duration_minutes,
+        consultingVenue: { label: venue.rows[0].label, address: venue.rows[0].address, city: venue.rows[0].city } },data.idempotencyKey,selected.review_window_hours]);
   const appointment = { ...result.rows[0], owner_user_id: selected.owner_user_id, public_name: selected.public_name,
     confirmation_mode: selected.confirmation_mode, guest_email: data.guestEmail ?? null };
   await event(c,appointment.id,status === "pending" ? "requested" : "confirmed",user?.id ?? null);

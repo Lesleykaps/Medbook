@@ -48,6 +48,7 @@ export async function publicPractitioners(search = "", category = "", specialty 
      FROM medbook_v2.practitioner_workspaces p JOIN medbook_v2.professions f ON f.id=p.profession_id
      WHERE EXISTS(SELECT 1 FROM medbook_v2.services s WHERE s.practitioner_id=p.id AND s.active)
        AND EXISTS(SELECT 1 FROM medbook_v2.availability_rules r WHERE r.practitioner_id=p.id)
+       AND EXISTS(SELECT 1 FROM medbook_v2.locations l WHERE l.practitioner_id=p.id AND l.active)
        AND length(trim(p.biography))>=40
        AND ($1='' OR p.public_name ILIKE '%'||$1||'%' OR p.title ILIKE '%'||$1||'%' OR f.name ILIKE '%'||$1||'%')
        AND ($2='' OR f.slug=$2)
@@ -91,6 +92,7 @@ export async function publicPractitioner(slug: string) {
      WHERE p.slug=$1 AND length(trim(p.biography))>=40
        AND EXISTS(SELECT 1 FROM medbook_v2.services s WHERE s.practitioner_id=p.id AND s.active)
        AND EXISTS(SELECT 1 FROM medbook_v2.availability_rules r WHERE r.practitioner_id=p.id)
+       AND EXISTS(SELECT 1 FROM medbook_v2.locations l WHERE l.practitioner_id=p.id AND l.active)
      LIMIT 1`, [slug]);
   const profile = result.rows[0];
   if (!profile) return null;
@@ -101,6 +103,6 @@ export async function publicPractitioner(slug: string) {
   const specialties = await publicPool().query<{ name: string }>(
     "SELECT s.name FROM medbook_v2.practitioner_specialties ps JOIN medbook_v2.specialties s ON s.id=ps.specialty_id WHERE ps.practitioner_id=$1 ORDER BY s.name", [profile.id]);
   const locations = await publicPool().query<{ label: string; city: string; address: string }>(
-    "SELECT label,city,address FROM medbook_v2.locations WHERE practitioner_id=$1 AND active ORDER BY city,label",[profile.id]);
+    "SELECT label,city,address FROM medbook_v2.locations WHERE practitioner_id=$1 AND active ORDER BY city,label,id",[profile.id]);
   return { profile, services: services.rows, hours: hours.rows, specialties: specialties.rows, locations: locations.rows };
 }

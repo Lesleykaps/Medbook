@@ -93,6 +93,7 @@ try {
        VALUES($1,$2,$3,$4,'General practitioner',$5) RETURNING id`,
       [id,`pending-${id}`,profession,name,`${name} is a fictional independent practitioner used only to test MedBook V2 onboarding and verification.`])).rows[0].id;
     await client.query("INSERT INTO medbook_v2.services(practitioner_id,name,description,duration_minutes,fee_minor,currency,active) VALUES($1,'Consultation','General consultation',30,3500,'USD',true)", [workspace]);
+    await client.query("INSERT INTO medbook_v2.locations(practitioner_id,label,city,address) VALUES($1,'Fictional consulting room','Harare','1 Fictional Avenue')",[workspace]);
     await client.query("INSERT INTO medbook_v2.availability_rules(practitioner_id,weekday,starts_local,ends_local) VALUES($1,1,'09:00','16:00')", [workspace]);
     const token = randomBytes(32).toString('base64url');
     await client.query("INSERT INTO medbook_v2.sessions(user_id,token_hash,expires_at) VALUES($1,public.digest($2,'sha256'),now()+interval '1 day')", [id,token]);

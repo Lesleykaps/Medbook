@@ -41,7 +41,9 @@ for (let offset=3;offset<40;offset++) {
 }
 assert.ok(slots?.length>=8,'available Monday for booking test');
 assert.equal((await page(`/v2/book/${offering.slug}?serviceId=${offering.id}&day=${day}`)).status,200);
-assert.equal((await page(`/v2/book/${offering.slug}/review?serviceId=${offering.id}&startsAt=${encodeURIComponent(slots[0].startsAt)}`)).status,200);
+const review = await page(`/v2/book/${offering.slug}/review?serviceId=${offering.id}&startsAt=${encodeURIComponent(slots[0].startsAt)}`);
+assert.equal(review.status,200);
+assert.match(await review.text(),/1 Fictional Avenue/);
 const patient = await login(accounts.patient);
 const pro = await login(accounts.approved);
 const outsider = await login(accounts.pending);
@@ -79,7 +81,10 @@ try {
   const firstToken = await mailToken(guestEmail,'Manage your MedBook booking');
   r = await post('booking/redeem',{token:firstToken}); assert.equal(r.status,303);
   const guest = r.headers.get('set-cookie').split(';')[0];
-  assert.equal((await page('/v2/guest/booking',guest)).status,200);
+  const guestDetail = await page('/v2/guest/booking',guest);
+  assert.equal(guestDetail.status,200);
+  assert.match(await guestDetail.text(),/1 Fictional Avenue/);
+  assert.equal((await db.query('SELECT policy_snapshot->\'consultingVenue\'->>\'address\' AS address FROM medbook_v2.appointments WHERE reference=$1',[reference])).rows[0].address,'1 Fictional Avenue');
   r = await post('booking/redeem',{token:firstToken}); assert.match(r.headers.get('location'),/error=expired/);
   r = await post('booking/recover',{reference,email:'wrong@medbook.test'}); assert.equal(r.status,303);
   r = await post('booking/recover',{reference,email:guestEmail}); assert.equal(r.status,303);
@@ -112,6 +117,7 @@ try {
   const secondService = (await db.query(`INSERT INTO medbook_v2.services(practitioner_id,name,duration_minutes,fee_minor,currency,active)
     VALUES($1,'Follow-up',30,4200,'USD',true) RETURNING id`,[secondWorkspace])).rows[0].id;
   await db.query("INSERT INTO medbook_v2.availability_rules(practitioner_id,weekday,starts_local,ends_local) VALUES($1,1,'09:00','16:00')",[secondWorkspace]);
+  await db.query("INSERT INTO medbook_v2.locations(practitioner_id,label,city,address) VALUES($1,'Fictional second room','Harare','2 Fictional Avenue')",[secondWorkspace]);
   await db.query("INSERT INTO medbook_v2.subscriptions(practitioner_id,status,trial_started_at,trial_ends_at) VALUES($1,'trial_active',now(),now()+interval '14 days')",[secondWorkspace]);
   r = await post('booking/create',{slug:secondSlug,serviceId:secondService,startsAt:slots[2].startsAt,idempotencyKey:randomUUID()},patient);
   assert.match(r.headers.get('location'),/v2\/patient\/appointments/);
