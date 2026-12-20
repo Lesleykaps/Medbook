@@ -17,7 +17,8 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ac
   } catch { /* malformed origin */ }
   if (!sameOrigin || !request.headers.get("content-type")?.startsWith("application/x-www-form-urlencoded")) {
     console.warn("V2 booking request rejected", { action, sameOrigin,
-      originPresent: Boolean(request.headers.get("origin")), hostPresent: Boolean(request.headers.get("host")),
+      originValue: request.headers.get("origin")?.slice(0,200),
+      requestHost: request.headers.get("host"), urlHost: new URL(request.url).host,
       formEncoded: Boolean(request.headers.get("content-type")?.startsWith("application/x-www-form-urlencoded")) });
     return new Response(null,{ status: 403 });
   }
