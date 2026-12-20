@@ -15,8 +15,12 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ac
     sameOrigin = origin.host === request.headers.get("host") &&
       (origin.protocol === "https:" || (origin.protocol === "http:" && ["localhost","127.0.0.1"].includes(origin.hostname)));
   } catch { /* malformed origin */ }
-  if (!sameOrigin || !request.headers.get("content-type")?.startsWith("application/x-www-form-urlencoded"))
+  if (!sameOrigin || !request.headers.get("content-type")?.startsWith("application/x-www-form-urlencoded")) {
+    console.warn("V2 booking request rejected", { action, sameOrigin,
+      originPresent: Boolean(request.headers.get("origin")), hostPresent: Boolean(request.headers.get("host")),
+      formEncoded: Boolean(request.headers.get("content-type")?.startsWith("application/x-www-form-urlencoded")) });
     return new Response(null,{ status: 403 });
+  }
   const form = await request.formData();
   const session = request.cookies.get("medbook_v2_session")?.value;
   const guest = request.cookies.get("medbook_v2_guest")?.value;
