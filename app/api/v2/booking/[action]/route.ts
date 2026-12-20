@@ -6,7 +6,10 @@ import { BookingError, changeBooking, createBooking, redeemGuestChallenge, reque
 export const runtime = "nodejs";
 const actions = new Set(["create","recover","redeem","cancel","reschedule","accept","decline","complete","no_show"]);
 const field = (form: FormData, key: string) => typeof form.get(key) === "string" ? String(form.get(key)) : "";
-function go(request: NextRequest, pathname: string) { return NextResponse.redirect(new URL(pathname,request.url),{ status: 303 }); }
+function go(request: NextRequest, pathname: string) {
+  const submittedOrigin = request.headers.get("origin");
+  return NextResponse.redirect(new URL(pathname, submittedOrigin && submittedOrigin !== "null" ? submittedOrigin : request.url),{ status: 303 });
+}
 export async function POST(request: NextRequest, context: { params: Promise<{ action: string }> }) {
   const { action } = await context.params;
   if (!actions.has(action)) return new Response(null,{ status: 404 });
