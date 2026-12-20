@@ -6,7 +6,7 @@ import { BookingError, changeBooking, createBooking, redeemGuestChallenge, reque
 export const runtime = "nodejs";
 const actions = new Set(["create","recover","redeem","cancel","reschedule","accept","decline","complete","no_show"]);
 const field = (form: FormData, key: string) => typeof form.get(key) === "string" ? String(form.get(key)) : "";
-function go(request: NextRequest, pathname: string) { return NextResponse.redirect(new URL(pathname,request.headers.get("origin") || request.url),{ status: 303 }); }
+function go(request: NextRequest, pathname: string) { return NextResponse.redirect(new URL(pathname,request.url),{ status: 303 }); }
 export async function POST(request: NextRequest, context: { params: Promise<{ action: string }> }) {
   const { action } = await context.params;
   if (!actions.has(action)) return new Response(null,{ status: 404 });
@@ -15,11 +15,10 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ac
     sameOrigin = origin.host === request.headers.get("host") &&
       (origin.protocol === "https:" || (origin.protocol === "http:" && ["localhost","127.0.0.1"].includes(origin.hostname)));
   } catch { /* malformed origin */ }
-  if (!sameOrigin || !request.headers.get("content-type")?.startsWith("application/x-www-form-urlencoded")) {
-    console.warn("V2 booking request rejected", { action, sameOrigin,
-      originValue: request.headers.get("origin")?.slice(0,200),
-      requestHost: request.headers.get("host"), urlHost: new URL(request.url).host,
-      formEncoded: Boolean(request.headers.get("content-type")?.startsWith("application/x-www-form-urlencoded")) });
+  // Email clients can open the single-use guest link in an opaque browsing context.
+  // Only token redemption accepts Origin: null; all other booking writes require same origin.
+  const opaqueGuestRedemption = action === "redeem" && request.headers.get("origin") === "null";
+  if ((!sameOrigin && !opaqueGuestRedemption) || !request.headers.get("content-type")?.startsWith("application/x-www-form-urlencoded")) {
     return new Response(null,{ status: 403 });
   }
   const form = await request.formData();
@@ -51,7 +50,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ac
     if (action === "redeem") {
       const token = await authTransaction(c => redeemGuestChallenge(c,field(form,"token")));
       const response = go(request,"/v2/guest/booking");
-      response.cookies.set("medbook_v2_guest",token,{ httpOnly: true, sameSite: "lax", secure: new URL(request.headers.get("origin")!).protocol === "https:",
+      response.cookies.set("medbook_v2_guest",token,{ httpOnly: true, sameSite: "lax", secure: new URL(request.url).protocol === "https:",
         path: "/v2", maxAge: 7*86400 });
       response.headers.set("Cache-Control","no-store");
       return response;

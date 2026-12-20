@@ -79,7 +79,14 @@ try {
   assert.equal((await page(`/v2/patient/appointments/${reference}`,patient)).status,307);
   assert.equal((await page(`/v2/pro/appointments/${reference}`,outsider)).status,307);
   const firstToken = await mailToken(guestEmail,'Manage your MedBook booking');
-  r = await post('booking/redeem',{token:firstToken}); assert.equal(r.status,303);
+  assert.equal((await fetch(`${origin}/api/v2/booking/create`,{method:'POST',redirect:'manual',
+    headers:{origin:'null','content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({})})).status,403);
+  assert.equal((await fetch(`${origin}/api/v2/booking/redeem`,{method:'POST',redirect:'manual',
+    headers:{origin:'https://attacker.example','content-type':'application/x-www-form-urlencoded'},
+    body:new URLSearchParams({token:firstToken})})).status,403);
+  r = await fetch(`${origin}/api/v2/booking/redeem`,{method:'POST',redirect:'manual',
+    headers:{origin:'null','content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({token:firstToken})});
+  assert.equal(r.status,303,'opaque email-client origin can redeem a single-use guest token');
   const guest = r.headers.get('set-cookie').split(';')[0];
   const guestDetail = await page('/v2/guest/booking',guest);
   assert.equal(guestDetail.status,200);
