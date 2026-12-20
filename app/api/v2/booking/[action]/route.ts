@@ -53,8 +53,11 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ac
     if (action === "redeem") {
       const token = await authTransaction(c => redeemGuestChallenge(c,field(form,"token")));
       const response = go(request,"/v2/guest/booking");
-      response.cookies.set("medbook_v2_guest",token,{ httpOnly: true, sameSite: "lax", secure: new URL(request.url).protocol === "https:",
-        path: "/v2", maxAge: 7*86400 });
+      const secure = new URL(request.url).protocol === "https:";
+      response.cookies.set("medbook_v2_guest",token,{ httpOnly: true, sameSite: "lax", secure,
+        path: "/", maxAge: 7*86400 });
+      // Earlier guest cookies were scoped to /v2 and never reached /api/v2/booking.
+      response.headers.append("Set-Cookie",`medbook_v2_guest=; Path=/v2; Max-Age=0; HttpOnly; SameSite=Lax${secure ? "; Secure" : ""}`);
       response.headers.set("Cache-Control","no-store");
       return response;
     }

@@ -87,6 +87,11 @@ try {
   r = await fetch(`${origin}/api/v2/booking/redeem`,{method:'POST',redirect:'manual',
     headers:{origin:'null','content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({token:firstToken})});
   assert.equal(r.status,303,'opaque email-client origin can redeem a single-use guest token');
+  const cookies = r.headers.getSetCookie();
+  assert.ok(cookies.some(value => /^medbook_v2_guest=\S+/.test(value) && /Path=\//.test(value) && !/Path=\/v2/.test(value)),
+    'guest cookie must reach both the appointment page and booking action API');
+  assert.ok(cookies.some(value => /medbook_v2_guest=; Path=\/v2; Max-Age=0/.test(value)),
+    'old path-limited guest cookie is removed');
   const guest = r.headers.get('set-cookie').split(';')[0];
   const guestDetail = await page('/v2/guest/booking',guest);
   assert.equal(guestDetail.status,200);
