@@ -36,8 +36,11 @@ async function flow(kind) {
   assert.equal(new URL(response.headers.get('location')).origin, origin);
   assert.match(response.headers.get('location'), /error=unverified$/);
   const verificationToken = await latestToken(address);
-  response = await post('verify', { token: verificationToken });
+  response = kind === 'patient' ? await fetch(`${origin}/api/v2/auth/verify`, { method: 'POST', redirect: 'manual',
+    headers: { origin: 'null', 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ token: verificationToken }) }) : await post('verify', { token: verificationToken });
   assert.equal(response.status, 303);
+  assert.equal(new URL(response.headers.get('location')).origin, origin);
   response = await post('verify', { token: verificationToken });
   assert.match(response.headers.get('location'), /error=expired$/);
   response = await post('signin', { email: address, password: 'wrong password' });
@@ -88,8 +91,12 @@ async function flow(kind) {
   }
   response = await post('recover', { email: address });
   assert.equal(response.status, 303);
-  response = await post('reset', { token: await latestToken(address), password: 'another correct horse battery' });
+  response = kind === 'patient' ? await fetch(`${origin}/api/v2/auth/reset`, { method: 'POST', redirect: 'manual',
+    headers: { origin: 'null', 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ token: await latestToken(address), password: 'another correct horse battery' }) })
+    : await post('reset', { token: await latestToken(address), password: 'another correct horse battery' });
   assert.equal(response.status, 303);
+  assert.equal(new URL(response.headers.get('location')).origin, origin);
   response = await fetch(`${origin}/v2/account`, { headers: { cookie }, redirect: 'manual' });
   assert.equal(response.status, 307);
   assert.match(response.headers.get('location'), /\/signin$/);
@@ -107,6 +114,8 @@ assert.match(response.headers.get('location'), /error=invalid$/);
 response = await fetch(`${origin}/api/v2/auth/signin`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'email=x' });
 assert.equal(response.status, 403);
 response = await fetch(`${origin}/api/v2/auth/signin`, { method: 'POST', headers: { origin: 'not-an-origin', 'content-type': 'application/x-www-form-urlencoded' }, body: 'email=x' });
+assert.equal(response.status, 403);
+response = await fetch(`${origin}/api/v2/auth/signin`, { method: 'POST', headers: { origin: 'null', 'content-type': 'application/x-www-form-urlencoded' }, body: 'email=x' });
 assert.equal(response.status, 403);
 response = await fetch(`${origin}/v2/account`, { redirect: 'manual' });
 assert.equal(response.status, 307);
