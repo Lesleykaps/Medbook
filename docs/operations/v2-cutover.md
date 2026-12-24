@@ -1,13 +1,35 @@
 # MedBook V2 production cutover procedure
 
-Status: **blocked; do not execute yet**. Prepared 14 December 2026 on `codex/medbook-v2`, draft PR #4. `IMPLEMENTATION_STATUS.md` is the authoritative acceptance record. This procedure describes the deployment gate; it is not an approval to merge, migrate or deploy.
+Status: **blocked; do not execute yet**. Prepared 14 December 2026; reviewed 24 December 2026 on `codex/medbook-v2`, draft PR #4. `IMPLEMENTATION_STATUS.md` is the authoritative acceptance record. This procedure describes the deployment gate; it is not an approval to merge, migrate or deploy.
 
 ## Known production baseline
 
-- The observed Vercel project is `medbook`. On 13 December 2026 its READY production deployment was legacy `main` commit `2be308a`; production has no `MEDBOOK_V2_*` environment configuration. Recheck these facts at the freeze.
-- The observed Neon production project is `medbook-production`, default branch `production`. Legacy public tables and migrations remain untouched. A historical 29 November snapshot restored to an expiring branch, but it is not a current independent backup. A fresh snapshot request hit the current snapshot limit.
+- The observed Vercel project is `medbook` (`prj_2ZuBTXFEgf5HDzsxgfMQ1LDMqjZM`), read-only rechecked on 24 December 2026; its legacy production deployment and environment must be inspected again at freeze. The dedicated `medbook-v2-staging` project is the only current V2 staging URL. The original project's protected branch Preview is superseded and must not receive worker or webhook traffic.
+- The observed Neon production project is `medbook-production` (`winter-lab-69784534`), read-only project listing reconfirmed 24 December 2026; the previously observed default branch is `production`. No production rows or schema were changed in this review. Legacy public tables and migrations remain untouched. A historical 29 November snapshot restored to an expiring branch, but it is not a current independent backup. A fresh snapshot request previously hit the snapshot limit.
 - The V2 target is the reviewed, frozen SHA from draft PR #4; resolve and record the final SHA after acceptance. The preservation tags `pre-v2-production-2026-12-13` and `pre-v2-main-2026-12-13` identify the old deployments.
-- `db/v2/001`–`027` are the current V2 migration set. Migration 027 grants the trusted booking role limited consulting-location reads. The target includes only `app/api/v2` routes and V2 screens. Recount migration files before freeze.
+- `db/v2/001`–`027` are the last applied staging migration set. Migration 027 grants the trusted booking role limited consulting-location reads. The target includes only `app/api/v2` routes and V2 screens. Recount migration files and compare checksums at freeze.
+
+## Required decisions, owners and recovery targets
+
+The owner must approve the maximum acceptable data loss (RPO), time to restore service (RTO), encrypted backup retention, document retention and the named people who hold recovery keys and receive failure alerts. The staging GitHub artifact retention is not a production retention policy. A 24-hour database RPO with daily backup and an 8-hour RTO is a possible low-cost starting target, **not approved and not proven**; tighter targets require more frequent, dependable backup and a tested recovery host. Measure both targets in the production rehearsal before launch. Store an independently encrypted database dump and a private document-bucket export in a separate account/location, with key material in the owner's password manager plus a second approved custodian. Verify an isolated restore of **both** data stores and decryption of representative documents; record elapsed restore time, newest restored transaction, schema/table counts, object count/checksums and missing objects. Never use the live database as the restore destination.
+
+The lowest-cost candidate is the existing private GitHub operations repository and included Actions allowance for scanner/backup execution, with existing Neon, Vercel, Resend and private object storage. GitHub's scheduled jobs have already run several hours late and missed hourly windows in staging, so this candidate is only viable if an independent trigger/heartbeat meets the owner-approved RPO and scan SLA. Vercel Hobby Cron allows daily schedules with timing variation; it is insufficient for hourly maintenance. A small always-on worker or a dependable external scheduler may cost money and needs a separate price/permission decision. No subscription has been started.
+
+## Exact production readiness checklist
+
+| Gate | Evidence required before production authorization | Owner input/secret location |
+| --- | --- | --- |
+| Database recovery | Fresh encrypted independent dump, separate-account retention, isolated restore of current production, row/constraint comparison and timed RPO/RTO result | Approve targets, retention, backup owner and key custodians; provide restricted backup destination/credentials via secret manager |
+| Document and key recovery | Export encrypted private objects, object inventory/checksums, isolated decrypt/retrieve drill, evidence-key and TOTP-factor-key recovery/rotation procedure | Approve document retention and custodians; supply private bucket/key permissions without pasting secrets into chat |
+| Database isolation | Inventory production project/branch/database, test owner migration plan on restored copy, apply only checksum-verified `db/v2` files, create restricted web/public/auth/mailer/scanner roles, prove legacy table denial | Provide temporary owner access for rehearsal and distinct role credentials at release gate |
+| Hosting | Freeze reviewed SHA; configure production-only app, role, origin, factor, evidence, bucket and crawl variables; protect prelaunch URL; verify no staging keys or fictional fixtures | Grant production project configuration access only at approved release window |
+| Email | Production-domain sender, restricted production Resend key, signed webhook secret and endpoint, controlled verification/reset/guest delivery and failure-event check | Approve sender and test inbox; enter production secrets directly in Vercel/worker secret managers |
+| Scanner and scheduling | Private ClamAV with current signatures, clean/malicious/unavailable drills, quarantine enforcement, worker freshness and independent heartbeat/alert delivery | Approve host/interval and any paid spend before purchase; name operator and alert recipient |
+| Administrator and finance | Real production admin identity/MFA, least-privilege grants and recovery; approved US$40 receiving instructions, finance verifier, reconciliation and dispute procedure | Identify administrators and finance owner, approve bank/payment instructions; no fictional or live payment assumed |
+| Historical data and legal | Signed legacy row disposition and rollback access plan; approved privacy, terms, notices and retention | Founder/legal review and explicit decision on historical clinics, practitioners, patients and appointments |
+| Launch and rollback | Final staging cross-role/mobile/human accessibility pass; frozen SHA, change window, current backup, migration rehearsal, monitored canary, rollback/export drill after first V2 write | Founder acceptance and explicit production release approval |
+
+Keep production secrets separate from staging, assign the minimum database role to each process, and verify access denials before opening public routes. Record the exact target SHA, migration checksums, backup artifact location, key custodian, recovery metrics and approval in `IMPLEMENTATION_STATUS.md` at the release freeze.
 
 ## Hard gates before a production mutation
 

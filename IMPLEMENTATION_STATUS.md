@@ -1,6 +1,43 @@
 # MedBook V2 implementation status
 
-Updated: 2026-12-18. Branch: `codex/medbook-v2`; draft PR [#4](https://github.com/Lesleykaps/Medbook/pull/4). This is the authoritative progress record. Inspect it and the actual code before each development session. Keep V2 work isolated from production and legacy tables.
+Updated: 2026-12-24. Branch: `codex/medbook-v2`; draft PR [#4](https://github.com/Lesleykaps/Medbook/pull/4). This is the authoritative progress record. Inspect it and the actual code before each development session. Keep V2 work isolated from production and legacy tables. The current status below takes precedence over dated historical evidence later in this file.
+
+## Current release status (24 December 2026)
+
+**Decision: NO-GO for pilot sign-off and production release.** The dedicated protected staging deployment works, but complete deployed role journeys and dependable scheduled operations have not been evidenced. No production change is authorized.
+
+### Completed local development
+
+- Independent-practitioner V2 identity, onboarding, verification, marketplace, booking, subscription, administrator and role-isolation services are implemented. Local integrated commercial and security journeys, automated accessibility checks, lint, typecheck, build and draft-PR CI passed at the last reviewed app SHA `0fc12af`. The design and business model remain frozen for staging acceptance.
+
+### Verified staging integrations
+
+- Dedicated protected [staging URL](https://medbook-v2-staging-git-codex-medbook-v2-lesley-kaps-projects.vercel.app), isolated Neon database with 27 V2 migrations, signed Resend delivery tracking, private encrypted evidence storage, actual GitHub-run ClamAV, restricted worker credentials, and owner email delivery are configured. These are staging resources, not production approvals.
+- Scheduled encrypted independent backup and separate-runner restore passed on 21, 22 and 23 December (most recent run `51313762358`, created 2026-12-23 10:50 UTC). The restore verified V2 migrations and fictional data. Daily backup creation was 7–8 hours late on earlier days, so a dependable recovery point remains unproven.
+- Real owner staging account `kapembezalesley@gmail.com` has all five approved administrator grants and verified TOTP MFA. The owner confirmed the administrator workspace opened, and local one-time setup files were removed. Guest recovery and cancellation were verified on the deployed dedicated Preview for a fictional booking. Staging operations were pinned to reviewed app SHA `0fc12af78812befd7cc5f6eddb9c40ac52bac470`; manual maintenance run `51523854028` and manual real-ClamAV run `51523860479` passed after the pin update.
+- Private operations commit `d93373a` added a protected marketplace probe, scheduled backup/operations freshness checks, and recent delivery and scanner failure checks. Manual run `51524288028` on 24 December found the site available, queues clear and backup age 19.4h, but correctly failed because the most recent **scheduled** operations run was 3.5h old (3h limit). The failure email arrived in the approved Gmail inbox at 06:12 UTC. This verifies detection and email delivery for a real missed-run condition, not scheduler reliability. Vercel runtime error aggregation still reports only `pg` SSL-mode warnings in the last 24h; those warnings are not an application failure.
+- A fresh deployed protected-route smoke test on 24 December used fictional patient, practitioner and administrator accounts against the dedicated staging URL. The patient and practitioner workspaces returned 200 only to their own roles; wrong-role and signed-out requests redirected (307). The fictional administrator was redirected before MFA, opened `/v2/admin` after a valid TOTP challenge, and was redirected from patient/practitioner workspaces. This covers route-level cross-role denial, not every API authorization or the full role journeys. The test script and credentials remain ignored under `.medbook/v2-staging`.
+
+### Outstanding staging acceptance requirements
+
+- Dependable trigger for hourly maintenance and at least twice-daily credential scanning; GitHub Actions scheduled runs have been delayed or skipped. Current backup schedule is daily at 03:37 UTC, with an alert threshold of 36h; maintenance is hourly at minute 17, with a 3h alert threshold; scan is twice daily at minute 23, with quarantine over 24h flagged. These are **alert thresholds**, not demonstrated service guarantees. Manual dispatch after time-sensitive pilot actions is the no-cost interim fallback. A monitor running inside a missed GitHub job cannot detect all missed jobs; an independent external heartbeat is needed before calling monitoring dependable. GitHub Actions may delay or drop scheduled jobs under load.
+- Deployed fictional registration during checkout, full patient/practitioner onboarding, real upload-to-scan, administrator correction/resubmission/approval, listing publication/booking gates, practitioner appointment actions, billing decision/receipt cycle, and authenticated cross-role denial still require an end-to-end staging pass. Earlier local integrated tests and isolated deployed guest tests do not substitute for these deployed checks.
+- Availability is probed only when the maintenance worker actually runs. Application error alerting needs a signal that excludes the benign `pg` SSL-mode warning, an independent monitor, and a controlled failure-to-inbox test. Email/scan queue and backup age checks are implemented, but failure injection has not been completed for every category. Founder mobile and spoken screen-reader acceptance remains human work.
+- The older V2 Preview in the legacy Vercel project remains protected but must not be used as the staging URL. Before pilot sign-off, verify that its V2 branch-scoped Preview configuration cannot accept conflicting operational traffic; do not change the live production deployment to do so.
+
+### Outstanding production requirements
+
+- No current independent encrypted **production** database backup and timed restore, document-store recovery/key escrow, approved RPO/RTO or retention, production restricted roles/V2-only migration rehearsal, production Resend/webhook, private scanner/worker host, owner MFA enrollment in production, finance instructions/owner, independent scheduling/alerts, legacy data disposition, approved privacy/terms, or release/rollback authorization has been verified. The exact gate and sequence are in `docs/operations/v2-cutover.md`. Do not infer production readiness from staging.
+
+### Founder actions and decisions
+
+- Complete the practical role/mobile and spoken screen-reader checks in `docs/operations/v2-founder-staging-acceptance.md` after deployed test evidence is complete. Choose and approve RPO/RTO and backup retention; appoint production backup/key, finance and alert owners; provide production-only restricted credentials and approved receiving instructions through secret managers; decide historical-data treatment and approve legal notices. Review the scheduling choice and any associated paid plan **before** a purchase. Explicitly approve any later production release; no merge/deployment is implied by this status.
+
+### Deferred post-launch scope
+
+- Clinic/reception/operator workflows, SMS/marketing automation, patient online payments and other unrelated new product scope remain outside the initial independent-practitioner release.
+
+## Historical implementation and test evidence (dated statements below are superseded where they conflict with the current release status)
 
 ## Completed implementation
 
@@ -119,11 +156,11 @@ Updated: 2026-12-18. Branch: `codex/medbook-v2`; draft PR [#4](https://github.co
 - Subsequent GitHub **scheduled** encrypted backup runs `50787416974` (2026-12-21 11:09 UTC) and `51037284571` (2026-12-22 10:44 UTC) both completed backup and separate-runner restore successfully. The latter restored 27 migration rows, 3 staging users and 2 fictional appointments; the earlier run reported the same counts. This verifies automatic invocation and restoration, but both runs started about 7–8 hours after the configured 03:37 UTC cron time. The actual backup interval and recovery point are therefore too variable to call the current GitHub schedule dependable for a controlled pilot without an accepted fallback or a more reliable trigger.
 - Commit `418b9d4` was Ready in the protected staging Preview and both full GitHub `verify` jobs passed. A controlled POST with `Origin: null` and an invalid token reached `/api/v2/auth/verify` through the dedicated project bypass and returned HTTP 303 to `/verify-email?error=expired`, confirming the deployed route no longer rejects that origin. A no-bypass request received the expected Vercel sign-in redirect. The owner's first retry still failed, but a subsequent fresh email link verified the real staging account successfully as confirmed below.
 - The owner then confirmed that a fresh email link verified successfully and they signed in. Read-only staging SQL confirmed `kapembezalesley@gmail.com` is verified. With the owner's explicit approval for five staging scopes, `scripts/v2-admin-enroll.mjs --mode=enroll` enrolled this real staging user with verification, finance, support, security and operations grants and an encrypted TOTP factor. The owner confirmed that the administrator workspace opened after an authenticator challenge; read-only staging SQL independently showed `last_totp_step > -1` and all five grants. This verifies real staging administrator MFA. The owner removed the ignored setup URI, key-only file and local QR image after successful sign-in; a local file listing confirmed no setup files remain under `.medbook/admin-enrollment`. Deployed administrator review journeys remain outstanding.
-- **Current staging blockers:** set an accepted response for GitHub's delayed/missed cron triggers; finish full deployed cross-role journey checks; implement deployment availability and actionable application-error alerting. An independent **production** backup and timed production restore remain separate launch blockers. No full staging acceptance or production readiness is claimed yet.
+- **Historical blocker statement (superseded by the 24 December current status above):** delayed/missed cron triggers, deployed cross-role journeys, availability and actionable application-error alerting were open at this point. Some monitoring was subsequently added, but the release remains blocked.
 - CI on `c227664` exposed a booking redirect regression: using `request.url` for ordinary form redirects produced the internal `localhost` host in the isolated integration server. The redirect now prefers the already validated submitted origin and uses `request.url` only for opaque guest redemption. The local integrated commercial journey and focused guest/booking tests passed after this correction. The subsequent `ca6e39b` CI runs passed.
 - After the staging seed change, `npm run lint`, `npm run typecheck`, `npm test` and a production `npm run build` using `.next-build` all passed locally on 2026-12-18. Both draft-PR GitHub Actions `verify` runs, GitGuardian and Vercel passed on `83a1156`.
 
-## Release readiness classification
+## Historical release readiness classification (superseded; see current release status above)
 
 
 | Class | Status and evidence | Exact next action |
