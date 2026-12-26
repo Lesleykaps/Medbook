@@ -2,7 +2,18 @@
 
 Protected preview: https://medbook-v2-staging-git-codex-medbook-v2-lesley-kaps-projects.vercel.app
 
-Sign in to Vercel on each device first. Use the real, verified `kapembezalesley@gmail.com` account with your authenticator for administrator review. Use only fictional accounts from the ignored local `.medbook/v2-staging/test-accounts.json` for patient and practitioner roles; do not copy passwords into this repository. Use your controlled inbox for guest/email tests. Record pass/fail and the date in `IMPLEMENTATION_STATUS.md`. Never make a real payment or create a real patient booking in staging.
+Sign in to Vercel on each device first. Use the real, verified `kapembezalesley@gmail.com` account with your authenticator for administrator review. Use only fictional accounts from the ignored local `.medbook/v2-staging/test-accounts.json` for patient and practitioner roles; do not copy passwords into this repository or this guide. If that local file is unavailable, ask for a fresh private staging-only test-account handoff. Use your controlled inbox for guest/email tests. Record pass/fail and the date in `IMPLEMENTATION_STATUS.md`. Never make a real payment or create a real patient booking in staging.
+
+## Ordered founder session
+
+1. On desktop, open the protected staging URL, sign in to Vercel and confirm the homepage, public catalogue and MedBook Pro pricing show the independent-practitioner model, the 14-day first-publication trial and US$40/month. Open a fictional practitioner and check service price, date/time, consulting venue and mobile-friendly review text.
+2. As a guest, make one **fictional** booking using an address you control. The email management link should open only that booking; reference alone should not. Request a recovery link, cancel a future booking and confirm status/history. Reusing a link should fail.
+3. From another fictional booking review, choose Create a patient account. Verify the email, sign in and confirm the same practitioner, service and slot remain selected. Book, then view, reschedule and cancel from the patient workspace.
+4. Sign in with the fictional practitioner account. Check onboarding progress, profile, services/prices, hours, consulting location, credential status, verification history, appointments and billing. A new credential should remain quarantined until scanning; an unapproved or expired practitioner must not appear publicly. Use only the prearranged fictional data for any submission.
+5. Sign in with your real staging administrator account and complete MFA. Inspect verification, practitioner/patient and finance queues. Review a fictional application, request corrections and later approve only after opening clean evidence. Confirm the practitioner can publish only when approved and entitled. Inspect a fictional invoice, rejected/corrected submission and receipt. **Do not attest to or approve a real payment in staging.**
+6. On a phone, repeat catalogue-to-review and each role's main navigation. Check visible focus with a keyboard on desktop, labels and error messages, and run the spoken screen-reader pass below. Record the exact device, browser, page and result.
+
+The principal fictional deployed journeys above passed automated/operator staging checks on 24 December 2026. Your personal desktop/mobile and spoken acceptance has not been claimed. The production release remains blocked by dependable recovery/monitoring and production-only gates in `v2-cutover.md`.
 
 | Journey | Expected outcome |
 | --- | --- |
@@ -14,7 +25,7 @@ Sign in to Vercel on each device first. Use the real, verified `kapembezalesley@
 | Access control | Signed-out and wrong-role requests cannot open private workspaces or act on another account's appointment. Two simultaneous requests cannot reserve one slot. |
 | Mobile | Repeat guest booking and each role's key navigation on a phone; forms and actions remain visible and usable by keyboard and touch. |
 
-Scheduled encrypted backup and independent restore, and your real staging administrator MFA, passed. Pilot sign-off still needs a dependable response to missed schedules, full deployed cross-role journeys and independent actionable availability/application-error alerts. The production backup, migration and rollback procedure is `docs/operations/v2-cutover.md`; this checklist authorizes no production step.
+Scheduled encrypted staging backup and independent database restore, the principal deployed fictional journeys and your real staging administrator MFA passed. Pilot sign-off still needs a dependable response to missed schedules, independent actionable availability/application-error alerts and your personal acceptance. The production backup, migration and rollback procedure is `docs/operations/v2-cutover.md`; this checklist authorizes no production step.
 
 ## Human screen-reader pass
 
