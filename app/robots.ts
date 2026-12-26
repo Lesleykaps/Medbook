@@ -1,35 +1,12 @@
 import type { MetadataRoute } from "next";
-import { directoryMode } from "@/lib/discovery/context";
-import { publicOrigin, crawlableSite } from "@/lib/discovery/metadata";
 
 export const dynamic = "force-dynamic";
-export default async function robots(): Promise<MetadataRoute.Robots> {
-  const origin = publicOrigin();
-  if (!origin || !crawlableSite(await directoryMode()))
-    return { rules: { userAgent: "*", disallow: "/" } };
-  return {
-    rules: {
-      userAgent: "*",
-      disallow: [
-        "/access",
-        "/account",
-        "/admin",
-        "/api/",
-        "/appointments",
-        "/clinics/workspace/",
-        "/*/book$",
-        "/doctor/",
-        "/doctors",
-        "/finance",
-        "/for-providers/signup",
-        "/patient",
-        "/platform",
-        "/practice",
-        "/preview",
-        "/reception",
-        "/workspace",
-      ],
-    },
-    sitemap: new URL("/sitemap.xml", origin).href,
-  };
+export default function robots(): MetadataRoute.Robots {
+  const origin = process.env.MEDBOOK_V2_PUBLIC_ORIGIN;
+  if (process.env.VERCEL_ENV !== "production" || process.env.MEDBOOK_V2_CRAWLABLE !== "1" || !origin)
+    return {rules:{userAgent:"*",disallow:"/"}};
+  return {rules:{userAgent:"*",allow:"/",disallow:["/api/","/v2/admin","/v2/patient","/v2/pro",
+    "/v2/account","/v2/onboarding","/v2/guest","/v2/book/","/signin","/register","/pro/signup",
+    "/forgot-password","/reset-password","/verify-email"]},
+    sitemap:new URL("/sitemap.xml",origin).href};
 }

@@ -2,12 +2,9 @@ import type { Metadata, Viewport } from "next";
 import { OfflineNotice } from "@/components/ui/offline-notice";
 import "./tokens.css";
 import "./globals.css";
-import "./booking.css";
-import "./discovery.css";
 import "./foundations.css";
-import "./marketplace.css";
-import "./patient-portal.css";
-import "./modern-care.css";
+import "./(v2-auth)/auth.css";
+import "./v2-refinement.css";
 
 const shareHost =
   process.env.VERCEL_ENV === "production"
@@ -19,9 +16,10 @@ export const metadata: Metadata = {
   ),
   title: "MedBook Zimbabwe",
   applicationName: "MedBook",
-  robots: { index: false, follow: false },
+  robots: { index: process.env.VERCEL_ENV === "production" && process.env.MEDBOOK_V2_CRAWLABLE === "1",
+    follow: process.env.VERCEL_ENV === "production" && process.env.MEDBOOK_V2_CRAWLABLE === "1" },
   description:
-    "Find your clinic’s doctors and manage your appointments with MedBook Zimbabwe.",
+    "Find verified independent healthcare practitioners and manage appointments with MedBook Zimbabwe.",
   icons: {
     icon: [
       { url: "/brand/mark.svg", type: "image/svg+xml" },
@@ -42,6 +40,7 @@ export default function RootLayout({
     <html lang="en-ZW">
       <body className="antialiased">
         <OfflineNotice />
+        <a className="ui-skip" href="#main-content">Skip to main content</a>
         {children}
       </body>
     </html>

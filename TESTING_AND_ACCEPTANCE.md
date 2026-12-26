@@ -1,0 +1,5 @@
+# MedBook V2 testing and acceptance
+
+Every domain change receives tests of persistence, authorization and failure cases. Foundation: schema constraints, RLS and migration repeatability in disposable PostgreSQL. Identity: direct registration, duplicate email, expiry, recovery, sessions and rate limits. Verification: invalid evidence, revisions, fresh MFA, conflicts and publication denial. Booking: guest and patient journey, slot races, retries, stale availability, cancellation and reschedule. Subscription: trial once, expiration without loss of old appointments, verified payment restoration. Admin: least privilege and audit.
+
+For each journey A–J in the V2 brief, demonstrate the actual UI and backend together. Run lint, typecheck, unit/integration tests, production build, route checks, mobile and keyboard tests, accessibility review, load and restore drills. Use fictional identities only in disposable environments. Screenshot evidence must show implemented screens and be dated to a commit. An independent security reviewer and named operations owner must approve the live security and recovery gates. A green test suite alone does not authorize production cutover.

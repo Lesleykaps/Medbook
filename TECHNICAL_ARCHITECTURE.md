@@ -1,0 +1,9 @@
+# MedBook V2 technical architecture
+
+Keep Next.js, TypeScript, PostgreSQL, the existing brand assets and compatible security primitives. Use one modular monolith and one authoritative PostgreSQL database. The V2 application must not call clinic-scoped legacy modules. Domain services own transactions and authorization; route handlers and UI call those services. Separate modules cover identity, patients, practitioners, marketplace, services, availability, appointments, verification, subscriptions, notifications and platform audit.
+
+Identity has a platform user and durable sessions. A practitioner workspace belongs to exactly one practitioner user. A patient profile belongs to one platform user and can book any eligible practitioner. A guest booking belongs to a verified guest contact and is opened with a short-lived, single-booking proof, never by reference alone. Platform administrators use separate MFA-protected grants. Database constraints and row security reinforce server checks; neither depends on a clinic ID.
+
+All booking entry points call one transaction: verify publication and entitlement, recheck service and availability, acquire/lock the relevant practitioner/time resource, insert with an idempotency key and exclusion protection, write history and enqueue notification. Fees and terms are snapshotted at booking. Workers consume persisted events with stable idempotency keys. Admin verification, subscription adjustment and evidence access write audit events.
+
+Deploy V2 from its implementation branch into a temporary protected environment and an isolated database. No automatic promotion to `main` or the current production alias. Preserve the existing production deployment and database until the migration mapping, restore drill, route regression, security review and explicit cutover decision pass. The existing staging database is behind the release schema; it is not the V2 source of truth.
